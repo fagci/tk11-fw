@@ -335,8 +335,22 @@ def parse_fw_old(path: str, version_high_no: int):
     return result, ver_char
 
 
-def parse_firmware(path: str, version_high_no: int = -1):
-    """Try new format, fall back to old. Returns (data, version_char, fmt)."""
+def parse_fw_raw(path: str, ver_char: str = '\x00'):
+    """
+    Raw unencrypted binary — no format detection, no stripping.
+    ver_char is passed through to the block header as-is.
+    """
+    data = Path(path).read_bytes()
+    return data, ver_char
+
+
+def parse_firmware(path: str, version_high_no: int = -1,
+                   force_raw: bool = False, raw_ver_char: str = '\x00'):
+    """Try new format, fall back to old. Returns (data, version_char, fmt).
+    Pass force_raw=True to skip format detection entirely."""
+    if force_raw:
+        data, ver_char = parse_fw_raw(path, raw_ver_char)
+        return data, ver_char, 'raw'
     data, ver_char = parse_fw_new(path, version_high_no)
     if data is not None:
         return data, ver_char, 'new'
@@ -455,7 +469,8 @@ def send_firmware_block(port: serial.Serial, block: bytes, index: int,
 # ── Main flash procedure ──────────────────────────────────────────────────────
 
 def flash(port_name: str, fw_path: str, baud: int = 38400,
-          ready_timeout: int = 10, block_retries: int = 3) -> bool:
+          ready_timeout: int = 10, block_retries: int = 3,
+          force_raw: bool = False, raw_ver_char: str = '\x00') -> bool:
 
     port = serial.Serial(
         port_name,
@@ -478,7 +493,9 @@ def flash(port_name: str, fw_path: str, baud: int = 38400,
 
         # 2. Parse firmware file
         print(f"[*] Parsing firmware: {fw_path}")
-        fw_data, ver_char, fmt = parse_firmware(fw_path, ver_high)
+        fw_data, ver_char, fmt = parse_firmware(fw_path, ver_high,
+                                                force_raw=force_raw,
+                                                raw_ver_char=raw_ver_char)
         if fw_data is None:
             print("[!] Cannot parse firmware file "
                   "(wrong format or version mismatch).")
@@ -580,6 +597,10 @@ def main():
                     help="Seconds to wait for bootloader ready (default: 30)")
     ap.add_argument('--retries',        type=int, default=3,
                     help="Per-block retry count (default: 3)")
+    ap.add_argument('--raw',            action='store_true',
+                    help="Treat firmware as raw binary (no decryption, no stripping)")
+    ap.add_argument('--ver-char',       default='\x00', metavar='CHAR',
+                    help="Version char sent in block header when using --raw (default: NUL)")
     args = ap.parse_args()
 
     if not Path(args.firmware).is_file():
@@ -595,6 +616,8 @@ def main():
         baud=args.baud,
         ready_timeout=args.timeout,
         block_retries=args.retries,
+        force_raw=args.raw,
+        raw_ver_char=args.ver_char,
     )
     sys.exit(0 if success else 1)
 

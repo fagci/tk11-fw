@@ -1,0 +1,1903 @@
+Archive member included to satisfy reference by file (symbol)
+
+src/external/driver.a(gpio.o)
+                              src/main.o (GpioClrRegBits)
+src/external/driver.a(wakeup.o)
+                              src/external/driver.a(gpio.o) (LpWriteDis)
+src/external/driver.a(timeout.o)
+                              src/external/driver.a(wakeup.o) (__udelay)
+src/external/driver.a(otg_detect.o)
+                              src/external/driver.a(gpio.o) (UsbSetCurrentPort)
+src/external/driver.a(otg_detect_usb1.o)
+                              src/external/driver.a(otg_detect.o) (Disable_DPPU_1K_USB1)
+src/external/driver.a(otg_detect_usb2.o)
+                              src/external/driver.a(otg_detect.o) (Disable_DPPU_1K_USB2)
+src/external/driver.a(adc.o)  src/external/driver.a(wakeup.o) (SarAdcPowerDown)
+src/external/driver.a(audio_adc.o)
+                              src/external/driver.a(wakeup.o) (CodecAdcAnaDeInit)
+src/external/driver.a(buart.o)
+                              src/external/driver.a(gpio.o) (GetBuartDevInfoId)
+src/external/driver.a(clk.o)  src/external/driver.a(buart.o) (ClkCurrentClkModeGet)
+src/external/driver.a(dac.o)  src/external/driver.a(audio_adc.o) (CodecClockEnable)
+src/external/driver.a(i2s.o)  src/external/driver.a(dac.o) (I2sSampleRateGet)
+src/external/driver.a(ldo_config.o)
+                              src/external/driver.a(adc.o) (LdoGetOtpTrimValue)
+src/external/driver.a(pcm_fifo.o)
+                              src/external/driver.a(dac.o) (PcmFifoClear)
+src/external/driver.a(pmem.o)
+                              src/external/driver.a(audio_adc.o) (PmemDataPathSel)
+src/external/driver.a(rst.o)  src/external/driver.a(clk.o) (Rst12p288GeneratorModule)
+src/external/driver.a(rtc.o)  src/external/driver.a(wakeup.o) (RtcGetRefCnt)
+src/external/driver.a(timer.o)
+                              src/external/driver.a(wakeup.o) (Timer0GetTime)
+src/external/driver.a(nvm.o)  src/external/driver.a(rtc.o) (NvmRead)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                              src/external/driver.a(timer.o) (__aeabi_uldivmod)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o) (__udivmoddi4)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o) (__aeabi_ldiv0)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+                              src/external/driver.a(adc.o) (memcmp)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+                              src/external/driver.a(audio_adc.o) (__aeabi_memclr)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+                              src/external/driver.a(buart.o) (__aeabi_memcpy)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o) (__aeabi_memset)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o) (memcpy)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o) (memset)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 src/main.o
+ .data          0x00000000        0x0 src/main.o
+ .bss           0x00000000        0x0 src/main.o
+ .text          0x00000000        0x0 start.o
+ .data          0x00000000        0x0 start.o
+ .bss           0x00000000        0x0 start.o
+ .emb_text      0x00000000       0x10 src/external/driver.a(gpio.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(gpio.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(gpio.o)
+ i.GetDeviceClassType
+                0x00000000       0x6c src/external/driver.a(gpio.o)
+ i.GetLibVersionDriver
+                0x00000000        0x8 src/external/driver.a(gpio.o)
+ i.GpioA0SetIcs
+                0x00000000       0x20 src/external/driver.a(gpio.o)
+ i.GpioA0SetMode
+                0x00000000       0x6c src/external/driver.a(gpio.o)
+ i.GpioAdcReuseSet
+                0x00000000        0xc src/external/driver.a(gpio.o)
+ i.GpioBuartCtsIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioBuartRtsIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioBuartRxIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioBuartTxIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioClk12m6mIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioClk32kIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioClrRegOneBit
+                0x00000000       0x38 src/external/driver.a(gpio.o)
+ i.GpioConfigGeneralPin
+                0x00000000      0x190 src/external/driver.a(gpio.o)
+ i.GpioConfigUsbPin
+                0x00000000      0x120 src/external/driver.a(gpio.o)
+ i.GpioCtsCmpoutIoConfig
+                0x00000000       0x1c src/external/driver.a(gpio.o)
+ i.GpioDpllOutFreqTest
+                0x00000000       0x1c src/external/driver.a(gpio.o)
+ i.GpioFshcIoConfig
+                0x00000000       0x20 src/external/driver.a(gpio.o)
+ i.GpioFuartRxIoConfig
+                0x00000000       0x5c src/external/driver.a(gpio.o)
+ i.GpioFuartTxIoConfig
+                0x00000000       0x7c src/external/driver.a(gpio.o)
+ i.GpioGetReg   0x00000000       0x10 src/external/driver.a(gpio.o)
+ i.GpioI2sDoDinRestoreIo
+                0x00000000       0x64 src/external/driver.a(gpio.o)
+ i.GpioI2sIoConfig
+                0x00000000       0x44 src/external/driver.a(gpio.o)
+ i.GpioIntClr   0x00000000       0x2a src/external/driver.a(gpio.o)
+ i.GpioIntDis   0x00000000       0x10 src/external/driver.a(gpio.o)
+ i.GpioIntEn    0x00000000       0x34 src/external/driver.a(gpio.o)
+ i.GpioIntFlagGet
+                0x00000000        0xe src/external/driver.a(gpio.o)
+ i.GpioIrIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioLcdIoConfig
+                0x00000000       0x1c src/external/driver.a(gpio.o)
+ i.GpioMclkIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioPcmSyncIoConfig
+                0x00000000       0x38 src/external/driver.a(gpio.o)
+ i.GpioPorSysReset
+                0x00000000        0xc src/external/driver.a(gpio.o)
+ i.GpioPwcIoConfig
+                0x00000000       0x20 src/external/driver.a(gpio.o)
+ i.GpioSdIoConfig
+                0x00000000      0x1b8 src/external/driver.a(gpio.o)
+ i.GpioSdSpiSel
+                0x00000000        0xc src/external/driver.a(gpio.o)
+ i.GpioSdramIoConfig
+                0x00000000       0x40 src/external/driver.a(gpio.o)
+ i.GpioSetReg   0x00000000        0xc src/external/driver.a(gpio.o)
+ i.GpioSetRegOneBit
+                0x00000000       0x34 src/external/driver.a(gpio.o)
+ i.GpioSpimIoConfig
+                0x00000000       0x2c src/external/driver.a(gpio.o)
+ i.GpioSpisIoConfig
+                0x00000000       0x1c src/external/driver.a(gpio.o)
+ i.GpioSwoIoConfig
+                0x00000000       0x1c src/external/driver.a(gpio.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(gpio.o)
+ i.__IsFunction2__
+                0x00000000       0x20 src/external/driver.a(gpio.o)
+ i.__IsFunction__
+                0x00000000      0x170 src/external/driver.a(gpio.o)
+ .ARM.__AT_0x400020B4
+                0x00000000        0x4 src/external/driver.a(gpio.o)
+ .constdata     0x00000000       0x24 src/external/driver.a(gpio.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(wakeup.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(wakeup.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(wakeup.o)
+ i.AnalogModulePowerDwon
+                0x00000000       0x2e src/external/driver.a(wakeup.o)
+ i.BootGetWakeUpFlag
+                0x00000000       0x68 src/external/driver.a(wakeup.o)
+ i.LpChargePumpEn
+                0x00000000       0x18 src/external/driver.a(wakeup.o)
+ i.LpRegRead    0x00000000       0x18 src/external/driver.a(wakeup.o)
+ i.LpRegWrite   0x00000000       0x20 src/external/driver.a(wakeup.o)
+ i.LpSetWakeupDis
+                0x00000000       0x24 src/external/driver.a(wakeup.o)
+ i.LpSetWakeupEn
+                0x00000000       0x44 src/external/driver.a(wakeup.o)
+ i.LpWriteDis   0x00000000       0x10 src/external/driver.a(wakeup.o)
+ i.LpWriteEn    0x00000000       0x1c src/external/driver.a(wakeup.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(wakeup.o)
+ i.PowerKeyDetect
+                0x00000000       0x58 src/external/driver.a(wakeup.o)
+ i.PowerkeyClrMcuOffSeq
+                0x00000000       0x1c src/external/driver.a(wakeup.o)
+ i.PowerkeyClrOnkeyTrg
+                0x00000000       0x1c src/external/driver.a(wakeup.o)
+ i.PowerkeyClrRst8s
+                0x00000000       0x30 src/external/driver.a(wakeup.o)
+ i.PowerkeyClrWakeCore
+                0x00000000       0x2c src/external/driver.a(wakeup.o)
+ i.PowerkeyGetMcuOffSeq
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeyGetOnkeyReg
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeyGetOnkeyTrg
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeyGetOsc32KReady
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeyGetRst8s
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeyGetSOnOff
+                0x00000000        0xc src/external/driver.a(wakeup.o)
+ i.PowerkeySetBypassMode
+                0x00000000       0x28 src/external/driver.a(wakeup.o)
+ i.PowerkeySetHwMode
+                0x00000000       0x20 src/external/driver.a(wakeup.o)
+ i.PowerkeySetMcuOffSeq
+                0x00000000       0x1c src/external/driver.a(wakeup.o)
+ i.PowerkeySetOnkeyCnt
+                0x00000000       0x38 src/external/driver.a(wakeup.o)
+ i.PowerkeySetSwMode
+                0x00000000       0x20 src/external/driver.a(wakeup.o)
+ i.SetLpMode    0x00000000       0x54 src/external/driver.a(wakeup.o)
+ i.SysClrWakeUpSrc
+                0x00000000       0x90 src/external/driver.a(wakeup.o)
+ i.SysGetWakeUpFlag
+                0x00000000       0xac src/external/driver.a(wakeup.o)
+ i.SysGlobalWakeEn
+                0x00000000       0x14 src/external/driver.a(wakeup.o)
+ i.SysGotoDeepSleep
+                0x00000000       0x34 src/external/driver.a(wakeup.o)
+ i.SysGotoDeepSleepCfg
+                0x00000000       0x48 src/external/driver.a(wakeup.o)
+ i.SysGotoPowerDown
+                0x00000000       0x24 src/external/driver.a(wakeup.o)
+ i.SysPowerDownOtp
+                0x00000000       0x18 src/external/driver.a(wakeup.o)
+ i.SysPowerKeyInit
+                0x00000000       0xf0 src/external/driver.a(wakeup.o)
+ i.SysSetWakeUpSrcInDeepSleep
+                0x00000000       0xd8 src/external/driver.a(wakeup.o)
+ i.SysSetWakeUpSrcInPowerDown
+                0x00000000       0x6c src/external/driver.a(wakeup.o)
+ .ARM.__AT_0x40022004
+                0x00000000        0x4 src/external/driver.a(wakeup.o)
+ .ARM.__AT_0x40022008
+                0x00000000        0x4 src/external/driver.a(wakeup.o)
+ .ARM.__AT_0x40022010
+                0x00000000        0x4 src/external/driver.a(wakeup.o)
+ .ARM.__AT_0x40022100
+                0x00000000        0x8 src/external/driver.a(wakeup.o)
+ .data          0x00000000        0x8 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(wakeup.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(wakeup.o)
+ .comment       0x00000000      0x358 src/external/driver.a(wakeup.o)
+ .ARM.attributes
+                0x00000000       0xd8 src/external/driver.a(wakeup.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(timeout.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(timeout.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(timeout.o)
+ CACHE.4KBMEM   0x00000000       0x2c src/external/driver.a(timeout.o)
+ .driver.isr    0x00000000       0x18 src/external/driver.a(timeout.o)
+ i.DelayMs      0x00000000       0x18 src/external/driver.a(timeout.o)
+ i.IsTimeOut    0x00000000       0x22 src/external/driver.a(timeout.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(timeout.o)
+ i.PastTimeGet  0x00000000        0xe src/external/driver.a(timeout.o)
+ i.SysTickDeInit
+                0x00000000       0x12 src/external/driver.a(timeout.o)
+ i.SysTickInit  0x00000000       0x20 src/external/driver.a(timeout.o)
+ i.TimeOutSet   0x00000000       0x1a src/external/driver.a(timeout.o)
+ i.Wait4EventTimeout
+                0x00000000        0x6 src/external/driver.a(timeout.o)
+ .data          0x00000000        0x8 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timeout.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(timeout.o)
+ .comment       0x00000000      0x358 src/external/driver.a(timeout.o)
+ .ARM.attributes
+                0x00000000       0x9a src/external/driver.a(timeout.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(otg_detect.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(otg_detect.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(otg_detect.o)
+ i.Disable_DPPU_1K
+                0x00000000       0x1c src/external/driver.a(otg_detect.o)
+ i.Disable_PD_15K
+                0x00000000       0x1c src/external/driver.a(otg_detect.o)
+ i.Enable_DPPU_1K
+                0x00000000       0x1c src/external/driver.a(otg_detect.o)
+ i.Enable_PD_15K
+                0x00000000       0x1c src/external/driver.a(otg_detect.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(otg_detect.o)
+ i.OTGLinkCheck
+                0x00000000        0xc src/external/driver.a(otg_detect.o)
+ i.SetUsbSpeed  0x00000000       0x1c src/external/driver.a(otg_detect.o)
+ i.UsbDeviceIsLink
+                0x00000000       0x28 src/external/driver.a(otg_detect.o)
+ i.UsbHostIsLink
+                0x00000000       0x28 src/external/driver.a(otg_detect.o)
+ i.UsbSetCurrentPort
+                0x00000000       0x2c src/external/driver.a(otg_detect.o)
+ .data          0x00000000        0x1 src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(otg_detect.o)
+ .comment       0x00000000      0x364 src/external/driver.a(otg_detect.o)
+ .ARM.attributes
+                0x00000000       0x9a src/external/driver.a(otg_detect.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(otg_detect_usb1.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(otg_detect_usb1.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(otg_detect_usb1.o)
+ i.Disable_DPPU_1K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.Disable_PD_15K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.Disable_PU_500K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.EnUsbSofTimeOut
+                0x00000000        0xc src/external/driver.a(otg_detect_usb1.o)
+ i.Enable_DPPU_1K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.Enable_PD_15K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.Enable_PU_500K_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.GetDM_USB1   0x00000000       0x10 src/external/driver.a(otg_detect_usb1.o)
+ i.GetDP_USB1   0x00000000       0x10 src/external/driver.a(otg_detect_usb1.o)
+ i.IsEnable_DPPU_1K_USB1
+                0x00000000       0x18 src/external/driver.a(otg_detect_usb1.o)
+ i.IsEnable_PD_15K_USB1
+                0x00000000       0x10 src/external/driver.a(otg_detect_usb1.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.OTGLinkCheck_USB1
+                0x00000000      0x26c src/external/driver.a(otg_detect_usb1.o)
+ i.SetUsbSpeed_USB1
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb1.o)
+ i.Usb1SetDetectMode
+                0x00000000       0x14 src/external/driver.a(otg_detect_usb1.o)
+ i.UsbDevice1IsLink
+                0x00000000       0x88 src/external/driver.a(otg_detect_usb1.o)
+ i.UsbHost1IsLink
+                0x00000000       0x20 src/external/driver.a(otg_detect_usb1.o)
+ .data          0x00000000        0xe src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb1.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb1.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(otg_detect_usb1.o)
+ .comment       0x00000000      0x370 src/external/driver.a(otg_detect_usb1.o)
+ .ARM.attributes
+                0x00000000       0xa8 src/external/driver.a(otg_detect_usb1.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(otg_detect_usb2.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(otg_detect_usb2.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(otg_detect_usb2.o)
+ i.Disable_DPPU_1K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Disable_PD_15K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Disable_PU_500K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Enable_DPPU_1K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Enable_PD_15K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Enable_PU_500K_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.GetDM_USB2   0x00000000       0x10 src/external/driver.a(otg_detect_usb2.o)
+ i.GetDP_USB2   0x00000000       0x10 src/external/driver.a(otg_detect_usb2.o)
+ i.IsEnable_DPPU_1K_USB2
+                0x00000000       0x18 src/external/driver.a(otg_detect_usb2.o)
+ i.IsEnable_PD_15K_USB2
+                0x00000000       0x10 src/external/driver.a(otg_detect_usb2.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.OTGLinkCheck_USB2
+                0x00000000      0x26c src/external/driver.a(otg_detect_usb2.o)
+ i.SetUsbSpeed_USB2
+                0x00000000       0x24 src/external/driver.a(otg_detect_usb2.o)
+ i.Usb2SetDetectMode
+                0x00000000       0x14 src/external/driver.a(otg_detect_usb2.o)
+ i.UsbDevice2IsLink
+                0x00000000       0x88 src/external/driver.a(otg_detect_usb2.o)
+ i.UsbHost2IsLink
+                0x00000000       0x20 src/external/driver.a(otg_detect_usb2.o)
+ .data          0x00000000        0xc src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(otg_detect_usb2.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(otg_detect_usb2.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(otg_detect_usb2.o)
+ .comment       0x00000000      0x370 src/external/driver.a(otg_detect_usb2.o)
+ .ARM.attributes
+                0x00000000       0xa6 src/external/driver.a(otg_detect_usb2.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(adc.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(adc.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(adc.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(adc.o)
+ i.SarAdcChannelGetValue
+                0x00000000       0xb0 src/external/driver.a(adc.o)
+ i.SarAdcGetAverageValue
+                0x00000000       0x74 src/external/driver.a(adc.o)
+ i.SarAdcGetCapacityFromV
+                0x00000000       0x84 src/external/driver.a(adc.o)
+ i.SarAdcGetGpioVoltage
+                0x00000000       0x34 src/external/driver.a(adc.o)
+ i.SarAdcGetLdoinVoltage
+                0x00000000       0x2c src/external/driver.a(adc.o)
+ i.SarAdcGetRemainBatteryCapacity
+                0x00000000       0x14 src/external/driver.a(adc.o)
+ i.SarAdcGetVinFromX
+                0x00000000       0x98 src/external/driver.a(adc.o)
+ i.SarAdcGpioSel
+                0x00000000       0xea src/external/driver.a(adc.o)
+ i.SarAdcIsTrimmed
+                0x00000000       0x34 src/external/driver.a(adc.o)
+ i.SarAdcLdoinVolInit
+                0x00000000        0x8 src/external/driver.a(adc.o)
+ i.SarAdcLoadParamFromOTP
+                0x00000000      0x154 src/external/driver.a(adc.o)
+ i.SarAdcPowerDown
+                0x00000000       0x10 src/external/driver.a(adc.o)
+ i.SarAdcTrimLdo3V3
+                0x00000000       0x64 src/external/driver.a(adc.o)
+ .ARM.__AT_0x40021000
+                0x00000000       0x14 src/external/driver.a(adc.o)
+ .bss           0x00000000       0x1c src/external/driver.a(adc.o)
+ .constdata     0x00000000      0x370 src/external/driver.a(adc.o)
+ .data          0x00000000        0x4 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(adc.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(adc.o)
+ .comment       0x00000000      0x34c src/external/driver.a(adc.o)
+ .ARM.attributes
+                0x00000000       0xa8 src/external/driver.a(adc.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(audio_adc.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(audio_adc.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(audio_adc.o)
+ i.AdcAlcConfig
+                0x00000000       0x3c src/external/driver.a(audio_adc.o)
+ i.AdcAlcGainSet
+                0x00000000       0x1c src/external/driver.a(audio_adc.o)
+ i.AdcAlcNoiseGateSet
+                0x00000000       0x28 src/external/driver.a(audio_adc.o)
+ i.AdcAlcSel    0x00000000       0x14 src/external/driver.a(audio_adc.o)
+ i.AdcAlcTargetLevelConfig
+                0x00000000       0x14 src/external/driver.a(audio_adc.o)
+ i.AdcAlcTimeConfig
+                0x00000000       0x28 src/external/driver.a(audio_adc.o)
+ i.AdcChannelSwap
+                0x00000000       0x20 src/external/driver.a(audio_adc.o)
+ i.AdcClose     0x00000000       0x18 src/external/driver.a(audio_adc.o)
+ i.AdcConfig    0x00000000       0xa4 src/external/driver.a(audio_adc.o)
+ i.AdcDcBlockDis
+                0x00000000       0x18 src/external/driver.a(audio_adc.o)
+ i.AdcDcBlockEn
+                0x00000000       0x14 src/external/driver.a(audio_adc.o)
+ i.AdcMixCurrWritePointGet
+                0x00000000        0xc src/external/driver.a(audio_adc.o)
+ i.AdcPcmDataRead
+                0x00000000      0x11c src/external/driver.a(audio_adc.o)
+ i.AdcPmemPcmRemainLenGet
+                0x00000000       0x5c src/external/driver.a(audio_adc.o)
+ i.AdcPmemWriteDis
+                0x00000000        0xc src/external/driver.a(audio_adc.o)
+ i.AdcPmemWriteEn
+                0x00000000        0xc src/external/driver.a(audio_adc.o)
+ i.AdcSampleRateAdjust
+                0x00000000       0x40 src/external/driver.a(audio_adc.o)
+ i.AdcTestModeSet
+                0x00000000        0x2 src/external/driver.a(audio_adc.o)
+ i.AdcToI2s     0x00000000       0x1c src/external/driver.a(audio_adc.o)
+ i.AdcToPmem    0x00000000       0x74 src/external/driver.a(audio_adc.o)
+ i.AdcVolumeSet
+                0x00000000       0x14 src/external/driver.a(audio_adc.o)
+ i.CodecAdcAnaDeInit
+                0x00000000       0x38 src/external/driver.a(audio_adc.o)
+ i.CodecAdcAnaInit
+                0x00000000       0x6c src/external/driver.a(audio_adc.o)
+ i.CodecAdcChannelDisconnect
+                0x00000000      0x138 src/external/driver.a(audio_adc.o)
+ i.CodecAdcChannelSel
+                0x00000000      0x100 src/external/driver.a(audio_adc.o)
+ i.CodecAdcFmGainConfig
+                0x00000000       0x1c src/external/driver.a(audio_adc.o)
+ i.CodecAdcLineInGainConfig
+                0x00000000       0x1c src/external/driver.a(audio_adc.o)
+ i.CodecAdcMicGainConfig
+                0x00000000       0x1c src/external/driver.a(audio_adc.o)
+ i.CodecDacPgaMuteSet
+                0x00000000       0x10 src/external/driver.a(audio_adc.o)
+ i.CodecFmSrcSelect
+                0x00000000       0x80 src/external/driver.a(audio_adc.o)
+ i.CodecPgaSrcSelect
+                0x00000000       0x90 src/external/driver.a(audio_adc.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(audio_adc.o)
+ i.PcmDataExtract
+                0x00000000       0x9e src/external/driver.a(audio_adc.o)
+ .ARM.__AT_0x4001A094
+                0x00000000        0x8 src/external/driver.a(audio_adc.o)
+ .ARM.__AT_0x4001A0C4
+                0x00000000       0x18 src/external/driver.a(audio_adc.o)
+ .data          0x00000000       0x10 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x5c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x5c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(audio_adc.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(audio_adc.o)
+ .comment       0x00000000      0x360 src/external/driver.a(audio_adc.o)
+ .ARM.attributes
+                0x00000000       0xcc src/external/driver.a(audio_adc.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(buart.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(buart.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(buart.o)
+ .driver.isr    0x00000000       0x6c src/external/driver.a(buart.o)
+ i.BuartDevInfo
+                0x00000000        0xc src/external/driver.a(buart.o)
+ i.BuartDevInfo_
+                0x00000000       0x20 src/external/driver.a(buart.o)
+ i.BuartExFifoInit
+                0x00000000       0xd8 src/external/driver.a(buart.o)
+ i.BuartIOctl   0x00000000      0x2e8 src/external/driver.a(buart.o)
+ i.BuartInit    0x00000000       0xec src/external/driver.a(buart.o)
+ i.BuartRecv    0x00000000      0x25c src/external/driver.a(buart.o)
+ i.BuartSend    0x00000000      0x26c src/external/driver.a(buart.o)
+ i.GetBuartBaudClk
+                0x00000000       0x30 src/external/driver.a(buart.o)
+ i.GetBuartDevInfoId
+                0x00000000        0xc src/external/driver.a(buart.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(buart.o)
+ i.ResetBuartMoudle
+                0x00000000       0x28 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015000
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015004
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015010
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015014
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015018
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x4001501C
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015020
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015024
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015030
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015034
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015038
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x4001503C
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015040
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015050
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015054
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015058
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x4001505C
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015060
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015064
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015068
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015070
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015074
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015078
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x4001507C
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015080
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .ARM.__AT_0x40015084
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .data          0x00000000        0xa src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x60 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x58 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(buart.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(buart.o)
+ .comment       0x00000000      0x354 src/external/driver.a(buart.o)
+ .ARM.attributes
+                0x00000000       0xd2 src/external/driver.a(buart.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(clk.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(clk.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(clk.o)
+ i.Clk12MOr16MGenerate
+                0x00000000        0xc src/external/driver.a(clk.o)
+ i.ClkCheckAndSwitchRCToDpll
+                0x00000000       0x3c src/external/driver.a(clk.o)
+ i.ClkCurrentClkModeGet
+                0x00000000        0xc src/external/driver.a(clk.o)
+ i.ClkDisDpllAutoCalibration
+                0x00000000       0x24 src/external/driver.a(clk.o)
+ i.ClkDpllClkGatingEn
+                0x00000000       0x24 src/external/driver.a(clk.o)
+ i.ClkDpllClose
+                0x00000000       0x40 src/external/driver.a(clk.o)
+ i.ClkEnableAutoCalibrationDpll
+                0x00000000       0x74 src/external/driver.a(clk.o)
+ i.ClkFshcClkSel
+                0x00000000       0x14 src/external/driver.a(clk.o)
+ i.ClkFshcClkSelGet
+                0x00000000       0x10 src/external/driver.a(clk.o)
+ i.ClkGetCurrentSysClkFreq
+                0x00000000       0x80 src/external/driver.a(clk.o)
+ i.ClkMclkSel   0x00000000       0x60 src/external/driver.a(clk.o)
+ i.ClkMclkSelBySampleRate
+                0x00000000       0x92 src/external/driver.a(clk.o)
+ i.ClkModuleClkSelGet
+                0x00000000       0x10 src/external/driver.a(clk.o)
+ i.ClkModuleDis
+                0x00000000       0x20 src/external/driver.a(clk.o)
+ i.ClkModuleDivDis
+                0x00000000        0xc src/external/driver.a(clk.o)
+ i.ClkModuleDivGet
+                0x00000000        0xc src/external/driver.a(clk.o)
+ i.ClkModuleDivSet
+                0x00000000       0x24 src/external/driver.a(clk.o)
+ i.ClkModuleDivSetNotify
+                0x00000000       0x1e src/external/driver.a(clk.o)
+ i.ClkModuleEn  0x00000000       0x20 src/external/driver.a(clk.o)
+ i.ClkModuleGateDis
+                0x00000000       0x10 src/external/driver.a(clk.o)
+ i.ClkModuleGateEn
+                0x00000000       0x18 src/external/driver.a(clk.o)
+ i.ClkOsc32kNoNeedExtCapacitanceSet
+                0x00000000       0x40 src/external/driver.a(clk.o)
+ i.ClkOscPowerModeSel
+                0x00000000       0x28 src/external/driver.a(clk.o)
+ i.ClkPorRcToDpll
+                0x00000000       0xd4 src/external/driver.a(clk.o)
+ i.ClkPorRcToDpllSetting
+                0x00000000       0xac src/external/driver.a(clk.o)
+ i.ClkRcModeTest
+                0x00000000       0x20 src/external/driver.a(clk.o)
+ i.ClkSwitchDpllToRc
+                0x00000000       0x24 src/external/driver.a(clk.o)
+ i.ClkSwitchRcToDpll
+                0x00000000       0x14 src/external/driver.a(clk.o)
+ i.ClkSysClkSel
+                0x00000000       0x14 src/external/driver.a(clk.o)
+ i.ClkSysClkSelGet
+                0x00000000        0xc src/external/driver.a(clk.o)
+ i.ClkUseOsc32kCheckRc48m
+                0x00000000       0x9c src/external/driver.a(clk.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(clk.o)
+ i.RC48MHzTrimBy1MHz
+                0x00000000       0x20 src/external/driver.a(clk.o)
+ .ARM.__AT_0x4001F014
+                0x00000000        0x8 src/external/driver.a(clk.o)
+ .ARM.__AT_0x4001F01C
+                0x00000000        0x8 src/external/driver.a(clk.o)
+ .ARM.__AT_0x40022018
+                0x00000000        0x8 src/external/driver.a(clk.o)
+ .ARM.__AT_0x40022024
+                0x00000000        0x4 src/external/driver.a(clk.o)
+ .ARM.__AT_0x40022030
+                0x00000000        0x4 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(clk.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(clk.o)
+ .comment       0x00000000      0x34c src/external/driver.a(clk.o)
+ .ARM.attributes
+                0x00000000       0xd0 src/external/driver.a(clk.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(dac.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(dac.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(dac.o)
+ i.Adc48KDac8KSampleRateSet
+                0x00000000       0x3c src/external/driver.a(dac.o)
+ i.Adc8KDac48KSampleRateSet
+                0x00000000       0x3c src/external/driver.a(dac.o)
+ i.AdcDacClkModeSet
+                0x00000000       0x48 src/external/driver.a(dac.o)
+ i.CodecClockEnable
+                0x00000000       0x2c src/external/driver.a(dac.o)
+ i.CodecClockRestore
+                0x00000000       0x28 src/external/driver.a(dac.o)
+ i.CodecDacAnaVolSet
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecDacChannelDisconnect
+                0x00000000       0x88 src/external/driver.a(dac.o)
+ i.CodecDacChannelDisconnectNotChangeMode
+                0x00000000       0x88 src/external/driver.a(dac.o)
+ i.CodecDacChannelSel
+                0x00000000       0x80 src/external/driver.a(dac.o)
+ i.CodecDacChannelSelNotChangeMode
+                0x00000000       0x80 src/external/driver.a(dac.o)
+ i.CodecDacDeinit
+                0x00000000       0x98 src/external/driver.a(dac.o)
+ i.CodecDacDifferenceOrSignleEndOutSel
+                0x00000000        0xc src/external/driver.a(dac.o)
+ i.CodecDacFmInGainConfig
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecDacGetCurrChannel
+                0x00000000       0x58 src/external/driver.a(dac.o)
+ i.CodecDacInit
+                0x00000000      0x10c src/external/driver.a(dac.o)
+ i.CodecDacIsAnaMute
+                0x00000000       0x3c src/external/driver.a(dac.o)
+ i.CodecDacIsSoftMute
+                0x00000000       0x20 src/external/driver.a(dac.o)
+ i.CodecDacLineInGainConfig
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecDacMicInGainConfig
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecDacMuteSet
+                0x00000000      0x1b8 src/external/driver.a(dac.o)
+ i.CodecDacVmidChargeOp
+                0x00000000       0x40 src/external/driver.a(dac.o)
+ i.CodecFminIsConnect
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecLineinIsConnect
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.CodecMicBiasEn
+                0x00000000       0x48 src/external/driver.a(dac.o)
+ i.CodecMixDacConnect
+                0x00000000      0x124 src/external/driver.a(dac.o)
+ i.CodecMixDacDisconnect
+                0x00000000       0xfc src/external/driver.a(dac.o)
+ i.CodecMixFmConnect
+                0x00000000      0x138 src/external/driver.a(dac.o)
+ i.CodecMixFmDisconnect
+                0x00000000       0xcc src/external/driver.a(dac.o)
+ i.CodecMixLineinConnect
+                0x00000000      0x134 src/external/driver.a(dac.o)
+ i.CodecMixLineinDisconnect
+                0x00000000       0xcc src/external/driver.a(dac.o)
+ i.CodecMixPgaConnect
+                0x00000000       0xf4 src/external/driver.a(dac.o)
+ i.CodecMixPgaDisconnect
+                0x00000000       0xd8 src/external/driver.a(dac.o)
+ i.CodecMixerGainGet
+                0x00000000       0x4c src/external/driver.a(dac.o)
+ i.CodecPgainIsConnect
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.DacAdcSampleRateGet
+                0x00000000       0x84 src/external/driver.a(dac.o)
+ i.DacAdcSampleRateSet
+                0x00000000       0xf8 src/external/driver.a(dac.o)
+ i.DacAnalogMuteSet
+                0x00000000       0x10 src/external/driver.a(dac.o)
+ i.DacConfig    0x00000000       0x90 src/external/driver.a(dac.o)
+ i.DacDigitalMuteSet
+                0x00000000       0x10 src/external/driver.a(dac.o)
+ i.DacDisable   0x00000000       0x10 src/external/driver.a(dac.o)
+ i.DacDitherConfig
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.DacEnable    0x00000000        0xc src/external/driver.a(dac.o)
+ i.DacIsLeftAnaMute
+                0x00000000       0x28 src/external/driver.a(dac.o)
+ i.DacIsRightAnaMute
+                0x00000000       0x28 src/external/driver.a(dac.o)
+ i.DacIsUsbMode
+                0x00000000        0xc src/external/driver.a(dac.o)
+ i.DacMonoConfig
+                0x00000000       0x28 src/external/driver.a(dac.o)
+ i.DacNoUseCapacityToPlay
+                0x00000000       0x18 src/external/driver.a(dac.o)
+ i.DacPhaseDiffConfig
+                0x00000000       0x14 src/external/driver.a(dac.o)
+ i.DacSampRateAdjust
+                0x00000000       0x9c src/external/driver.a(dac.o)
+ i.DacScramConfig
+                0x00000000       0x20 src/external/driver.a(dac.o)
+ i.DacSidetoneConfig
+                0x00000000       0x34 src/external/driver.a(dac.o)
+ i.DacSoftMuteSet
+                0x00000000       0x58 src/external/driver.a(dac.o)
+ i.DacVolumeSet
+                0x00000000       0x1c src/external/driver.a(dac.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A000
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A008
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A014
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A01C
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A09C
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A0A0
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .ARM.__AT_0x4001A0A4
+                0x00000000       0x20 src/external/driver.a(dac.o)
+ .constdata     0x00000000       0x14 src/external/driver.a(dac.o)
+ .data          0x00000000        0xc src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x58 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x58 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x5c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(dac.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(dac.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(dac.o)
+ .comment       0x00000000      0x34c src/external/driver.a(dac.o)
+ .ARM.attributes
+                0x00000000      0x102 src/external/driver.a(dac.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(i2s.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(i2s.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(i2s.o)
+ i.I2SCurrWritePointGet
+                0x00000000        0xc src/external/driver.a(i2s.o)
+ i.I2sBluetoothMasterModeSet
+                0x00000000       0x7c src/external/driver.a(i2s.o)
+ i.I2sBluetoothSlaveModeSet
+                0x00000000       0x7c src/external/driver.a(i2s.o)
+ i.I2sClassdMasterModeSet
+                0x00000000       0x4c src/external/driver.a(i2s.o)
+ i.I2sClassdSTASampleRateSet
+                0x00000000      0x150 src/external/driver.a(i2s.o)
+ i.I2sClassdSampleRateSet
+                0x00000000       0xd0 src/external/driver.a(i2s.o)
+ i.I2sClassdSlaveModeSet
+                0x00000000       0x4c src/external/driver.a(i2s.o)
+ i.I2sDatSel    0x00000000        0xc src/external/driver.a(i2s.o)
+ i.I2sInToPmemConfig
+                0x00000000       0x58 src/external/driver.a(i2s.o)
+ i.I2sLrSwapSel
+                0x00000000        0xc src/external/driver.a(i2s.o)
+ i.I2sLrpSel    0x00000000        0xc src/external/driver.a(i2s.o)
+ i.I2sPcmDataRead
+                0x00000000      0x11c src/external/driver.a(i2s.o)
+ i.I2sPmemPcmRemainLenGet
+                0x00000000       0x5c src/external/driver.a(i2s.o)
+ i.I2sSampleRateGet
+                0x00000000       0x84 src/external/driver.a(i2s.o)
+ i.I2sSampleRateSet
+                0x00000000      0x12c src/external/driver.a(i2s.o)
+ i.I2sSetMasterMode
+                0x00000000       0x64 src/external/driver.a(i2s.o)
+ i.I2sSetSlaveMode
+                0x00000000       0x64 src/external/driver.a(i2s.o)
+ i.I2sWritePmemDis
+                0x00000000        0xc src/external/driver.a(i2s.o)
+ i.I2sWritePmemEn
+                0x00000000        0xc src/external/driver.a(i2s.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(i2s.o)
+ .ARM.__AT_0x40013000
+                0x00000000        0x8 src/external/driver.a(i2s.o)
+ .constdata     0x00000000       0x1a src/external/driver.a(i2s.o)
+ .data          0x00000000        0xc src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(i2s.o)
+ .debug_frame   0x00000000       0x5c src/external/driver.a(i2s.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(i2s.o)
+ .comment       0x00000000      0x34c src/external/driver.a(i2s.o)
+ .ARM.attributes
+                0x00000000       0xb2 src/external/driver.a(i2s.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(ldo_config.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(ldo_config.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(ldo_config.o)
+ i.LdoCfg       0x00000000       0x40 src/external/driver.a(ldo_config.o)
+ i.LdoGetOtpTrimValue
+                0x00000000       0x10 src/external/driver.a(ldo_config.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(ldo_config.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(ldo_config.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(ldo_config.o)
+ .comment       0x00000000      0x364 src/external/driver.a(ldo_config.o)
+ .ARM.attributes
+                0x00000000       0x8a src/external/driver.a(ldo_config.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(pcm_fifo.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(pcm_fifo.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(pcm_fifo.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoClear
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoGetChannelExchangeFlag
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoGetDepth
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoGetReadAddr
+                0x00000000       0x10 src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoGetRemainSamples
+                0x00000000       0x10 src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoGetStatus
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoInitialize
+                0x00000000       0x50 src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoIsEmpty
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoSetChannelExchangeFlag
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ i.PcmFifoSetStatus
+                0x00000000        0xc src/external/driver.a(pcm_fifo.o)
+ .ARM.__AT_0x40014078
+                0x00000000        0x4 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pcm_fifo.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(pcm_fifo.o)
+ .comment       0x00000000      0x35c src/external/driver.a(pcm_fifo.o)
+ .ARM.attributes
+                0x00000000       0x9c src/external/driver.a(pcm_fifo.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(pmem.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(pmem.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(pmem.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(pmem.o)
+ i.PmemDataPathClose
+                0x00000000       0x10 src/external/driver.a(pmem.o)
+ i.PmemDataPathSel
+                0x00000000       0x24 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pmem.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(pmem.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(pmem.o)
+ .comment       0x00000000      0x350 src/external/driver.a(pmem.o)
+ .ARM.attributes
+                0x00000000       0x8a src/external/driver.a(pmem.o)
+ .emb_text      0x00000000       0x16 src/external/driver.a(rst.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(rst.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(rst.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(rst.o)
+ i.Rst12p288GeneratorModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstBuartModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstCodecModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstCtsModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstDecModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstDlutModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstDmacModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstFshcModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstFuartModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstI2sModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstIrModule  0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstLcdcModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstMclk      0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstPhubModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstPmemModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstSardcModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstSdModule  0x00000000       0x20 src/external/driver.a(rst.o)
+ i.RstSdramModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstSpimModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstSpisModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstTimer0Module
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstTimer1Module
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ i.RstUsbModule
+                0x00000000       0x1c src/external/driver.a(rst.o)
+ .ARM.__AT_0x40020100
+                0x00000000        0x4 src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x84 src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rst.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(rst.o)
+ .comment       0x00000000      0x34c src/external/driver.a(rst.o)
+ .ARM.attributes
+                0x00000000       0xb6 src/external/driver.a(rst.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(rtc.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(rtc.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(rtc.o)
+ i.IsRtcCurrentTimeCompliant
+                0x00000000       0x98 src/external/driver.a(rtc.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(rtc.o)
+ i.RtcAlarmArrivedProcess
+                0x00000000       0x10 src/external/driver.a(rtc.o)
+ i.RtcAlarmIntClear
+                0x00000000       0x28 src/external/driver.a(rtc.o)
+ i.RtcAlarmSetStatus
+                0x00000000       0x74 src/external/driver.a(rtc.o)
+ i.RtcCheckAlarmFlag
+                0x00000000       0x20 src/external/driver.a(rtc.o)
+ i.RtcDateToDays
+                0x00000000       0x50 src/external/driver.a(rtc.o)
+ i.RtcDateToSeconds
+                0x00000000       0x34 src/external/driver.a(rtc.o)
+ i.RtcDayOffsetInYear
+                0x00000000       0x30 src/external/driver.a(rtc.o)
+ i.RtcDaysToDate
+                0x00000000       0x90 src/external/driver.a(rtc.o)
+ i.RtcFindCurrAlarmIndex
+                0x00000000       0x74 src/external/driver.a(rtc.o)
+ i.RtcGetAlarmCnt
+                0x00000000       0x44 src/external/driver.a(rtc.o)
+ i.RtcGetAlarmStatus
+                0x00000000       0x40 src/external/driver.a(rtc.o)
+ i.RtcGetAlarmTime
+                0x00000000       0x78 src/external/driver.a(rtc.o)
+ i.RtcGetCurrTime
+                0x00000000       0x1a src/external/driver.a(rtc.o)
+ i.RtcGetMonthDays
+                0x00000000       0x34 src/external/driver.a(rtc.o)
+ i.RtcGetRefCnt
+                0x00000000       0x28 src/external/driver.a(rtc.o)
+ i.RtcGetRefRegCnt
+                0x00000000       0x44 src/external/driver.a(rtc.o)
+ i.RtcGetWeekDay
+                0x00000000       0x12 src/external/driver.a(rtc.o)
+ i.RtcInit      0x00000000      0x168 src/external/driver.a(rtc.o)
+ i.RtcIsLeapYear
+                0x00000000       0x1a src/external/driver.a(rtc.o)
+ i.RtcLoadCurrAlarm
+                0x00000000       0x70 src/external/driver.a(rtc.o)
+ i.RtcSecondsToDate
+                0x00000000       0x50 src/external/driver.a(rtc.o)
+ i.RtcSetAlarmCnt
+                0x00000000       0x5c src/external/driver.a(rtc.o)
+ i.RtcSetAlarmTime
+                0x00000000      0x124 src/external/driver.a(rtc.o)
+ i.RtcSetCurrTime
+                0x00000000       0x1c src/external/driver.a(rtc.o)
+ i.RtcSetRefCnt
+                0x00000000       0x60 src/external/driver.a(rtc.o)
+ i.RtcSetRefRegCnt
+                0x00000000       0x64 src/external/driver.a(rtc.o)
+ i.RtcUpdataAlarmTimeWorkday
+                0x00000000       0xc8 src/external/driver.a(rtc.o)
+ i.RtcUpdateAlarmTimeInSeconds
+                0x00000000      0x1b8 src/external/driver.a(rtc.o)
+ .constdata     0x00000000       0x4e src/external/driver.a(rtc.o)
+ .data          0x00000000       0x10 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x58 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x50 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x58 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(rtc.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(rtc.o)
+ .comment       0x00000000      0x34c src/external/driver.a(rtc.o)
+ .ARM.attributes
+                0x00000000       0xc4 src/external/driver.a(rtc.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(timer.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(timer.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(timer.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(timer.o)
+ i.Timer0Adjust
+                0x00000000       0x44 src/external/driver.a(timer.o)
+ i.Timer0Close  0x00000000       0x10 src/external/driver.a(timer.o)
+ i.Timer0GetTime
+                0x00000000       0x1c src/external/driver.a(timer.o)
+ i.Timer0HaltModeSet
+                0x00000000        0xc src/external/driver.a(timer.o)
+ i.Timer0IntClr
+                0x00000000        0xc src/external/driver.a(timer.o)
+ i.Timer0Set    0x00000000       0x48 src/external/driver.a(timer.o)
+ i.Timer1Adjust
+                0x00000000       0x44 src/external/driver.a(timer.o)
+ i.Timer1Close  0x00000000       0x10 src/external/driver.a(timer.o)
+ i.Timer1GetTime
+                0x00000000       0x1c src/external/driver.a(timer.o)
+ i.Timer1HaltModeSet
+                0x00000000        0xc src/external/driver.a(timer.o)
+ i.Timer1IntClr
+                0x00000000        0xc src/external/driver.a(timer.o)
+ i.Timer1Set    0x00000000       0x48 src/external/driver.a(timer.o)
+ .ARM.__AT_0x4001B000
+                0x00000000        0x4 src/external/driver.a(timer.o)
+ .ARM.__AT_0x4001C000
+                0x00000000        0x4 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x4c src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(timer.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(timer.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(timer.o)
+ .comment       0x00000000      0x354 src/external/driver.a(timer.o)
+ .ARM.attributes
+                0x00000000       0xa2 src/external/driver.a(timer.o)
+ .emb_text      0x00000000       0x10 src/external/driver.a(nvm.o)
+ .rev16_text    0x00000000        0x4 src/external/driver.a(nvm.o)
+ .revsh_text    0x00000000        0x4 src/external/driver.a(nvm.o)
+ i.NVIC_GetIRQCtlStat
+                0x00000000       0x24 src/external/driver.a(nvm.o)
+ i.NvmRead      0x00000000       0x44 src/external/driver.a(nvm.o)
+ i.NvmWrite     0x00000000       0x50 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x74 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x44 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(nvm.o)
+ .debug_frame   0x00000000       0x54 src/external/driver.a(nvm.o)
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(nvm.o)
+ .comment       0x00000000      0x34c src/external/driver.a(nvm.o)
+ .ARM.attributes
+                0x00000000       0x8a src/external/driver.a(nvm.o)
+ .text          0x00000000       0x30 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_line    0x00000000       0x4e /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_line_str
+                0x00000000       0x93 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_info    0x00000000       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_abbrev  0x00000000       0x14 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_str     0x00000000       0x9f /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_frame   0x00000000       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .ARM.attributes
+                0x00000000       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .text          0x00000000      0x2b4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .ARM.extab     0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .ARM.exidx     0x00000000        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_info    0x00000000      0x6f5 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_abbrev  0x00000000      0x16a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_loclists
+                0x00000000      0xa6a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_rnglists
+                0x00000000       0x9d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_line    0x00000000      0x570 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_str     0x00000000      0x67d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_frame   0x00000000       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .text          0x00000000        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_line    0x00000000       0x4a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_line_str
+                0x00000000       0x97 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_info    0x00000000       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_abbrev  0x00000000       0x26 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_str     0x00000000       0xbf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .ARM.attributes
+                0x00000000       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .text          0x00000000       0x5c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_info    0x00000000      0x12b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_abbrev  0x00000000       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_loclists
+                0x00000000       0xd6 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_line    0x00000000      0x17a /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_str     0x00000000      0x18c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_frame   0x00000000       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .text          0x00000000        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_info    0x00000000       0xec /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_abbrev  0x00000000       0xb5 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_loclists
+                0x00000000       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_line    0x00000000       0xa4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_str     0x00000000      0x15c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .debug_frame   0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
+ .text          0x00000000        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_info    0x00000000      0x10b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_abbrev  0x00000000       0xc5 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_loclists
+                0x00000000       0x54 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_line    0x00000000       0xa4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_str     0x00000000      0x15b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_frame   0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .text          0x00000000        0xc /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_info    0x00000000      0x102 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_abbrev  0x00000000       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_loclists
+                0x00000000       0x62 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_line    0x00000000       0xac /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_str     0x00000000      0x154 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .debug_frame   0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
+ .text          0x00000000       0xec /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .ARM.extab     0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .ARM.exidx     0x00000000        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_line    0x00000000       0xbd /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_line_str
+                0x00000000       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_info    0x00000000       0x33 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_abbrev  0x00000000       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_str     0x00000000       0xa3 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .eh_frame      0x00000000       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .ARM.attributes
+                0x00000000       0x1b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .text          0x00000000       0xa0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_info    0x00000000      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_abbrev  0x00000000       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_loclists
+                0x00000000      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_line    0x00000000      0x1b1 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_str     0x00000000      0x1a0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_frame   0x00000000       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .ARM.attributes
+                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00008000         0x00078000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+START GROUP
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a
+END GROUP
+LOAD src/main.o
+LOAD start.o
+LOAD src/external/driver.a
+START GROUP
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a
+END GROUP
+
+.vector_table   0x00008000       0x80
+                0x00008000                        . = ALIGN (0x4)
+ *(.vector_table)
+ .vector_table  0x00008000       0x80 start.o
+
+.metadata       0x00008080       0x7c
+ *(.metadata.image_size)
+ .metadata.image_size
+                0x00008080        0x4 start.o
+ *(.metadata.pid_chksum)
+ .metadata.pid_chksum
+                0x00008084        0x8 start.o
+ *(.metadata.const_data)
+ .metadata.const_data
+                0x0000808c        0x4 start.o
+ *(.metadata.user_data)
+ .metadata.user_data
+                0x00008090        0x4 start.o
+ *(.metadata.sdk_ver)
+ .metadata.sdk_ver
+                0x00008094        0x4 start.o
+ *(.metadata.code_crc)
+ .metadata.code_crc
+                0x00008098        0x4 start.o
+ *(.metadata.code_mgc)
+ .metadata.code_mgc
+                0x0000809c        0x4 start.o
+ *(.metadata.osc32k_cap)
+ .metadata.osc32k_cap
+                0x000080a0        0x4 start.o
+ *(.metadata.reserved)
+ .metadata.reserved
+                0x000080a4       0x58 start.o
+
+.text           0x000080fc      0x110
+                0x000080fc                        . = ALIGN (0x4)
+ *(.text.Reset_Handler)
+ .text.Reset_Handler
+                0x000080fc       0x54 start.o
+                0x000080fc                Reset_Handler
+ *(.text)
+ *(.text*)
+ .text.startup.main
+                0x00008150       0x54 src/main.o
+                0x00008150                main
+ .text.Default_Handler
+                0x000081a4        0x4 start.o
+                0x000081a4                Default_Handler
+ .text.NMI_Handler
+                0x000081a8        0x4 start.o
+                0x000081a8                NMI_Handler
+ .text.HardFault_Handler
+                0x000081ac        0x4 start.o
+                0x000081ac                HardFault_Handler
+ .text.MemManage_Handler
+                0x000081b0        0x4 start.o
+                0x000081b0                MemManage_Handler
+ .text.BusFault_Handler
+                0x000081b4        0x4 start.o
+                0x000081b4                BusFault_Handler
+ .text.UsageFault_Handler
+                0x000081b8        0x4 start.o
+                0x000081b8                UsageFault_Handler
+ .text.SVC_Handler
+                0x000081bc        0x4 start.o
+                0x000081bc                SVC_Handler
+ .text.DebugMon_Handler
+                0x000081c0        0x4 start.o
+                0x000081c0                DebugMon_Handler
+ .text.PendSV_Handler
+                0x000081c4        0x4 start.o
+                0x000081c4                PendSV_Handler
+ .text.SysTick_Handler
+                0x000081c8        0x4 start.o
+                0x000081c8                SysTick_Handler
+ .text.GPIO_Handler
+                0x000081cc        0x4 start.o
+                0x000081cc                GPIO_Handler
+ .text.RTC_Handler
+                0x000081d0        0x4 start.o
+                0x000081d0                RTC_Handler
+ .text.IR_Handler
+                0x000081d4        0x4 start.o
+                0x000081d4                IR_Handler
+ .text.FUART_Handler
+                0x000081d8        0x4 start.o
+                0x000081d8                FUART_Handler
+ .text.BUART_Handler
+                0x000081dc        0x4 start.o
+                0x000081dc                BUART_Handler
+ .text.PWC_Handler
+                0x000081e0        0x4 start.o
+                0x000081e0                PWC_Handler
+ .text.TIMER0_Handler
+                0x000081e4        0x4 start.o
+                0x000081e4                TIMER0_Handler
+ .text.USB_Handler
+                0x000081e8        0x4 start.o
+                0x000081e8                USB_Handler
+ .text.DMA_CH0_Handler
+                0x000081ec        0x4 start.o
+                0x000081ec                DMA_CH0_Handler
+ .text.DMA_CH1_Handler
+                0x000081f0        0x4 start.o
+                0x000081f0                DMA_CH1_Handler
+ .text.DECODER_Handler
+                0x000081f4        0x4 start.o
+                0x000081f4                DECODER_Handler
+ .text.SPIS_Handler
+                0x000081f8        0x4 start.o
+                0x000081f8                SPIS_Handler
+ .text.SD_Handler
+                0x000081fc        0x4 start.o
+                0x000081fc                SD_Handler
+ .text.SPIM_Handler
+                0x00008200        0x4 start.o
+                0x00008200                SPIM_Handler
+ .text.TIMER1_Handler
+                0x00008204        0x4 start.o
+                0x00008204                TIMER1_Handler
+ .text.WATCHDOG_Handler
+                0x00008208        0x4 start.o
+                0x00008208                WATCHDOG_Handler
+ *(.rodata)
+ *(.rodata*)
+                0x0000820c                        . = ALIGN (0x4)
+                0x0000820c                        _etext = .
+
+.glue_7         0x0000820c        0x0
+ .glue_7        0x0000820c        0x0 linker stubs
+
+.glue_7t        0x0000820c        0x0
+ .glue_7t       0x0000820c        0x0 linker stubs
+
+.vfp11_veneer   0x0000820c        0x0
+ .vfp11_veneer  0x0000820c        0x0 linker stubs
+
+.v4_bx          0x0000820c        0x0
+ .v4_bx         0x0000820c        0x0 linker stubs
+
+.iplt           0x0000820c        0x0
+ .iplt          0x0000820c        0x0 src/main.o
+
+i.GpioClrRegBits
+                0x0000820c       0x44
+ i.GpioClrRegBits
+                0x0000820c       0x44 src/external/driver.a(gpio.o)
+                0x0000820c                GpioClrRegBits
+
+i.GpioSetRegBits
+                0x00008250       0x44
+ i.GpioSetRegBits
+                0x00008250       0x44 src/external/driver.a(gpio.o)
+                0x00008250                GpioSetRegBits
+
+i.GpioSwIoConfig
+                0x00008294       0x1c
+ i.GpioSwIoConfig
+                0x00008294       0x1c src/external/driver.a(gpio.o)
+                0x00008294                GpioSwIoConfig
+
+.rel.dyn        0x000082b0        0x0
+ .rel.iplt      0x000082b0        0x0 src/main.o
+
+.ARM.exidx
+ *(.ARM.exidx* .gnu.linkonce.armexidx.*)
+
+.data           0x20000000        0x0 load address 0x0000820c
+                0x20000000                        _data = .
+ *(vtable)
+ *(.data)
+ *(.data*)
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _edata = .
+
+.igot.plt       0x20000000        0x0
+ .igot.plt      0x20000000        0x0 src/main.o
+
+.bss            0x20000000        0x0
+                0x20000000                        _bss = .
+ *(.bss)
+ *(.bss*)
+ *(COMMON)
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _ebss = .
+
+.ARM.__AT_0x400020B8
+                0x20000000        0xc
+ .ARM.__AT_0x400020B8
+                0x20000000        0xc src/external/driver.a(gpio.o)
+                0x20000000                RegGpioCfg3Sel
+
+._stack         0x2000000c     0x1000
+                0x2000000c                        . = ALIGN (0x4)
+                [!provide]                        PROVIDE (_stack_start = .)
+                0x2000100c                        . = (. + 0x1000)
+ *fill*         0x2000000c     0x1000 
+                0x2000100c                        PROVIDE (_stack_end = .)
+                0x2000100c                        _end = .
+OUTPUT(firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x1d1
+ .debug_info    0x00000000      0x1d1 src/main.o
+
+.debug_abbrev   0x00000000      0x11b
+ .debug_abbrev  0x00000000      0x11b src/main.o
+
+.debug_loclists
+                0x00000000       0x1a
+ .debug_loclists
+                0x00000000       0x1a src/main.o
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 src/main.o
+
+.debug_rnglists
+                0x00000000       0x1f
+ .debug_rnglists
+                0x00000000       0x1f src/main.o
+
+.debug_line     0x00000000       0xe5
+ .debug_line    0x00000000       0xe5 src/main.o
+
+.debug_str      0x00000000      0x147
+ .debug_str     0x00000000      0x147 src/main.o
+                                0x17b (size before relaxing)
+
+.comment        0x00000000      0x376
+ .comment       0x00000000       0x26 src/main.o
+                                 0x27 (size before relaxing)
+ .comment       0x00000026      0x350 src/external/driver.a(gpio.o)
+
+.ARM.attributes
+                0x00000000       0x2d
+ .ARM.attributes
+                0x00000000       0x2d src/main.o
+ .ARM.attributes
+                0x0000002d       0x21 start.o
+ .ARM.attributes
+                0x0000004e       0xe6 src/external/driver.a(gpio.o)
+
+.arm_vfe_header
+                0x00000000        0x4
+ .arm_vfe_header
+                0x00000000        0x4 src/external/driver.a(gpio.o)
+
+.debug_frame    0x00000000      0xe20
+ .debug_frame   0x00000000       0x28 src/main.o
+ .debug_frame   0x00000028       0x74 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000009c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000000e0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000124       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000168       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000001ac       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000001f0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000234       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000284       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x000002d0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000314       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000358       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000039c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000003e0       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000430       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000480       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x000004cc       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000510       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000554       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000598       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000005dc       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000620       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000664       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000006a8       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000006ec       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000730       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x0000077c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000007c0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000804       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000848       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000088c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000008d0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000914       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000958       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000099c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000009e0       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000a30       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000a80       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000ad0       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000b20       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000b70       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00000bbc       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000c0c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000c50       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000ca0       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000cf0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000d34       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00000d80       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00000dd0       0x50 src/external/driver.a(gpio.o)
