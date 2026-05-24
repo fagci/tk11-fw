@@ -1601,7 +1601,7 @@ END GROUP
  .metadata.reserved
                 0x000080a4       0x58 start.o
 
-.text           0x000080fc      0x11c
+.text           0x000080fc      0x138
                 0x000080fc                        . = ALIGN (0x4)
  *(.text.Reset_Handler)
  .text.Reset_Handler
@@ -1610,148 +1610,148 @@ END GROUP
  *(.text)
  *(.text*)
  .text.startup.main
-                0x00008150       0x60 src/main.o
+                0x00008150       0x7c src/main.o
                 0x00008150                main
  .text.Default_Handler
-                0x000081b0        0x4 start.o
-                0x000081b0                Default_Handler
- .text.NMI_Handler
-                0x000081b4        0x4 start.o
-                0x000081b4                NMI_Handler
- .text.HardFault_Handler
-                0x000081b8        0x4 start.o
-                0x000081b8                HardFault_Handler
- .text.MemManage_Handler
-                0x000081bc        0x4 start.o
-                0x000081bc                MemManage_Handler
- .text.BusFault_Handler
-                0x000081c0        0x4 start.o
-                0x000081c0                BusFault_Handler
- .text.UsageFault_Handler
-                0x000081c4        0x4 start.o
-                0x000081c4                UsageFault_Handler
- .text.SVC_Handler
-                0x000081c8        0x4 start.o
-                0x000081c8                SVC_Handler
- .text.DebugMon_Handler
                 0x000081cc        0x4 start.o
-                0x000081cc                DebugMon_Handler
- .text.PendSV_Handler
+                0x000081cc                Default_Handler
+ .text.NMI_Handler
                 0x000081d0        0x4 start.o
-                0x000081d0                PendSV_Handler
- .text.SysTick_Handler
+                0x000081d0                NMI_Handler
+ .text.HardFault_Handler
                 0x000081d4        0x4 start.o
-                0x000081d4                SysTick_Handler
- .text.GPIO_Handler
+                0x000081d4                HardFault_Handler
+ .text.MemManage_Handler
                 0x000081d8        0x4 start.o
-                0x000081d8                GPIO_Handler
- .text.RTC_Handler
+                0x000081d8                MemManage_Handler
+ .text.BusFault_Handler
                 0x000081dc        0x4 start.o
-                0x000081dc                RTC_Handler
- .text.IR_Handler
+                0x000081dc                BusFault_Handler
+ .text.UsageFault_Handler
                 0x000081e0        0x4 start.o
-                0x000081e0                IR_Handler
- .text.FUART_Handler
+                0x000081e0                UsageFault_Handler
+ .text.SVC_Handler
                 0x000081e4        0x4 start.o
-                0x000081e4                FUART_Handler
- .text.BUART_Handler
+                0x000081e4                SVC_Handler
+ .text.DebugMon_Handler
                 0x000081e8        0x4 start.o
-                0x000081e8                BUART_Handler
- .text.PWC_Handler
+                0x000081e8                DebugMon_Handler
+ .text.PendSV_Handler
                 0x000081ec        0x4 start.o
-                0x000081ec                PWC_Handler
- .text.TIMER0_Handler
+                0x000081ec                PendSV_Handler
+ .text.SysTick_Handler
                 0x000081f0        0x4 start.o
-                0x000081f0                TIMER0_Handler
- .text.USB_Handler
+                0x000081f0                SysTick_Handler
+ .text.GPIO_Handler
                 0x000081f4        0x4 start.o
-                0x000081f4                USB_Handler
- .text.DMA_CH0_Handler
+                0x000081f4                GPIO_Handler
+ .text.RTC_Handler
                 0x000081f8        0x4 start.o
-                0x000081f8                DMA_CH0_Handler
- .text.DMA_CH1_Handler
+                0x000081f8                RTC_Handler
+ .text.IR_Handler
                 0x000081fc        0x4 start.o
-                0x000081fc                DMA_CH1_Handler
- .text.DECODER_Handler
+                0x000081fc                IR_Handler
+ .text.FUART_Handler
                 0x00008200        0x4 start.o
-                0x00008200                DECODER_Handler
- .text.SPIS_Handler
+                0x00008200                FUART_Handler
+ .text.BUART_Handler
                 0x00008204        0x4 start.o
-                0x00008204                SPIS_Handler
- .text.SD_Handler
+                0x00008204                BUART_Handler
+ .text.PWC_Handler
                 0x00008208        0x4 start.o
-                0x00008208                SD_Handler
- .text.SPIM_Handler
+                0x00008208                PWC_Handler
+ .text.TIMER0_Handler
                 0x0000820c        0x4 start.o
-                0x0000820c                SPIM_Handler
- .text.TIMER1_Handler
+                0x0000820c                TIMER0_Handler
+ .text.USB_Handler
                 0x00008210        0x4 start.o
-                0x00008210                TIMER1_Handler
- .text.WATCHDOG_Handler
+                0x00008210                USB_Handler
+ .text.DMA_CH0_Handler
                 0x00008214        0x4 start.o
-                0x00008214                WATCHDOG_Handler
+                0x00008214                DMA_CH0_Handler
+ .text.DMA_CH1_Handler
+                0x00008218        0x4 start.o
+                0x00008218                DMA_CH1_Handler
+ .text.DECODER_Handler
+                0x0000821c        0x4 start.o
+                0x0000821c                DECODER_Handler
+ .text.SPIS_Handler
+                0x00008220        0x4 start.o
+                0x00008220                SPIS_Handler
+ .text.SD_Handler
+                0x00008224        0x4 start.o
+                0x00008224                SD_Handler
+ .text.SPIM_Handler
+                0x00008228        0x4 start.o
+                0x00008228                SPIM_Handler
+ .text.TIMER1_Handler
+                0x0000822c        0x4 start.o
+                0x0000822c                TIMER1_Handler
+ .text.WATCHDOG_Handler
+                0x00008230        0x4 start.o
+                0x00008230                WATCHDOG_Handler
  *(.rodata)
  *(.rodata*)
-                0x00008218                        . = ALIGN (0x4)
-                0x00008218                        _etext = .
+                0x00008234                        . = ALIGN (0x4)
+                0x00008234                        _etext = .
 
-.glue_7         0x00008218        0x0
- .glue_7        0x00008218        0x0 linker stubs
+.glue_7         0x00008234        0x0
+ .glue_7        0x00008234        0x0 linker stubs
 
-.glue_7t        0x00008218        0x0
- .glue_7t       0x00008218        0x0 linker stubs
+.glue_7t        0x00008234        0x0
+ .glue_7t       0x00008234        0x0 linker stubs
 
-.vfp11_veneer   0x00008218        0x0
- .vfp11_veneer  0x00008218        0x0 linker stubs
+.vfp11_veneer   0x00008234        0x0
+ .vfp11_veneer  0x00008234        0x0 linker stubs
 
-.v4_bx          0x00008218        0x0
- .v4_bx         0x00008218        0x0 linker stubs
+.v4_bx          0x00008234        0x0
+ .v4_bx         0x00008234        0x0 linker stubs
 
-.iplt           0x00008218        0x0
- .iplt          0x00008218        0x0 src/main.o
+.iplt           0x00008234        0x0
+ .iplt          0x00008234        0x0 src/main.o
 
 i.ClkModuleGateEn
-                0x00008218       0x18
+                0x00008234       0x18
  i.ClkModuleGateEn
-                0x00008218       0x18 src/external/driver.a(clk.o)
-                0x00008218                ClkModuleGateEn
+                0x00008234       0x18 src/external/driver.a(clk.o)
+                0x00008234                ClkModuleGateEn
 
 i.GpioClrRegBits
-                0x00008230       0x44
+                0x0000824c       0x44
  i.GpioClrRegBits
-                0x00008230       0x44 src/external/driver.a(gpio.o)
-                0x00008230                GpioClrRegBits
+                0x0000824c       0x44 src/external/driver.a(gpio.o)
+                0x0000824c                GpioClrRegBits
 
 i.GpioSetRegBits
-                0x00008274       0x44
+                0x00008290       0x44
  i.GpioSetRegBits
-                0x00008274       0x44 src/external/driver.a(gpio.o)
-                0x00008274                GpioSetRegBits
+                0x00008290       0x44 src/external/driver.a(gpio.o)
+                0x00008290                GpioSetRegBits
 
 i.GpioSwIoConfig
-                0x000082b8       0x1c
+                0x000082d4       0x1c
  i.GpioSwIoConfig
-                0x000082b8       0x1c src/external/driver.a(gpio.o)
-                0x000082b8                GpioSwIoConfig
+                0x000082d4       0x1c src/external/driver.a(gpio.o)
+                0x000082d4                GpioSwIoConfig
 
-.emb_text       0x000082d4       0x10
- .emb_text      0x000082d4       0x10 src/external/driver.a(watchdog.o)
-                0x000082d4                __asm___10_watchdog_c_WdgEn____ENABLE_IRQ
-                0x000082d8                __asm___10_watchdog_c_WdgEn____DISABLE_IRQ
-                0x000082dc                __asm___10_watchdog_c_WdgEn____ENABLE_FAULT_IRQ
-                0x000082e0                __asm___10_watchdog_c_WdgEn____DISABLE_FAULT_IRQ
+.emb_text       0x000082f0       0x10
+ .emb_text      0x000082f0       0x10 src/external/driver.a(watchdog.o)
+                0x000082f0                __asm___10_watchdog_c_WdgEn____ENABLE_IRQ
+                0x000082f4                __asm___10_watchdog_c_WdgEn____DISABLE_IRQ
+                0x000082f8                __asm___10_watchdog_c_WdgEn____ENABLE_FAULT_IRQ
+                0x000082fc                __asm___10_watchdog_c_WdgEn____DISABLE_FAULT_IRQ
 
-i.WdgDis        0x000082e4       0x20
- i.WdgDis       0x000082e4       0x20 src/external/driver.a(watchdog.o)
-                0x000082e4                WdgDis
+i.WdgDis        0x00008300       0x20
+ i.WdgDis       0x00008300       0x20 src/external/driver.a(watchdog.o)
+                0x00008300                WdgDis
 
-.rel.dyn        0x00008304        0x0
- .rel.iplt      0x00008304        0x0 src/main.o
+.rel.dyn        0x00008320        0x0
+ .rel.iplt      0x00008320        0x0 src/main.o
 
 .ARM.exidx
  *(.ARM.exidx* .gnu.linkonce.armexidx.*)
 
-.data           0x20000000        0x0 load address 0x00008218
+.data           0x20000000        0x0 load address 0x00008234
                 0x20000000                        _data = .
  *(vtable)
  *(.data)
@@ -1786,28 +1786,28 @@ i.WdgDis        0x000082e4       0x20
 OUTPUT(firmware.elf elf32-littlearm)
 LOAD linker stubs
 
-.debug_info     0x00000000      0x2ac
- .debug_info    0x00000000      0x2ac src/main.o
+.debug_info     0x00000000      0x286
+ .debug_info    0x00000000      0x286 src/main.o
 
-.debug_abbrev   0x00000000      0x17b
- .debug_abbrev  0x00000000      0x17b src/main.o
+.debug_abbrev   0x00000000      0x136
+ .debug_abbrev  0x00000000      0x136 src/main.o
 
 .debug_loclists
-                0x00000000       0x19
+                0x00000000       0x28
  .debug_loclists
-                0x00000000       0x19 src/main.o
+                0x00000000       0x28 src/main.o
 
 .debug_aranges  0x00000000       0x20
  .debug_aranges
                 0x00000000       0x20 src/main.o
 
 .debug_rnglists
-                0x00000000       0x1f
+                0x00000000       0x2e
  .debug_rnglists
-                0x00000000       0x1f src/main.o
+                0x00000000       0x2e src/main.o
 
-.debug_line     0x00000000       0xec
- .debug_line    0x00000000       0xec src/main.o
+.debug_line     0x00000000      0x139
+ .debug_line    0x00000000      0x139 src/main.o
 
 .debug_str      0x00000000      0x2d2
  .debug_str     0x00000000      0x2d2 src/main.o
