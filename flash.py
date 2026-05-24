@@ -337,20 +337,74 @@ def parse_fw_old(path: str, version_high_no: int):
 
 def parse_fw_raw(path: str, ver_char: str = '\x00'):
     """
-    Raw unencrypted binary — no format detection, no stripping.
+    Truly raw binary — no format detection, no stripping.
+    Use when the file is already stripped and ready to send block-by-block.
     ver_char is passed through to the block header as-is.
     """
     data = Path(path).read_bytes()
     return data, ver_char
 
 
+def parse_fw_predecrypted(path: str, version_high_no: int = -1):
+    """
+    File is already DES-decrypted (e.g. via openssl enc -d).
+    Skips DES step, but applies the same PKCS7 unpad, CRC check,
+    version extraction, and metadata strip as parse_fw_new.
+    Returns (firmware_bytes, version_char) or (None, None).
+    """
+    from Crypto.Util.Padding import unpad as _unpad
+
+    raw = Path(path).read_bytes()
+    # OpenSSL -d already unpads, but try anyway in case it didn't
+    try:
+        dec = bytearray(_unpad(raw, 8))
+    except Exception:
+        dec = bytearray(raw)
+
+    if len(dec) < 274:
+        return None, None
+
+    calc = crc16xmodem(bytes(dec[:-2]))
+    stored = struct.unpack_from('<H', dec, len(dec) - 2)[0]
+    if calc != stored:
+        print(f"[!] CRC mismatch in pre-decrypted file "
+              f"(calc={calc:#06x} stored={stored:#06x}). "
+              f"Try --raw if the file is already stripped.")
+        return None, None
+
+    ver_buf = bytearray(dec[256:272])
+    _content_norex(ver_buf, 2)
+    ver_str = ver_buf.decode('ascii', errors='replace').rstrip('\x00 ')
+    ver_char = ver_str[0] if ver_str else '\x00'
+
+    if ver_char != '*':
+        parts = ver_str.split('.')
+        try:
+            major = int(parts[0])
+        except ValueError:
+            return None, None
+        if major <= 0:
+            return None, None
+        if version_high_no != -1 and major != version_high_no:
+            return None, None
+
+    # same strip as parse_fw_new
+    result = bytes(dec[0:128]) + bytes(dec[160:256]) + bytes(dec[272:len(dec) - 2])
+    return result, ver_char
+
+
 def parse_firmware(path: str, version_high_no: int = -1,
-                   force_raw: bool = False, raw_ver_char: str = '\x00'):
-    """Try new format, fall back to old. Returns (data, version_char, fmt).
-    Pass force_raw=True to skip format detection entirely."""
+                   force_raw: bool = False, raw_ver_char: str = '\x00',
+                   pre_decrypted: bool = False):
+    """Try new format, fall back to old. Returns (data, version_char, fmt)."""
     if force_raw:
         data, ver_char = parse_fw_raw(path, raw_ver_char)
         return data, ver_char, 'raw'
+    if pre_decrypted:
+        data, ver_char = parse_fw_predecrypted(path, version_high_no)
+        if data is not None:
+            return data, ver_char, 'pre-decrypted'
+        return None, None, None
     data, ver_char = parse_fw_new(path, version_high_no)
     if data is not None:
         return data, ver_char, 'new'
@@ -470,7 +524,8 @@ def send_firmware_block(port: serial.Serial, block: bytes, index: int,
 
 def flash(port_name: str, fw_path: str, baud: int = 38400,
           ready_timeout: int = 10, block_retries: int = 3,
-          force_raw: bool = False, raw_ver_char: str = '\x00') -> bool:
+          force_raw: bool = False, raw_ver_char: str = '\x00',
+          pre_decrypted: bool = False) -> bool:
 
     port = serial.Serial(
         port_name,
@@ -495,7 +550,8 @@ def flash(port_name: str, fw_path: str, baud: int = 38400,
         print(f"[*] Parsing firmware: {fw_path}")
         fw_data, ver_char, fmt = parse_firmware(fw_path, ver_high,
                                                 force_raw=force_raw,
-                                                raw_ver_char=raw_ver_char)
+                                                raw_ver_char=raw_ver_char,
+                                                pre_decrypted=pre_decrypted)
         if fw_data is None:
             print("[!] Cannot parse firmware file "
                   "(wrong format or version mismatch).")
@@ -599,6 +655,9 @@ def main():
                     help="Per-block retry count (default: 3)")
     ap.add_argument('--raw',            action='store_true',
                     help="Treat firmware as raw binary (no decryption, no stripping)")
+    ap.add_argument('--pre-decrypted',  action='store_true',
+                    help="File is already DES-decrypted (e.g. via openssl enc -d); "
+                         "applies metadata strip + CRC check without DES step")
     ap.add_argument('--ver-char',       default='\x00', metavar='CHAR',
                     help="Version char sent in block header when using --raw (default: NUL)")
     args = ap.parse_args()
@@ -618,6 +677,7 @@ def main():
         block_retries=args.retries,
         force_raw=args.raw,
         raw_ver_char=args.ver_char,
+        pre_decrypted=args.pre_decrypted,
     )
     sys.exit(0 if success else 1)
 
