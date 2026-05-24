@@ -83,6 +83,7 @@ vector_table:
 /* ------------------------------------------------------------------ */
 .section .text.Reset_Handler
 .global Reset_Handler
+.thumb_func
 .align 2
 Reset_Handler:
     ldr   r0, =_stack_end
