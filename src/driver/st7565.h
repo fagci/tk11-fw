@@ -6,11 +6,12 @@
 #include <stdint.h>
 
 #define LCD_WIDTH 128
+#define LCD_HEIGHT 64
 #define FRAME_LINES 8
 
 extern uint8_t gFrameBuffer[FRAME_LINES][LCD_WIDTH];
 extern bool gLineChanged[FRAME_LINES];
-// extern volatile bool gRedrawScreen;
+extern bool gRedrawScreen;
 
 void ST7565_Init(void);
 void ST7565_Blit(void);

@@ -1,7 +1,8 @@
-
 #include "driver/debug.h"
+#include "driver/st7565.h"
 #include "driver/systick.h"
 #include "type.h"
+#include "ui/graphics.h"
 #include <stdint.h>
 
 #include "clk.h"
@@ -9,8 +10,6 @@
 #include "watchdog.h"
 
 #include "st7565.h"
-
-// volatile bool gRedrawScreen = true;
 
 void HardFault_Handler(void) {
   // читаем PC из стека (r2 = SP, [r2+24] = PC)
@@ -30,7 +29,7 @@ void HardFault_Handler(void) {
       for (volatile uint32_t i = 0; i < 200000; i++)
         ;
     }
-    for (volatile uint32_t i = 0; i < 2000000; i++)
+    for (volatile uint32_t i = 0; i < 200000; i++)
       ;
   }
 }
@@ -50,13 +49,7 @@ int main(void) {
   GpioClrRegBits(GPIO_C_IE, GPIOC14);
   GpioSetRegBits(GPIO_C_OE, GPIOC14);
 
-  while (1) {
-    GpioSetRegBits(GPIO_A_OUT, GPIOA12);
-    delay_ms(500);
-    GpioClrRegBits(GPIO_A_OUT, GPIOA12);
-    delay_ms(500);
-  }
-  debug_init();
+  /* debug_init();
 
   for (;;) {
     debug_print("1");
@@ -65,17 +58,21 @@ int main(void) {
       ;
   }
 
-  debug_println("before gRedrawScreen");
+  debug_println("before gRedrawScreen"); */
 
+  ST7565_Init();
   while (1) {
     GpioSetRegBits(GPIO_A_OUT, GPIOA12);
     delay_ms(500);
     GpioClrRegBits(GPIO_A_OUT, GPIOA12);
     delay_ms(500);
   }
-  ST7565_Init();
 
-  ST7565_FillScreen(0xFF); /* все пиксели включить */
+  ST7565_FillScreen(0x0); /* все пиксели включить */
+
+  // PrintMediumEx(LCD_WIDTH / 2, LCD_HEIGHT / 2, POS_C, C_FILL, "Hello,
+  // TK11!");
+
   ST7565_Blit();
 
   while (1) {

@@ -21,6 +21,7 @@ static inline void DC_Hi(void) {
 /* ── Framebuffer ────────────────────────────────────────────────────────── */
 uint8_t gFrameBuffer[FRAME_LINES][LCD_WIDTH];
 bool gLineChanged[FRAME_LINES];
+bool gRedrawScreen = true;
 
 /* ── Инициализация SPI и GPIO ──────────────────────────────────────────── */
 static void spi_init(void) {
@@ -96,7 +97,7 @@ void ST7565_MarkRegionDirty(uint8_t start, uint8_t end) {
 
 void ST7565_ForceFullRedraw(void) {
   memset(gLineChanged, 1, sizeof(gLineChanged));
-  // gRedrawScreen = true;
+  gRedrawScreen = true;
 }
 
 void ST7565_FillScreen(uint8_t value) {
@@ -112,7 +113,7 @@ void ST7565_Blit(void) {
       break;
     }
   if (!any) {
-    // gRedrawScreen = false;
+    gRedrawScreen = false;
     return;
   }
 
@@ -124,7 +125,7 @@ void ST7565_Blit(void) {
     }
   }
   CS_Hi();
-  // gRedrawScreen = false;
+  gRedrawScreen = false;
 }
 
 void ST7565_BlitLine(unsigned line) {
@@ -191,6 +192,5 @@ void ST7565_Init(void) {
 
   memset(gFrameBuffer, 0, sizeof(gFrameBuffer));
   memset(gLineChanged, 1, sizeof(gLineChanged));
-
-  // gRedrawScreen = true;
+  gRedrawScreen = true;
 }
