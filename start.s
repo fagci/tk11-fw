@@ -8,8 +8,8 @@
 .section .vector_table, "a"
 .align 2
 vector_table:
-    /* Cortex-M3 системные векторы */
-    .word _stack_end
+    /* Slot 0: начальное значение SP = вершина стека = 0x20001000 */
+    .word _stack_top
     .word Reset_Handler
     .word NMI_Handler
     .word HardFault_Handler
@@ -45,8 +45,7 @@ vector_table:
     .word WATCHDOG_Handler
 
 /* ------------------------------------------------------------------ */
-/*  Метаданные прошивки (offset 0x80 от начала флэша)                  */
-/*  Имена секций должны совпадать с linker.ld                          */
+/*  Метаданные прошивки                                                 */
 /* ------------------------------------------------------------------ */
 .section .metadata.image_size, "a"
     .word 0xFFFFFFFF
@@ -61,10 +60,7 @@ vector_table:
     .word 0x001A0000
 
 .section .metadata.sdk_ver, "a"
-    .byte 0x12
-    .byte 0x02
-    .byte 0x00
-    .byte 0x01
+    .byte 0x12, 0x02, 0x00, 0x01
 
 .section .metadata.code_crc, "a"
     .word 0xFFFFFFFF
@@ -75,25 +71,31 @@ vector_table:
 .section .metadata.osc32k_cap, "a"
     .word 0x00000706
 
+/* (0xFC - 0xA4) = 88 байт заполнителя */
 .section .metadata.reserved, "a"
-    .fill (0xFC - 0xA4), 1, 0xFF
+    .fill 88, 1, 0xFF
+
+.section .metadata.code_encrypt, "a"
+    .word 0xFFFFFFFF
 
 /* ------------------------------------------------------------------ */
-/*  Reset Handler — линкер ставит его первым в .text                   */
+/*  Reset Handler                                                       */
 /* ------------------------------------------------------------------ */
-.section .text.Reset_Handler
+.section .text.Reset_Handler, "ax"
 .global Reset_Handler
 .thumb_func
-.align 2
 Reset_Handler:
-    ldr   r0, =_stack_end
+    /* SP = _stack_top (0x20001000) */
+    ldr   r0, =_stack_top
     mov   sp, r0
 
+    /* Копируем .data из FLASH в RAM */
     ldr   r0, =_data
     ldr   r1, =_edata
-    ldr   r2, =_etext
+    ldr   r2, =_sidata
     bl    copy_data
 
+    /* Обнуляем .bss */
     ldr   r0, =_bss
     ldr   r1, =_ebss
     bl    zero_bss
@@ -101,6 +103,7 @@ Reset_Handler:
     bl    main
     b     .
 
+.thumb_func
 copy_data:
     cmp   r0, r1
     bge   copy_data_done
@@ -110,6 +113,7 @@ copy_data:
 copy_data_done:
     bx    lr
 
+.thumb_func
 zero_bss:
     cmp   r0, r1
     bge   zero_bss_done
@@ -124,12 +128,14 @@ zero_bss_done:
 /* ------------------------------------------------------------------ */
 .section .text.Default_Handler, "ax"
 .weak Default_Handler
+.thumb_func
 Default_Handler:
     b     Default_Handler
 
 .macro WEAK_HANDLER name
 .section .text.\name, "ax"
 .weak \name
+.thumb_func
 \name:
     b Default_Handler
 .endm
