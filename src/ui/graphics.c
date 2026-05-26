@@ -29,7 +29,7 @@ void UI_ClearScreen(void) {
 // ---------------------------------------------------------------------------
 // PutPixel
 // ---------------------------------------------------------------------------
-inline void PutPixel(uint8_t x, uint8_t y, uint8_t fill) {
+void PutPixel(uint8_t x, uint8_t y, uint8_t fill) {
   if (x >= LCD_WIDTH || y >= LCD_HEIGHT)
     return;
   uint8_t page = y >> 3;

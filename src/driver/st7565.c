@@ -38,7 +38,7 @@ static void spi_init(void) {
   CS_Hi();
   DC_Hi();
 
-  /* Mode 3 (CPOL=1, CPHA=1), 6 МГц */
+  /* Mode 3 (CPOL=1, CPHA=1), 6 МГц - adjusted for RC48M */
   SpiMasterInit(3, SPIM_CLK_DIV_6M);
 }
 
