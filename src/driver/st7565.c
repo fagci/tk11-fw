@@ -173,10 +173,10 @@ void ST7565_Init(void) {
   };
   send_cmds(init_seq, sizeof(init_seq));
 
-  /* SET_EV = контраст 23 (дефолт) */
+  /* SET_EV = контраст 63 (максимум для видимого уровня) */
   DC_Lo();
   spi_write(CMD_SET_EV);
-  spi_write(23);
+  spi_write(63);
 
   /* включение питания: постепенно */
   spi_write(CMD_POWER | 0x03);

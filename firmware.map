@@ -2270,12 +2270,12 @@ END GROUP
 OUTPUT(firmware.elf elf32-littlearm)
 LOAD linker stubs
 
-.debug_info     0x00000000     0x16d8
- .debug_info    0x00000000      0xeec src/driver/st7565.o
- .debug_info    0x00000eec       0xe8 src/driver/systick.o
- .debug_info    0x00000fd4      0x2aa src/misc.o
- .debug_info    0x0000127e      0x325 src/main.o
- .debug_info    0x000015a3      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+.debug_info     0x00000000     0x16d9
+ .debug_info    0x00000000      0xeed src/driver/st7565.o
+ .debug_info    0x00000eed       0xe8 src/driver/systick.o
+ .debug_info    0x00000fd5      0x2aa src/misc.o
+ .debug_info    0x0000127f      0x325 src/main.o
+ .debug_info    0x000015a4      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_abbrev   0x00000000      0x6df
  .debug_abbrev  0x00000000      0x312 src/driver/st7565.o
@@ -2285,15 +2285,15 @@ LOAD linker stubs
  .debug_abbrev  0x00000628       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_loclists
-                0x00000000      0x726
+                0x00000000      0x727
  .debug_loclists
-                0x00000000      0x3d3 src/driver/st7565.o
+                0x00000000      0x3d4 src/driver/st7565.o
  .debug_loclists
-                0x000003d3       0x17 src/driver/systick.o
+                0x000003d4       0x17 src/driver/systick.o
  .debug_loclists
-                0x000003ea      0x165 src/misc.o
+                0x000003eb      0x165 src/misc.o
  .debug_loclists
-                0x0000054f      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+                0x00000550      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_aranges  0x00000000      0x120
  .debug_aranges
