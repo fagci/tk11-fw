@@ -23,19 +23,19 @@ int main(void) {
   /* LCD backlight on A12 - strong drive (24mA) */
   GpioClrRegBits(GPIO_A_IE, GPIOA12);
   GpioSetRegBits(GPIO_A_OE, GPIOA12);
-  GpioClrRegBits(GPIO_A_OUTDS, GPIOA12);  /* Strong drive 24mA */
+  GpioClrRegBits(GPIO_A_OUTDS, GPIOA12);
   GpioSetRegBits(GPIO_A_OUT, GPIOA12);
 
   /* Green LED on C13, Flashlight LED on C14 */
   GpioClrRegBits(GPIO_C_IE, GPIOC13 | GPIOC14);
   GpioSetRegBits(GPIO_C_OE, GPIOC13 | GPIOC14);
-  GpioSetRegBits(GPIO_C_OUT, GPIOC13);  /* Green LED on */
-  GpioClrRegBits(GPIO_C_OUT, GPIOC14);  /* Flashlight LED off */
+  GpioSetRegBits(GPIO_C_OUT, GPIOC13);
+  GpioClrRegBits(GPIO_C_OUT, GPIOC14);
 
   /* ST7565 SPI LCD init */
   ST7565_Init();
 
-  /* Fill screen with all pixels on (test pattern) */
+  /* Fill screen with all pixels on (white) */
   ST7565_FillScreen(0xFF);
   ST7565_Blit();
 

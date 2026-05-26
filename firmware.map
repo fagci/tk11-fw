@@ -2318,12 +2318,12 @@ LOAD linker stubs
  .debug_rnglists
                 0x0000015a       0x19 src/main.o
 
-.debug_line     0x00000000      0xc51
- .debug_line    0x00000000      0x6a9 src/driver/st7565.o
- .debug_line    0x000006a9       0xe7 src/driver/systick.o
- .debug_line    0x00000790      0x230 src/misc.o
- .debug_line    0x000009c0       0xe0 src/main.o
- .debug_line    0x00000aa0      0x1b1 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+.debug_line     0x00000000      0xc52
+ .debug_line    0x00000000      0x6aa src/driver/st7565.o
+ .debug_line    0x000006aa       0xe7 src/driver/systick.o
+ .debug_line    0x00000791      0x230 src/misc.o
+ .debug_line    0x000009c1       0xe0 src/main.o
+ .debug_line    0x00000aa1      0x1b1 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_str      0x00000000      0x720
  .debug_str     0x00000000      0x720 src/driver/st7565.o

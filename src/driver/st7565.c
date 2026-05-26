@@ -51,6 +51,7 @@ static inline void spi_write(uint8_t b) { SpiMasterSendByte(b); }
 #define CMD_SEG_REVERSE 0xA1
 #define CMD_NORMAL_DISPLAY 0xA6
 #define CMD_ALL_PIXEL_OFF 0xA4
+#define CMD_ALL_PIXEL_ON 0xA5
 #define CMD_REG_RATIO 0x20 /* | 0..7 */
 #define CMD_SET_EV 0x81
 #define CMD_POWER 0x28 /* | 0..7 */
@@ -168,7 +169,7 @@ void ST7565_Init(void) {
 
   static const uint8_t init_seq[] = {
       CMD_BIAS_1_9,       CMD_COM_NORMAL,    CMD_SEG_REVERSE,
-      CMD_NORMAL_DISPLAY, CMD_ALL_PIXEL_OFF, CMD_REG_RATIO | 4,
+      CMD_NORMAL_DISPLAY, CMD_ALL_PIXEL_ON, CMD_REG_RATIO | 4,
   };
   send_cmds(init_seq, sizeof(init_seq));
 
