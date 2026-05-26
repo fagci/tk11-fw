@@ -6,7 +6,7 @@
 #define NVIC_SHPR3                                                             \
   (*(volatile uint32_t *)0xE000ED20) // System Handler Priority Register 3
 
-static volatile uint32_t ms_ticks = 0;
+static volatile uint32_t ms_ticks __attribute__((section(".critical"))) = 0;
 
 void SysTick_Handler(void) { ms_ticks++; }
 

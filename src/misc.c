@@ -1,5 +1,6 @@
 #include "misc.h"
 #include "type.h"
+#include "external/printf/printf.h"
 #include <stdint.h>
 
 char IsPrintable(char ch) { return (ch < 32 || 126 < ch) ? ' ' : ch; }

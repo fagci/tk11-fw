@@ -61,17 +61,10 @@ int main(void) {
   debug_println("before gRedrawScreen"); */
 
   ST7565_Init();
-  while (1) {
-    GpioSetRegBits(GPIO_A_OUT, GPIOA12);
-    delay_ms(500);
-    GpioClrRegBits(GPIO_A_OUT, GPIOA12);
-    delay_ms(500);
-  }
 
   ST7565_FillScreen(0x0); /* все пиксели включить */
 
-  // PrintMediumEx(LCD_WIDTH / 2, LCD_HEIGHT / 2, POS_C, C_FILL, "Hello,
-  // TK11!");
+  PrintMediumEx(LCD_WIDTH / 2, LCD_HEIGHT / 2, POS_C, C_FILL, "Hello, TK11!");
 
   ST7565_Blit();
 

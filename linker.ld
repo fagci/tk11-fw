@@ -1,7 +1,5 @@
 ENTRY(Reset_Handler)
 
-/* Bootloader: 0x00000000–0x00007FFF (32K).
-   User image starts at 0x00008000. */
 MEMORY
 {
     FLASH (rx)  : ORIGIN = 0x00008000, LENGTH = 480K
@@ -10,26 +8,24 @@ MEMORY
 
 SECTIONS
 {
-    /* Таблица векторов: 32 слова = 0x80 байт */
     .vector_table :
     {
         . = ALIGN(4);
         KEEP(*(.vector_table))
     } > FLASH
 
-    /* Метаданные прошивки: offset 0x80 от начала FLASH (0x8080 абс.) */
     .metadata :
     {
-        KEEP(*(.metadata.image_size))   /* +0x00 = 0x8080 */
-        KEEP(*(.metadata.pid_chksum))   /* +0x04 = 0x8084 */
-        KEEP(*(.metadata.const_data))   /* +0x0C = 0x808C */
-        KEEP(*(.metadata.user_data))    /* +0x10 = 0x8090 */
-        KEEP(*(.metadata.sdk_ver))      /* +0x14 = 0x8094 */
-        KEEP(*(.metadata.code_crc))     /* +0x18 = 0x8098 */
-        KEEP(*(.metadata.code_mgc))     /* +0x1C = 0x809C */
-        KEEP(*(.metadata.osc32k_cap))   /* +0x20 = 0x80A0 */
-        KEEP(*(.metadata.reserved))     /* +0x24 = 0x80A4, size=0x58 */
-        KEEP(*(.metadata.code_encrypt)) /* +0x7C = 0x80FC */
+        KEEP(*(.metadata.image_size))
+        KEEP(*(.metadata.pid_chksum))
+        KEEP(*(.metadata.const_data))
+        KEEP(*(.metadata.user_data))
+        KEEP(*(.metadata.sdk_ver))
+        KEEP(*(.metadata.code_crc))
+        KEEP(*(.metadata.code_mgc))
+        KEEP(*(.metadata.osc32k_cap))
+        KEEP(*(.metadata.reserved))
+        KEEP(*(.metadata.code_encrypt))
     } > FLASH
 
     .text :
@@ -38,9 +34,9 @@ SECTIONS
         KEEP(*(.text.Reset_Handler))
         *(.text)
         *(.text*)
-        *(i.*)                  /* Keil/ARMCC: секции функций */
-        *(.emb_text)            /* Keil: inline asm */
-        *(.driver.isr)          /* Keil: ISR */
+        *(i.*)
+        *(.emb_text)
+        *(.driver.isr)
         *(.rev16_text)
         *(.revsh_text)
         *(.constdata)
@@ -54,31 +50,24 @@ SECTIONS
 
     _sidata = _etext;
 
-    /*
-     * Стек — первые 0x1000 байт RAM, как в оригинальном SDK startup.c.
-     * SP стартует с 0x20001000 (вершина, стек растёт вниз к 0x20000000).
-     * NOLOAD — в FLASH не попадает, только резервирует адреса.
-     */
+    /* Стек — в НАЧАЛЕ RAM, SP = 0x20001000.
+       Стек растёт ВНИЗ от 0x20001000 к 0x20000000.
+       Выделяем 4KB стека: 0x20000000-0x20000FFF (NOBITS). */
     .stack (NOLOAD) :
     {
         . = ALIGN(4);
         _stack_bottom = .;      /* 0x20000000 */
-        . = . + 0x1000;
-        _stack_top = .;         /* 0x20001000 — начальное значение SP */
+        . = . + 0x1000;         /* 4KB для стека */
+        _stack_top = .;         /* 0x20001000 — ВЕРШИНА стека */
     } > RAM
 
-    /* SDK cache buffer */
-    .cache_mem (NOLOAD) :
-    {
-        *(CACHE.4KBMEM)
-    } > RAM
-
-    /* Инициализированные переменные: LMA во FLASH, VMA в RAM */
+    /* .data и .bss — ПОСЛЕ стека, на 0x20001000.
+       ВАЖНО: .data размещается ВЫШЕ _stack_top! */
     .data : AT(_sidata)
     {
         . = ALIGN(4);
-        _data = .;
-        sram_data_start = .;    /* алиас для driver.a */
+        _data = .;              /* 0x20001000 */
+        sram_data_start = .;
         *(vtable)
         *(.data)
         *(.data*)
@@ -87,18 +76,25 @@ SECTIONS
         sram_data_end = .;
     } > RAM
 
-    /* Неинициализированные переменные */
     .bss (NOLOAD) :
     {
         . = ALIGN(4);
         _bss = .;
-        __bss_start__ = .;      /* алиас для driver.a */
+        __bss_start__ = .;
         *(.bss)
         *(.bss*)
         *(COMMON)
         . = ALIGN(4);
         _ebss = .;
         __bss_end__ = .;
+    } > RAM
+
+    /* Critical vars section - placed after .bss to avoid framebuffer overwrites */
+    .critical (NOLOAD) :
+    {
+        . = ALIGN(4);
+        *(.critical)
+        . = ALIGN(4);
     } > RAM
 
     _end = .;

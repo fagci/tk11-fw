@@ -51,7 +51,7 @@ vector_table:
     .word 0xFFFFFFFF
 
 .section .metadata.pid_chksum, "a"
-    .fill 8, 1, 0xFF
+    .fill 40, 1, 0xFF   /* бинарь: +0x04..+0x2B, const_data начинается с +0x2C */
 
 .section .metadata.const_data, "a"
     .word 0x00100000
@@ -71,9 +71,9 @@ vector_table:
 .section .metadata.osc32k_cap, "a"
     .word 0x00000706
 
-/* (0xFC - 0xA4) = 88 байт заполнителя */
+/* (0xFC - 0xC4) = 56 байт заполнителя */
 .section .metadata.reserved, "a"
-    .fill 88, 1, 0xFF
+    .fill 56, 1, 0xFF
 
 .section .metadata.code_encrypt, "a"
     .word 0xFFFFFFFF
