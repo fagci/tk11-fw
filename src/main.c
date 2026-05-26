@@ -7,6 +7,7 @@
 #include "watchdog.h"
 #include "driver/systick.h"
 #include "driver/st7565.h"
+#include "ui/graphics.h"
 
 void HardFault_Handler(void) {
   while (1) {
@@ -35,8 +36,11 @@ int main(void) {
   /* ST7565 SPI LCD init */
   ST7565_Init();
 
-  /* Fill screen with all pixels on (white) */
-  ST7565_FillScreen(0xFF);
+  /* Clear screen to black, draw text, then show */
+  UI_ClearScreen();
+  PrintSmall(0, 7, "Hello TK11!");
+  PrintMedium(0, 20, "123.45678");
+  PrintBiggestDigitsEx(0, 35, POS_C, C_INVERT, "123");
   ST7565_Blit();
 
   while (1) {
