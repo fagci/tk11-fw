@@ -2217,22 +2217,22 @@ END GROUP
 OUTPUT(firmware.elf elf32-littlearm)
 LOAD linker stubs
 
-.debug_info     0x00000000     0x5d4a
+.debug_info     0x00000000     0x5d4b
  .debug_info    0x00000000     0x2133 src/ui/graphics.o
- .debug_info    0x00002133      0xeec src/driver/st7565.o
- .debug_info    0x0000301f       0xe8 src/driver/systick.o
- .debug_info    0x00003107      0x2aa src/misc.o
- .debug_info    0x000033b1      0x44c src/main.o
- .debug_info    0x000037fd     0x1a42 src/external/printf/printf.o
- .debug_info    0x0000523f       0xd3 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_info    0x00005312       0x57 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_info    0x00005369       0xdf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_info    0x00005448       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_info    0x00005484       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_info    0x000054c0       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_info    0x000054e4      0x6f5 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_info    0x00005bd9       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_info    0x00005c15      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_info    0x00002133      0xeed src/driver/st7565.o
+ .debug_info    0x00003020       0xe8 src/driver/systick.o
+ .debug_info    0x00003108      0x2aa src/misc.o
+ .debug_info    0x000033b2      0x44c src/main.o
+ .debug_info    0x000037fe     0x1a42 src/external/printf/printf.o
+ .debug_info    0x00005240       0xd3 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_info    0x00005313       0x57 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_info    0x0000536a       0xdf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_info    0x00005449       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_info    0x00005485       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_info    0x000054c1       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_info    0x000054e5      0x6f5 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_info    0x00005bda       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_info    0x00005c16      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_abbrev   0x00000000     0x11e9
  .debug_abbrev  0x00000000      0x47b src/ui/graphics.o
@@ -2252,21 +2252,21 @@ LOAD linker stubs
  .debug_abbrev  0x00001132       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_loclists
-                0x00000000     0x6fb5
+                0x00000000     0x6fb6
  .debug_loclists
                 0x00000000     0x3952 src/ui/graphics.o
  .debug_loclists
-                0x00003952      0x3d3 src/driver/st7565.o
+                0x00003952      0x3d4 src/driver/st7565.o
  .debug_loclists
-                0x00003d25       0x17 src/driver/systick.o
+                0x00003d26       0x17 src/driver/systick.o
  .debug_loclists
-                0x00003d3c      0x165 src/misc.o
+                0x00003d3d      0x165 src/misc.o
  .debug_loclists
-                0x00003ea1     0x24d3 src/external/printf/printf.o
+                0x00003ea2     0x24d3 src/external/printf/printf.o
  .debug_loclists
-                0x00006374      0xa6a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x00006375      0xa6a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
  .debug_loclists
-                0x00006dde      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+                0x00006ddf      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
 
 .debug_aranges  0x00000000      0x390
  .debug_aranges
