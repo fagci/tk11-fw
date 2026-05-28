@@ -3,11 +3,12 @@
 
 #include "cache.h"
 #include "clk.h"
-#include "gpio.h"
-#include "watchdog.h"
-#include "driver/systick.h"
+#include "driver/bk4819.h"
 #include "driver/st7565.h"
+#include "driver/systick.h"
+#include "gpio.h"
 #include "ui/graphics.h"
+#include "watchdog.h"
 
 void HardFault_Handler(void) {
   while (1) {
@@ -42,6 +43,8 @@ int main(void) {
   PrintMedium(0, 20, "123.45678");
   PrintBiggestDigitsEx(0, 35, POS_C, C_INVERT, "123");
   ST7565_Blit();
+
+  BK4819_Init();
 
   while (1) {
     delay_ms(1000);

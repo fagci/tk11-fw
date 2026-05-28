@@ -24,6 +24,8 @@
 #ifndef __CLK_H__
 #define __CLK_H__
 
+#include "type.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif//__cplusplus

@@ -2,7 +2,6 @@
 #define __ST7565_H__
 
 #include "type.h"
-#include <stdbool.h>
 #include <stdint.h>
 
 #define LCD_WIDTH 128
@@ -10,8 +9,8 @@
 #define FRAME_LINES 8
 
 extern uint8_t gFrameBuffer[FRAME_LINES][LCD_WIDTH];
-extern bool gLineChanged[FRAME_LINES];
-extern bool gRedrawScreen;
+extern uint8_t gLineChanged[FRAME_LINES];
+extern uint8_t gRedrawScreen;
 
 void ST7565_Init(void);
 void ST7565_Blit(void);

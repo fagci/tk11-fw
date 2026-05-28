@@ -13,18 +13,18 @@ static const GFXfont *const fonts[] = {&TomThumb, &MuMatrix8ptRegular, &dig_14};
 
 void UI_ClearStatus(void) { FillRect(0, 0, LCD_WIDTH, 7, C_CLEAR); }
 void UI_ClearScreen(void) {
-  FillRect(0, 7, LCD_WIDTH, LCD_HEIGHT - 7, C_CLEAR);
+    FillRect(0, 7, LCD_WIDTH, LCD_HEIGHT - 7, C_CLEAR);
 }
 
 // ---------------------------------------------------------------------------
 // Вспомогательный макрос: пометить страницу грязной.
-// gLineChanged[] объявлен в st7565.c / st7565.h как extern bool[FRAME_LINES].
+// gLineChanged[] объявлен в st7565.c / st7565.h как extern uint8_t[FRAME_LINES].
 // ---------------------------------------------------------------------------
 #define MARK_DIRTY(page)                       \
-  do {                                         \
-    if ((page) < FRAME_LINES)                  \
-      gLineChanged[(page)] = true;             \
-  } while (0)
+    do {                                         \
+        if ((page) < FRAME_LINES)                  \
+            gLineChanged[(page)] = 1;             \
+    } while (0)
 
 // ---------------------------------------------------------------------------
 // PutPixel

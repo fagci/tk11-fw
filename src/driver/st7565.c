@@ -1,7 +1,7 @@
 #include "st7565.h"
+#include "spi.h"
 #include "clk.h"
 #include "gpio.h"
-#include "spim.h"
 #include "systick.h"
 #include <string.h>
 
@@ -9,8 +9,6 @@
 #define PIN_CS GPIOB3
 #define PIN_DC GPIOB2
 
-static inline void CS_Lo(void) { GpioClrRegBits(GPIO_B_OUT, PIN_CS); }
-static inline void CS_Hi(void) { GpioSetRegBits(GPIO_B_OUT, PIN_CS); }
 static inline void DC_Lo(void) {
   GpioClrRegBits(GPIO_B_OUT, PIN_DC);
 } /* команда */
@@ -20,29 +18,21 @@ static inline void DC_Hi(void) {
 
 /* ── Framebuffer ────────────────────────────────────────────────────────── */
 uint8_t gFrameBuffer[FRAME_LINES][LCD_WIDTH];
-bool gLineChanged[FRAME_LINES];
-bool gRedrawScreen = true;
+uint8_t gLineChanged[FRAME_LINES];
+uint8_t gRedrawScreen = TRUE;
 
-/* ── Инициализация SPI и GPIO ──────────────────────────────────────────── */
-static void spi_init(void) {
-  /* тактирование */
-  ClkModuleEn(SPIM_CLK_EN);
+/* ── Инициализация GPIO ──────────────────────────────────────────────────── */
+static void gpio_init(void) {
   ClkModuleGateEn(GPIO_CLK_GATE_EN);
-
-  /* MOSI=A21, CLK=A20, MISO=A19 */
-  GpioSpimIoConfig(1);
 
   /* CS=B3, DC=B2 как выходы */
   GpioClrRegBits(GPIO_B_IE, PIN_CS | PIN_DC);
   GpioSetRegBits(GPIO_B_OE, PIN_CS | PIN_DC);
-  CS_Hi();
-  DC_Hi();
-
-  /* Mode 3 (CPOL=1, CPHA=1), 6 МГц - adjusted for RC48M */
-  SpiMasterInit(3, SPIM_CLK_DIV_6M);
+  GpioSetRegBits(GPIO_B_OUT, PIN_CS);
+  GpioSetRegBits(GPIO_B_OUT, PIN_DC);
 }
 
-static inline void spi_write(uint8_t b) { SpiMasterSendByte(b); }
+static inline void spi_write(uint8_t b) { SPI_Write(b); }
 
 /* ── Команды ST7565 ─────────────────────────────────────────────────────── */
 #define CMD_SOFTWARE_RESET 0xE2
@@ -52,7 +42,7 @@ static inline void spi_write(uint8_t b) { SpiMasterSendByte(b); }
 #define CMD_NORMAL_DISPLAY 0xA6
 #define CMD_ALL_PIXEL_ON 0xA5 /* display OFF state: all pixels = 0x00 = white */
 #define CMD_ALL_PIXEL_OFF 0xA4 /* normal mode: pixels from framebuffer */
-#define CMD_REG_RATIO 0x20 /* | 0..7 */
+#define CMD_REG_RATIO 0x20     /* | 0..7 */
 #define CMD_SET_EV 0x81
 #define CMD_POWER 0x28 /* | 0..7 */
 #define CMD_START_LINE 0x40
@@ -60,14 +50,18 @@ static inline void spi_write(uint8_t b) { SpiMasterSendByte(b); }
 #define CMD_DISPLAY_OFF 0xAE
 
 static void send_cmd(uint8_t cmd) {
+  SPI_SelectChip(SPI_LCD);
   DC_Lo();
   spi_write(cmd);
+  SPI_DeselectAll();
 }
 
 static void send_cmds(const uint8_t *cmds, uint8_t n) {
+  SPI_SelectChip(SPI_LCD);
   DC_Lo();
   for (uint8_t i = 0; i < n; i++)
     spi_write(cmds[i]);
+  SPI_DeselectAll();
 }
 
 /* ── Отправка строки (CS уже выставлен) ────────────────────────────────── */
@@ -88,17 +82,17 @@ static void flush_line(uint8_t line) {
 
 void ST7565_MarkLineDirty(uint8_t line) {
   if (line < FRAME_LINES)
-    gLineChanged[line] = true;
+    gLineChanged[line] = TRUE;
 }
 
 void ST7565_MarkRegionDirty(uint8_t start, uint8_t end) {
   for (uint8_t l = start; l <= end && l < FRAME_LINES; l++)
-    gLineChanged[l] = true;
+    gLineChanged[l] = TRUE;
 }
 
 void ST7565_ForceFullRedraw(void) {
   memset(gLineChanged, 1, sizeof(gLineChanged));
-  gRedrawScreen = true;
+  gRedrawScreen = TRUE;
 }
 
 void ST7565_FillScreen(uint8_t value) {
@@ -107,40 +101,40 @@ void ST7565_FillScreen(uint8_t value) {
 }
 
 void ST7565_Blit(void) {
-  bool any = false;
+  uint8_t any = FALSE;
   for (uint8_t l = 0; l < FRAME_LINES; l++)
     if (gLineChanged[l]) {
-      any = true;
+      any = TRUE;
       break;
     }
   if (!any) {
-    gRedrawScreen = false;
+    gRedrawScreen = FALSE;
     return;
   }
 
-  CS_Lo();
+  SPI_SelectChip(SPI_LCD);
   for (uint8_t l = 0; l < FRAME_LINES; l++) {
     if (gLineChanged[l]) {
       flush_line(l);
-      gLineChanged[l] = false;
+      gLineChanged[l] = FALSE;
     }
   }
-  CS_Hi();
-  gRedrawScreen = false;
+  SPI_DeselectAll();
+  gRedrawScreen = FALSE;
 }
 
 void ST7565_BlitLine(unsigned line) {
   if (line >= FRAME_LINES || !gLineChanged[line])
     return;
-  CS_Lo();
+  SPI_SelectChip(SPI_LCD);
   flush_line(line);
-  CS_Hi();
-  gLineChanged[line] = false;
+  SPI_DeselectAll();
+  gLineChanged[line] = FALSE;
 }
 
 void ST7565_DrawLine(unsigned column, unsigned line, const uint8_t *bitmap,
                      unsigned size) {
-  CS_Lo();
+  SPI_SelectChip(SPI_LCD);
   DC_Lo();
   spi_write(0xB0 | line);
   spi_write(0x10 | (((column + 4) >> 4) & 0x0F));
@@ -148,21 +142,22 @@ void ST7565_DrawLine(unsigned column, unsigned line, const uint8_t *bitmap,
   DC_Hi();
   for (unsigned i = 0; i < size; i++)
     spi_write(bitmap[i]);
-  CS_Hi();
+  SPI_DeselectAll();
 }
 
 void ST7565_SetContrast(uint8_t contrast) {
-  CS_Lo();
+  SPI_SelectChip(SPI_LCD);
   DC_Lo();
   spi_write(CMD_SET_EV);
   spi_write(23 + contrast);
-  CS_Hi();
+  SPI_DeselectAll();
 }
 
 void ST7565_Init(void) {
-  spi_init();
+  SPI_Init();
+  gpio_init();
 
-  CS_Lo();
+  SPI_SelectChip(SPI_LCD);
 
   send_cmd(CMD_SOFTWARE_RESET);
   delay_ms(120); /* дисплею нужно время на сброс */
@@ -176,7 +171,7 @@ void ST7565_Init(void) {
   /* SET_EV = контраст 63 (максимум для видимого уровня) */
   DC_Lo();
   spi_write(CMD_SET_EV);
-  spi_write(34);
+  spi_write(26);
 
   /* включение питания: постепенно */
   spi_write(CMD_POWER | 0x03);
@@ -189,9 +184,9 @@ void ST7565_Init(void) {
   spi_write(CMD_START_LINE | 0);
   spi_write(CMD_DISPLAY_ON);
 
-  CS_Hi();
+  SPI_DeselectAll();
 
   memset(gFrameBuffer, 0, sizeof(gFrameBuffer));
   memset(gLineChanged, 1, sizeof(gLineChanged));
-  gRedrawScreen = true;
+  gRedrawScreen = TRUE;
 }
