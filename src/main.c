@@ -45,6 +45,12 @@ int main(void) {
   ST7565_Blit();
 
   BK4819_Init();
+  PrintSmall(0, 62, "CHID %u", BK4819_ReadChipId());
+  ST7565_Blit();
+
+  BK4819_SetFrequency(14500000);
+  BK4819_SetModulation(MOD_FM);
+  BK4819_RX_TurnOn();
 
   while (1) {
     delay_ms(1000);

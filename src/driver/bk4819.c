@@ -8,13 +8,8 @@ static uint16_t reg30state = 0xffff;
 uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
     if (reg == BK4819_REG_30 && reg30state != 0xffff) return reg30state;
     SPI_Bk4819Select();
-    delay_ms(1);
     SPI_Bk4819Write(reg | 0x80);
-    uint16_t value = 0;
-    for (int8_t i = 15; i >= 0; i--) {
-        value <<= 1;
-        value |= SPI_Bk4819Read();
-    }
+    uint16_t value = SPI_Bk4819Read();
     SPI_Bk4819Deselect();
     return value;
 }
@@ -22,7 +17,6 @@ uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
 void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
     if (reg == BK4819_REG_30) reg30state = data;
     SPI_Bk4819Select();
-    delay_ms(1);
     SPI_Bk4819Write(reg);
     SPI_Bk4819Write(data >> 8);
     SPI_Bk4819Write(data & 0xFF);
@@ -159,8 +153,10 @@ static uint8_t isInitialized = 0;
 void BK4819_Init(void) {
     if (isInitialized) return;
     SPI_Bk4819Init();
+    /* A10/A11 - receiver select */
     GpioClrRegBits(GPIO_A_IE, GPIOA10 | GPIOA11);
     GpioSetRegBits(GPIO_A_OE, GPIOA10 | GPIOA11);
+    /* C11 - ANT */
     GpioSetRegBits(GPIO_C_OE, GPIOC11);
     GpioClrRegBits(GPIO_C_IE, GPIOC11);
     GpioSetRegBits(GPIO_A_OUT, GPIOA10);
