@@ -8,7 +8,6 @@ static uint16_t reg30state = 0xffff;
 uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
   //  if (reg == BK4819_REG_30 && reg30state != 0xffff)
   //    return reg30state;
-  SPI_Bk4819Select(1); /* или 1, зависит от устройства */
   SPI_Bk4819Write(reg | 0x80);
   uint16_t value = SPI_Bk4819Read();
   SPI_Bk4819Deselect();
@@ -16,9 +15,8 @@ uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
 }
 
 void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
-//  if (reg == BK4819_REG_30)
-//    reg30state = data;
-  SPI_Bk4819Select(1);
+  //  if (reg == BK4819_REG_30)
+  //    reg30state = data;
   __asm volatile("nop\n nop\n");
   __asm volatile("nop\n nop\n");
   __asm volatile("nop\n nop\n");
@@ -168,17 +166,7 @@ void BK4819_TuneTo(uint32_t freq, uint8_t precise) {
   BK4819_WriteRegister(BK4819_REG_30, reg);
 }
 
-void BK4819_SelectReceiver(uint8_t receiver) {
-  if (receiver == 0) {
-    GpioSetRegBits(GPIO_A_OUT, GPIOA10);
-    GpioClrRegBits(GPIO_A_OUT, GPIOA11);
-    GpioSetRegBits(GPIO_C_OUT, GPIOC11);
-  } else {
-    GpioClrRegBits(GPIO_A_OUT, GPIOA10);
-    GpioSetRegBits(GPIO_A_OUT, GPIOA11);
-    GpioClrRegBits(GPIO_C_OUT, GPIOC11);
-  }
-}
+void BK4819_SelectReceiver(uint8_t receiver) { SPI_Bk4819Select(receiver); }
 
 static uint8_t isInitialized = 0;
 

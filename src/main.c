@@ -61,10 +61,10 @@ int main(void) {
 
   UI_ClearScreen();
   UI_ClearStatus();
-  for (uint8_t r = 0; r < 16; r++) {
-    uint16_t v = BK4819_ReadRegister(r);
-    PrintSmall(0, r * 6 + 8, "R%02X=%04X", r, v);
-  }
+  BK4819_SelectReceiver(0);
+  PrintSmall(0, 16 + 6 * 1, "BK 1: 0x%04X", BK4819_ReadRegister(0x00));
+  BK4819_SelectReceiver(1);
+  PrintSmall(0, 16 + 6 * 2, "BK 2: 0x%04X", BK4819_ReadRegister(0x00));
   ST7565_Blit();
   for (;;)
     ;
