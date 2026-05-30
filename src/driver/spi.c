@@ -5,73 +5,109 @@
 #include "systick.h"
 #include <stdbool.h>
 
-/* LCD CS on B3 (GPIO), LCD uses SPiM1 (A21 MOSI, A20 CLK) */
+/* LCD CS on B3 (GPIO), LCD uses SPIM1 (A21 MOSI, A20 CLK) */
 #define PIN_LCD_CS GPIOB3
 
-/* BK4819 software SPI: CLK=B5, SDA=B4, CS=C9 */
-#define PIN_BK4819_CLK  GPIOB5
-#define PIN_BK4819_SDA  GPIOB4
-#define PIN_BK4819_CS   GPIOC9
+/* BK4819 software SPI: CLK=B5, SDA=B4, CS0=A10, CS1=A11 */
+#define PIN_BK4819_CLK GPIOB5
+#define PIN_BK4819_SDA GPIOB4
+#define PIN_BK4819_CS0 GPIOA10
+#define PIN_BK4819_CS1 GPIOA11
 
 #define _delay() __asm volatile("nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n")
 
+/* --- LCD CS --- */
 static inline void lcd_cs_lo(void) { GpioClrRegBits(GPIO_B_OUT, PIN_LCD_CS); }
 static inline void lcd_cs_hi(void) { GpioSetRegBits(GPIO_B_OUT, PIN_LCD_CS); }
 
-static inline void bk4819_clk_lo(void) { GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_CLK); }
-static inline void bk4819_clk_hi(void) { GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_CLK); }
-static inline void bk4819_sda_wr(bool high) {
-    if (high) GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
-    else GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
+/* --- BK4819 CLK/SDA --- */
+static inline void bk_clk(bool high) {
+    if (high) GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_CLK);
+    else      GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_CLK);
 }
-static inline uint8_t bk4819_sda_rd(void) { return (GpioGetReg(GPIO_B_IN) & PIN_BK4819_SDA) ? 1 : 0; }
-static inline void bk4819_cs_lo(void) { GpioClrRegBits(GPIO_C_OUT, PIN_BK4819_CS); }
-static inline void bk4819_cs_hi(void) { GpioSetRegBits(GPIO_C_OUT, PIN_BK4819_CS); }
+static inline void bk_sda(bool high) {
+    if (high) GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
+    else      GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
+}
+static inline uint8_t bk_sda_rd(void) {
+    return (GpioGetReg(GPIO_B_IN) & PIN_BK4819_SDA) ? 1 : 0;
+}
+
+/* --- CS0=A10, CS1=A11 --- */
+static inline void bk_cs0(bool high) {
+    if (high) GpioSetRegBits(GPIO_A_OUT, PIN_BK4819_CS0);
+    else      GpioClrRegBits(GPIO_A_OUT, PIN_BK4819_CS0);
+}
+static inline void bk_cs1(bool high) {
+    if (high) GpioSetRegBits(GPIO_A_OUT, PIN_BK4819_CS1);
+    else      GpioClrRegBits(GPIO_A_OUT, PIN_BK4819_CS1);
+}
+
+static uint8_t active_cs = 0;
 
 static void bk4819_spi_init(void) {
-    /* Configure B4 (SDA) and B5 (CLK) as GPIO outputs */
+    /* B4 (SDA), B5 (CLK) — outputs */
     GpioClrRegBits(GPIO_B_IE, PIN_BK4819_SDA | PIN_BK4819_CLK);
     GpioSetRegBits(GPIO_B_OE, PIN_BK4819_SDA | PIN_BK4819_CLK);
-    bk4819_sda_wr(true);
-    bk4819_clk_lo();
+    bk_sda(true);
+    bk_clk(false);
 
-    /* Configure C9 as CS output */
-    GpioClrRegBits(GPIO_C_IE, PIN_BK4819_CS);
-    GpioSetRegBits(GPIO_C_OE, PIN_BK4819_CS);
-    bk4819_cs_hi();
+    /* A10, A11 — CS outputs, both deasserted */
+    GpioClrRegBits(GPIO_A_IE, PIN_BK4819_CS0 | PIN_BK4819_CS1);
+    GpioSetRegBits(GPIO_A_OE, PIN_BK4819_CS0 | PIN_BK4819_CS1);
+    bk_cs0(true);
+    bk_cs1(true);
 }
 
-static void bk4819_spi_write_byte(uint8_t data) {
+static void spi_write_byte(uint8_t data) {
+    bk_clk(false);
     for (int8_t i = 7; i >= 0; i--) {
-        bk4819_sda_wr(data & (1 << i));
+        bk_sda(data & (1 << i));
         _delay();
-        bk4819_clk_hi();
+        bk_clk(true);
         _delay();
-        bk4819_clk_lo();
+        bk_clk(false);
         _delay();
     }
 }
 
-static uint16_t bk4819_spi_read_word(void) {
+static void spi_write_word(uint16_t data) {
+    bk_clk(false);
+    for (int8_t i = 15; i >= 0; i--) {
+        bk_sda(data & (1 << i));
+        _delay();
+        bk_clk(true);
+        _delay();
+        bk_clk(false);
+        _delay();
+    }
+}
+
+static uint16_t spi_read_word(void) {
     uint16_t value = 0;
-    /* SDA input for read */
+    /* SDA в input */
     GpioClrRegBits(GPIO_B_OE, PIN_BK4819_SDA);
+    _delay();
 
     for (int8_t i = 15; i >= 0; i--) {
-        bk4819_clk_hi();
-        _delay();
         value <<= 1;
-        if (bk4819_sda_rd()) value |= 1;
-        bk4819_clk_lo();
+        if (bk_sda_rd()) value |= 1;
+        bk_clk(true);
+        _delay();
+        bk_clk(false);
         _delay();
     }
 
-    /* SDA back to output */
+    /* SDA обратно в output */
     GpioSetRegBits(GPIO_B_OE, PIN_BK4819_SDA);
-    bk4819_sda_wr(true);
+    bk_sda(true);
 
     return value;
 }
+
+/* ============================================================
+ * Публичный API — общий SPI (LCD через SPIM1)
+ * ============================================================ */
 
 void SPI_Init(void) {
     ClkModuleEn(SPIM_CLK_EN);
@@ -80,12 +116,11 @@ void SPI_Init(void) {
     /* MOSI=A21, CLK=A20, MISO=A19 */
     GpioSpimIoConfig(1);
 
-    /* LCD CS as GPIO output */
+    /* LCD CS как GPIO output */
     GpioClrRegBits(GPIO_B_IE, PIN_LCD_CS);
     GpioSetRegBits(GPIO_B_OE, PIN_LCD_CS);
     lcd_cs_hi();
 
-    /* BK4819 software SPI init */
     bk4819_spi_init();
 
     /* Mode 3 (CPOL=1, CPHA=1), 6 MHz */
@@ -94,41 +129,50 @@ void SPI_Init(void) {
 
 void SPI_SelectChip(SpiChip_t chip) {
     if (chip == SPI_LCD) {
-        bk4819_cs_hi();
+        bk_cs0(true);
+        bk_cs1(true);
         lcd_cs_lo();
     } else {
         lcd_cs_hi();
-        bk4819_cs_lo();
+        /* BK4819: выбор устройства через SPI_Bk4819Select */
     }
 }
 
 void SPI_DeselectAll(void) {
     lcd_cs_hi();
-    bk4819_cs_hi();
+    bk_cs0(true);
+    bk_cs1(true);
 }
 
-void SPI_Write(uint8_t data) {
-    SpiMasterSendByte(data);
-}
+void SPI_Write(uint8_t data) { SpiMasterSendByte(data); }
 
-uint8_t SPI_Read(void) {
-    return SpiMasterRecvByte();
-}
+uint8_t SPI_Read(void) { return SpiMasterRecvByte(); }
 
-/* BK4819 software SPI implementation */
+/* ============================================================
+ * BK4819 software SPI
+ * ============================================================ */
+
 void SPI_Bk4819Init(void) {
     ClkModuleGateEn(GPIO_CLK_GATE_EN);
     bk4819_spi_init();
 }
 
-void SPI_Bk4819Select(void) { bk4819_cs_lo(); }
-
-void SPI_Bk4819Deselect(void) {
-    bk4819_cs_hi();
-    bk4819_sda_wr(true);
-    bk4819_clk_lo();
+/* device: 0 = CS0 (A10), 1 = CS1 (A11) */
+void SPI_Bk4819Select(uint8_t device) {
+    active_cs = device;
+    bk_clk(false);
+    __asm volatile("nop\n nop\n");
+    if (device == 0) bk_cs0(false);
+    else             bk_cs1(false);
 }
 
-void SPI_Bk4819Write(uint8_t data) { bk4819_spi_write_byte(data); }
+void SPI_Bk4819Deselect(void) {
+    if (active_cs == 0) bk_cs0(true);
+    else                bk_cs1(true);
+    bk_clk(true);
+    bk_sda(true);
+}
 
-uint16_t SPI_Bk4819Read(void) { return bk4819_spi_read_word(); }
+void SPI_Bk4819Write(uint8_t data)      { spi_write_byte(data); }
+void SPI_Bk4819WriteWord(uint16_t data) { spi_write_word(data); }
+uint16_t SPI_Bk4819Read(void)           { return spi_read_word(); }

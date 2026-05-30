@@ -48,21 +48,28 @@ SECTIONS
         _etext = .;
     } > FLASH
 
-    _sidata = _etext;
+    /* Cache buffer - contains __udelay function, placed in FLASH */
+    .cache_buffer :
+    {
+        . = ALIGN(4);
+        *(.CACHE.4KBMEM)
+    } > FLASH
 
-    /* Стек — в НАЧАЛЕ RAM, SP = 0x20001000.
-       Стек растёт ВНИЗ от 0x20001000 к 0x20000000.
-       Выделяем 4KB стека: 0x20000000-0x20000FFF (NOBITS). */
+    _sidata = .;  /* Load address for .data - after .text and cache */
+
+    /* Stack — at START of RAM, SP = 0x20001000.
+       Stack grows DOWN from 0x20001000 to 0x20000000.
+       Allocate 4KB stack: 0x20000000-0x20000FFF (NOBITS). */
     .stack (NOLOAD) :
     {
         . = ALIGN(4);
         _stack_bottom = .;      /* 0x20000000 */
-        . = . + 0x1000;         /* 4KB для стека */
-        _stack_top = .;         /* 0x20001000 — ВЕРШИНА стека */
+        . = . + 0x1000;         /* 4KB for stack */
+        _stack_top = .;         /* 0x20001000 — TOP of stack */
     } > RAM
 
-    /* .data и .bss — ПОСЛЕ стека, на 0x20001000.
-       ВАЖНО: .data размещается ВЫШЕ _stack_top! */
+    /* .data and .bss — AFTER stack, at 0x20001000.
+       IMPORTANT: .data placed AFTER _stack_top! */
     .data : AT(_sidata)
     {
         . = ALIGN(4);
