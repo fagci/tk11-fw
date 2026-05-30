@@ -39,9 +39,12 @@ INC_DIRS := $(sort \
 CFLAGS  += $(addprefix -I,$(INC_DIRS))
 CFLAGS  += -I$(CMSIS_DIR)
 
+# --- Output directory ---
+BUILD_DIR  = build
+
 # --- Objects и dependency files ---
-OBJS := $(C_SRCS:.c=.o) $(AS_SRCS:.s=.o)
-DEPS := $(C_SRCS:.c=.d)
+OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o) $(BUILD_DIR)/start.o
+DEPS := $(C_SRCS:%.c=$(BUILD_DIR)/%.d)
 
 # --- Готовые статические библиотеки в external/ ---
 EXT_LIBS := $(wildcard $(SRC_DIR)/external/*.a)
@@ -57,10 +60,11 @@ $(TARGET).elf: $(OBJS)
 $(TARGET).bin: $(TARGET).elf
 	$(OBJCOPY) -O binary $< $@
 
-%.o: %.c
+$(BUILD_DIR)/%.o: %.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-%.o: %.s
+$(BUILD_DIR)/start.o: start.s
 	$(AS) $(ASFLAGS) -c $< -o $@
 
 size: $(TARGET).elf
@@ -74,5 +78,5 @@ flash: $(TARGET).bin
 -include $(DEPS)
 
 clean:
-	find . \( -name '*.o' -o -name '*.d' \) -delete
+	rm -rf $(BUILD_DIR)
 	rm -f $(TARGET).elf $(TARGET).bin $(TARGET).map
