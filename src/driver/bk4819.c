@@ -6,9 +6,9 @@
 static uint16_t reg30state = 0xffff;
 
 uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
-  if (reg == BK4819_REG_30 && reg30state != 0xffff)
-    return reg30state;
-  SPI_Bk4819Select(0); /* или 1, зависит от устройства */
+  //  if (reg == BK4819_REG_30 && reg30state != 0xffff)
+  //    return reg30state;
+  SPI_Bk4819Select(1); /* или 1, зависит от устройства */
   SPI_Bk4819Write(reg | 0x80);
   uint16_t value = SPI_Bk4819Read();
   SPI_Bk4819Deselect();
@@ -16,9 +16,14 @@ uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
 }
 
 void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
-  if (reg == BK4819_REG_30)
-    reg30state = data;
-  SPI_Bk4819Select(0);
+//  if (reg == BK4819_REG_30)
+//    reg30state = data;
+  SPI_Bk4819Select(1);
+  __asm volatile("nop\n nop\n");
+  __asm volatile("nop\n nop\n");
+  __asm volatile("nop\n nop\n");
+  __asm volatile("nop\n nop\n");
+  __asm volatile("nop\n nop\n");
   __asm volatile("nop\n nop\n");
   SPI_Bk4819Write(reg);
   SPI_Bk4819WriteWord(data); // <-- было spi_write_word(data)
@@ -181,14 +186,8 @@ void BK4819_Init(void) {
   if (isInitialized)
     return;
   SPI_Bk4819Init();
-  /* A10/A11 - receiver select */
-  GpioClrRegBits(GPIO_A_IE, GPIOA10 | GPIOA11);
-  GpioSetRegBits(GPIO_A_OE, GPIOA10 | GPIOA11);
-  /* C11 - ANT */
-  GpioSetRegBits(GPIO_C_OE, GPIOC11);
-  GpioClrRegBits(GPIO_C_IE, GPIOC11);
-  GpioSetRegBits(GPIO_A_OUT, GPIOA10);
-  GpioClrRegBits(GPIO_A_OUT, GPIOA11);
+  // A10/A11 — SCN пины, управляются только через SPI_Bk4819Select/Deselect
+  // НЕ трогаем их здесь
   gGpioOutState = 0x9000;
   BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
   BK4819_WriteRegister(BK4819_REG_00, 0x8000);
