@@ -22,7 +22,6 @@ unsigned int SQRT16(unsigned int value);
 #define KHZ 100
 #define MHZ 100000
 
-void _putchar(char c);
 void ScanlistStr(uint32_t sl, char *buf);
 void mhzToS(char *buf, uint32_t f);
 void bkAttToS(char *buf, uint8_t v);

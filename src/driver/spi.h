@@ -1,7 +1,7 @@
 #ifndef __SPI_H__
 #define __SPI_H__
 
-#include <stdint.h>
+#include "type.h"
 
 typedef enum { SPI_LCD, SPI_BK4819 } SpiChip_t;
 

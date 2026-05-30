@@ -116,6 +116,8 @@ int main(void) {
   PrintBiggestDigitsEx(0, 35, POS_C, C_INVERT, "123");
   ST7565_Blit();
 
+  delay_ms(1000);
+
   GpioClrRegBits(GPIO_A_IE, GPIOA10 | GPIOA11);
   GpioSetRegBits(GPIO_A_OE, GPIOA10 | GPIOA11);
   GpioSetRegBits(GPIO_A_OUT, GPIOA10 | GPIOA11);
@@ -124,8 +126,8 @@ int main(void) {
 
   UI_ClearScreen();
   UI_ClearStatus();
-  BK4819_SelectReceiver(0);
-  PrintSmall(0, 16 + 6 * 1, "BK 1: 0x%04X", BK4819_ReadRegister(0x00));
+  /* BK4819_SelectReceiver(0);
+  PrintSmall(0, 16 + 6 * 1, "BK 1: 0x%04X", BK4819_ReadRegister(0x00)); */
   BK4819_SelectReceiver(1);
   PrintSmall(0, 16 + 6 * 2, "BK 2: 0x%04X", BK4819_ReadRegister(0x00));
   ST7565_Blit();

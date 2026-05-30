@@ -9,6 +9,7 @@ SIZE     = $(TOOLCHAIN)size
 CPU      = -mcpu=cortex-m3 -mthumb
 
 CFLAGS   = $(CPU) -O2 -Wall -Wextra -std=c11
+CFLAGS += -Werror=redundant-decls
 CFLAGS  += -ffunction-sections -fdata-sections
 CFLAGS  += -g
 
