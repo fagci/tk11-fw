@@ -1,7 +1,6 @@
 #include "misc.h"
-#include "type.h"
+#include "driver/bk4819.h"
 #include "external/printf/printf.h"
-#include <stdint.h>
 
 char IsPrintable(char ch) { return (ch < 32 || 126 < ch) ? ' ' : ch; }
 
@@ -21,8 +20,7 @@ unsigned int SQRT16(unsigned int value) {
   return sqrti;
 }
 
-// void _putchar(char c) { UART_Send((uint8_t *)&c, 1); }
-void _init() {}
+void _putchar(char c) { UART_Send((uint8_t *)&c, 1); }
 
 void ScanlistStr(uint32_t sl, char *buf) {
   for (uint8_t i = 0; i < 16; i++) {
@@ -37,4 +35,8 @@ void ScanlistStr(uint32_t sl, char *buf) {
 
 void mhzToS(char *buf, uint32_t f) {
   sprintf(buf, "%u.%05u", f / MHZ, f % MHZ);
+}
+
+void bkAttToS(char *buf, uint8_t v) {
+  sprintf(buf, v == AUTO_GAIN_INDEX ? "Auto" : "%udB", GAIN_TABLE[v].gainDb);
 }

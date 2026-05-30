@@ -1,124 +1,243 @@
-#ifndef __BK4819_H__
-#define __BK4819_H__
+#ifndef DRIVER_BK4819_h
+#define DRIVER_BK4819_h
 
+#include "../helper/measurements.h"
+#include "bk4819-regs.h"
 #include "type.h"
-#include <stdint.h>
 
-enum BK4819_REGISTER_t {
-    BK4819_REG_00 = 0x00U,
-    BK4819_REG_01 = 0x01U,
-    BK4819_REG_02 = 0x02U,
-    BK4819_REG_06 = 0x06U,
-    BK4819_REG_07 = 0x07U,
-    BK4819_REG_08 = 0x08U,
-    BK4819_REG_09 = 0x09U,
-    BK4819_REG_0B = 0x0BU,
-    BK4819_REG_0C = 0x0CU,
-    BK4819_REG_0D = 0x0DU,
-    BK4819_REG_0E = 0x0EU,
-    BK4819_REG_10 = 0x10U,
-    BK4819_REG_11 = 0x11U,
-    BK4819_REG_12 = 0x12U,
-    BK4819_REG_13 = 0x13U,
-    BK4819_REG_14 = 0x14U,
-    BK4819_REG_1E = 0x1EU,
-    BK4819_REG_1F = 0x1FU,
-    BK4819_REG_2A = 0x2AU,
-    BK4819_REG_2B = 0x2BU,
-    BK4819_REG_2F = 0x2FU,
-    BK4819_REG_30 = 0x30U,
-    BK4819_REG_31 = 0x31U,
-    BK4819_REG_32 = 0x32U,
-    BK4819_REG_33 = 0x33U,
-    BK4819_REG_36 = 0x36U,
-    BK4819_REG_37 = 0x37U,
-    BK4819_REG_38 = 0x38U,
-    BK4819_REG_39 = 0x39U,
-    BK4819_REG_3C = 0x3CU,
-    BK4819_REG_3D = 0x3DU,
-    BK4819_REG_42 = 0x42U,
-    BK4819_REG_43 = 0x43U,
-    BK4819_REG_47 = 0x47U,
-    BK4819_REG_48 = 0x48U,
-    BK4819_REG_49 = 0x49U,
-    BK4819_REG_7B = 0x7BU,
-    BK4819_REG_7E = 0x7EU,
-};
+// #define BK4819_F_MIN 1588000
+#define BK4819_F_MIN 1520000
+// #define BK4819_F_MAX 134000000
+#define BK4819_F_MAX 122050000
 
-typedef enum BK4819_REGISTER_t BK4819_REGISTER_t;
-
-enum BK4819_GPIO_PIN_t {
-    BK4819_GPIO0_PIN28_RX_ENABLE = 0,
-    BK4819_GPIO1_PIN29_PA_ENABLE = 1,
-    BK4819_GPIO4_PIN32_VHF_LNA = 4,
-    BK4819_GPIO3_PIN31_UHF_LNA = 3,
-};
-
-typedef enum BK4819_GPIO_PIN_t BK4819_GPIO_PIN_t;
+#define VHF_UHF_BOUND1 24000000
+#define VHF_UHF_BOUND2 28000000
 
 typedef enum {
-    MOD_FM,
-    MOD_AM,
-    MOD_LSB,
-    MOD_USB,
-    MOD_BYP,
-    MOD_RAW,
-    MOD_WFM,
-} ModulationType;
+  FILTER_VHF,
+  FILTER_UHF,
+  FILTER_OFF,
+  FILTER_AUTO,
+} Filter;
 
-#define BK4819_REG_30_ENABLE_VCO_CALIB (1U << 15)
-#define BK4819_REG_30_DISABLE_VCO_CALIB (0U << 15)
-#define BK4819_REG_30_ENABLE_UNKNOWN (1U << 14)
-#define BK4819_REG_30_DISABLE_UNKNOWN (0U << 14)
-#define BK4819_REG_30_ENABLE_RX_LINK (1U << 10)
-#define BK4819_REG_30_DISABLE_RX_LINK (0U << 10)
-#define BK4819_REG_30_ENABLE_AF_DAC (1U << 9)
-#define BK4819_REG_30_DISABLE_AF_DAC (0U << 9)
-#define BK4819_REG_30_ENABLE_DISC_MODE (1U << 8)
-#define BK4819_REG_30_DISABLE_DISC_MODE (0U << 8)
-#define BK4819_REG_30_ENABLE_PLL_VCO (1U << 4)
-#define BK4819_REG_30_DISABLE_PLL_VCO (0U << 4)
-#define BK4819_REG_30_ENABLE_PA_GAIN (1U << 3)
-#define BK4819_REG_30_DISABLE_PA_GAIN (0U << 3)
-#define BK4819_REG_30_ENABLE_MIC_ADC (1U << 2)
-#define BK4819_REG_30_DISABLE_MIC_ADC (0U << 2)
-#define BK4819_REG_30_ENABLE_TX_DSP (1U << 1)
-#define BK4819_REG_30_DISABLE_TX_DSP (0U << 1)
-#define BK4819_REG_30_ENABLE_RX_DSP (1U << 0)
-#define BK4819_REG_30_DISABLE_RX_DSP (0U << 0)
-
-enum {
-    BK4819_AF_MUTE,
-    BK4819_AF_FM,
-    BK4819_AF_ALAM,
-    BK4819_AF_BEEP,
-    BK4819_AF_RAW,
-    BK4819_AF_USB,
-    BK4819_AF_CTCO,
-    BK4819_AF_AM,
-    BK4819_AF_FSKO,
-    BK4819_AF_BYPASS,
+enum BK4819_AF_Type_t {
+  BK4819_AF_MUTE,
+  BK4819_AF_FM,
+  BK4819_AF_ALAM, // tone
+  BK4819_AF_BEEP, // for tx
+  BK4819_AF_RAW,  // (ssb without if filter = raw in sdr sharp)
+  BK4819_AF_USB,  // (or ssb = lsb and usb at the same time)
+  BK4819_AF_CTCO, // ctcss/dcs (fm with narrow filters for ctcss/dcs)
+  BK4819_AF_AM,
+  BK4819_AF_FSKO, // fsk out test with special fsk filters (need reg58 fsk on to
+                  // give sound on speaker )
+  BK4819_AF_BYPASS, // (fm without filter = discriminator output)
 };
 
-typedef enum { FILTER_VHF, FILTER_UHF } Filter;
+typedef enum {
+  MOD_FM,
+  MOD_AM,
+  MOD_LSB,
+  MOD_USB,
+  MOD_BYP,
+  MOD_RAW,
+  MOD_WFM,
+} ModulationType;
+
+typedef enum {
+  XTAL_0_13M,
+  XTAL_1_19_2M,
+  XTAL_2_26M,
+  XTAL_3_38_4M,
+} XtalMode;
+
+typedef enum {
+  SQUELCH_RSSI_NOISE_GLITCH,
+  SQUELCH_RSSI_GLITCH,
+  SQUELCH_RSSI_NOISE,
+  SQUELCH_RSSI,
+} SquelchType;
+
+typedef enum BK4819_AF_Type_t BK4819_AF_Type_t;
+
+enum BK4819_FilterBandwidth_t {
+  BK4819_FILTER_BW_6k,  //  "U 6K"
+  BK4819_FILTER_BW_7k,  //  "U 7K",
+  BK4819_FILTER_BW_9k,  //  "N 9k",
+  BK4819_FILTER_BW_10k, //  "N 10k",
+  BK4819_FILTER_BW_12k, //  "W 12k",
+  BK4819_FILTER_BW_14k, //  "W 14k",
+  BK4819_FILTER_BW_17k, //  "W 17k",
+  BK4819_FILTER_BW_20k, //  "W 20k",
+  BK4819_FILTER_BW_23k, //  "W 23k",
+  BK4819_FILTER_BW_26k, //	"W 26k",
+};
+
+typedef enum BK4819_FilterBandwidth_t BK4819_FilterBandwidth_t;
+
+enum BK4819_CssScanResult_t {
+  BK4819_CSS_RESULT_NOT_FOUND,
+  BK4819_CSS_RESULT_CTCSS,
+  BK4819_CSS_RESULT_CDCSS,
+};
+
+typedef enum {
+  F_SC_T_0_2s,
+  F_SC_T_0_4s,
+  F_SC_T_0_8s,
+  F_SC_T_1_6s,
+} FreqScanTime;
+
+typedef struct {
+  uint16_t regValue;
+  int8_t gainDb;
+} Gain;
+
+typedef enum BK4819_CssScanResult_t BK4819_CssScanResult_t;
+extern const Gain GAIN_TABLE[32];
+
+#define AUTO_GAIN_INDEX 0
+
+// extern const uint8_t SQ[2][6][11];
 
 void BK4819_Init(void);
-uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg);
-void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data);
-void BK4819_ToggleGpioOut(BK4819_GPIO_PIN_t pin, uint8_t enable);
-void BK4819_SetAF(int mode);
+uint16_t BK4819_ReadRegister(BK4819_REGISTER_t Register);
+void BK4819_WriteRegister(BK4819_REGISTER_t Register, uint16_t Data);
+/* void BK4819_WriteU8(uint8_t Data);
+void BK4819_WriteU16(uint16_t Data); */
+
+void BK4819_SetAGC(bool useDefault, uint8_t gainIndex);
+int8_t BK4819_GetAgcIndex();
+uint8_t BK4819_GetAttenuation();
+
+void BK4819_ToggleGpioOut(BK4819_GPIO_PIN_t Pin, bool bSet);
+
+void BK4819_SetCDCSSCodeWord(uint32_t CodeWord);
+void BK4819_SetCTCSSFrequency(uint32_t BaudRate);
+void BK4819_SetTailDetection(const uint32_t freq_10Hz);
+void BK4819_EnableVox(uint16_t Vox1Threshold, uint16_t Vox0Threshold);
+void BK4819_SetFilterBandwidth(BK4819_FilterBandwidth_t Bandwidth);
+void BK4819_SetupPowerAmplifier(uint8_t Bias, uint32_t Frequency);
+void BK4819_SetFrequency(uint32_t Frequency);
+uint32_t BK4819_GetFrequency(void);
+void BK4819_SetupSquelch(SQL sq, uint8_t delayO, uint8_t delayC);
+void BK4819_Squelch(uint8_t sql, uint32_t freq, uint8_t OpenDelay,
+                    uint8_t CloseDelay);
+void BK4819_SquelchType(SquelchType t);
+
+void BK4819_SetAF(BK4819_AF_Type_t AF);
 void BK4819_RX_TurnOn(void);
 void BK4819_SelectFilterEx(Filter filter);
-void BK4819_SetFrequency(uint32_t freq);
-void BK4819_SetAGC(uint8_t useDefault, uint8_t gainIndex);
-void BK4819_Idle(void);
+void BK4819_SelectFilter(uint32_t Frequency);
+void BK4819_DisableScramble(void);
+void BK4819_EnableScramble(uint8_t Type);
+void BK4819_SetScrambler(uint8_t type);
+void BK4819_DisableVox(void);
+void BK4819_DisableDTMF(void);
+void BK4819_EnableDTMF(void);
+void BK4819_PlayTone(uint16_t Frequency, bool bTuningGainSwitch);
+void BK4819_EnterTxMute(void);
+void BK4819_ExitTxMute(void);
 void BK4819_Sleep(void);
-void BK4819_SetupPowerAmplifier(uint8_t bias, uint32_t frequency);
-void BK4819_TuneTo(uint32_t freq, uint8_t precise);
-void BK4819_SetModulation(ModulationType type);
-void BK4819_SelectReceiver(uint8_t receiver); /* 0 = A (A10), 1 = B (A11) */
+void BK4819_TurnsOffTones_TurnsOnRX(void);
+void BK4819_SetupAircopy(void);
+void BK4819_ResetFSK(void);
+void BK4819_FskClearFifo(void);
+void BK4819_FskEnableRx(void);
+void BK4819_FskEnableTx(void);
+void BK4819_Idle(void);
+void BK4819_EnterBypass(void);
+void BK4819_ExitBypass(void);
+void BK4819_PrepareTransmit(void);
+void BK4819_TxOn_Beep(void);
+void BK4819_ExitSubAu(void);
 
-/* Read chip ID (returns 0x4819) */
-uint16_t BK4819_ReadChipId(void);
+void BK4819_EnterDTMF_TX(bool bLocalLoopback);
+void BK4819_ExitDTMF_TX(bool bKeep);
+void BK4819_EnableTXLink(void);
+
+void BK4819_PlayDTMF(char Code);
+void BK4819_PlayDTMFString(const char *pString, bool bDelayFirst,
+                           uint16_t FirstCodePersistTime,
+                           uint16_t HashCodePersistTime,
+                           uint16_t CodePersistTime, uint16_t CodeInternalTime);
+
+void BK4819_TransmitTone(uint32_t Frequency);
+
+void BK4819_GenTail(uint8_t Tail);
+void BK4819_EnableCDCSS(void);
+void BK4819_EnableCTCSS(void);
+
+uint8_t BK4819_GetAgcRSSI(void);
+uint8_t BK4819_GetLnaPeakRSSI(void);
+uint16_t BK4819_GetRSSI(void);
+uint8_t BK4819_GetUpperChannelRelativePower(void);
+uint8_t BK4819_GetLowerChannelRelativePower(void);
+uint8_t BK4819_GetNoise(void);
+uint8_t BK4819_GetGlitch(void);
+uint8_t BK4819_GetSNR(void);
+uint16_t BK4819_GetVoiceAmplitude(void);
+uint8_t BK4819_GetAfTxRx(void);
+uint8_t BK4819_GetSignalPower(void);
+int16_t BK4819_GetAFCValue();
+
+bool BK4819_GetFrequencyScanResult(uint32_t *pFrequency);
+BK4819_CssScanResult_t BK4819_GetCxCSSScanResult(uint32_t *pCdcssFreq,
+                                                 uint16_t *pCtcssFreq);
+void BK4819_DisableFrequencyScan(void);
+void BK4819_EnableFrequencyScan(void);
+void BK4819_EnableFrequencyScanEx(FreqScanTime t);
+void BK4819_EnableFrequencyScanEx2(FreqScanTime t, uint16_t hz);
+
+void BK4819_SetScanFrequency(uint32_t Frequency);
+
+void BK4819_StopScan(void);
+
+uint8_t BK4819_GetDTMF_5TONE_Code(void);
+
+uint8_t BK4819_GetCDCSSCodeType(void);
+uint8_t BK4819_GetCTCType(void);
+
+void BK4819_PlaySequence(const uint16_t *M);
+void BK4819_PlayRogerTiny(void);
+
+void BK4819_Enable_AfDac_DiscMode_TxDsp(void);
+
+void BK4819_GetVoxAmp(uint16_t *pResult);
+void BK4819_PlayDTMFEx(bool bLocalLoopback, char Code);
+
+void BK4819_ToggleAFBit(bool on);
+void BK4819_ToggleAFDAC(bool on);
+uint16_t BK4819_GetRegValue(RegisterSpec s);
+void BK4819_SetRegValue(RegisterSpec s, uint16_t v);
+void BK4819_SetAFC(uint8_t level);
+uint8_t BK4819_GetAFC();
+void BK4819_SetAFCSpeed(uint8_t speed);
+uint8_t BK4819_GetAFCSpeed(void);
+void BK4819_SetAFResponse(bool tx, bool is_3k, int8_t gain_db);
+void BK4819_TuneTo(uint32_t f, bool precise);
+void BK4819_SetToneFrequency(uint16_t f);
+void BK4819_SetTone2Frequency(uint16_t f);
+void BK4819_SetModulation(ModulationType type);
+void BK4819_SetIfMode(uint8_t mode);
+ModulationType BK4819_GetModulation();
+bool BK4819_IsSquelchOpen();
+
+// Spur shift: changes VCO band + PLL CP to move crystal harmonics
+// Mode 0 = default (current), 1-3 = alternate spur positions
+void BK4819_SetSpurShift(uint8_t mode);
+uint8_t BK4819_GetSpurShift(void);
+
+XtalMode BK4819_XtalGet();
+void BK4819_XtalSet(XtalMode mode);
+
+void BK4819_SendFSKData(uint16_t *pData);
+void BK4819_FskInit(void);
+void BK4819_PrepareFSKReceive(void);
+void BK4819_SelectReceiver(uint8_t i);
+
+extern uint32_t d1;
+extern uint32_t d2;
+extern uint32_t d3;
 
 #endif
