@@ -1,7 +1,7 @@
 #include "st7565.h"
-#include "spi.h"
 #include "clk.h"
 #include "gpio.h"
+#include "spi.h"
 #include "systick.h"
 #include <string.h>
 
@@ -40,7 +40,8 @@ static inline void spi_write(uint8_t b) { SPI_Write(b); }
 #define CMD_COM_NORMAL 0xC0
 #define CMD_SEG_REVERSE 0xA1
 #define CMD_NORMAL_DISPLAY 0xA6
-#define CMD_ALL_PIXEL_ON 0xA5 /* display OFF state: all pixels = 0x00 = white */
+#define CMD_ALL_PIXEL_ON 0xA5  /* display OFF state: all pixels = 0x00 = white \
+                                */
 #define CMD_ALL_PIXEL_OFF 0xA4 /* normal mode: pixels from framebuffer */
 #define CMD_REG_RATIO 0x20     /* | 0..7 */
 #define CMD_SET_EV 0x81
@@ -157,10 +158,8 @@ void ST7565_Init(void) {
   SPI_Init();
   gpio_init();
 
-  SPI_SelectChip(SPI_LCD);
-
   send_cmd(CMD_SOFTWARE_RESET);
-  delay_ms(120); /* дисплею нужно время на сброс */
+  delay_ms(120);
 
   static const uint8_t init_seq[] = {
       CMD_BIAS_1_9,       CMD_COM_NORMAL,    CMD_SEG_REVERSE,
@@ -168,25 +167,23 @@ void ST7565_Init(void) {
   };
   send_cmds(init_seq, sizeof(init_seq));
 
-  /* SET_EV = контраст 63 (максимум для видимого уровня) */
-  DC_Lo();
-  spi_write(CMD_SET_EV);
-  spi_write(26);
+  /* контраст и питание — всё через send_cmd */
+  send_cmd(CMD_SET_EV);
+  send_cmd(26);
 
-  /* включение питания: постепенно */
-  spi_write(CMD_POWER | 0x03);
+  send_cmd(CMD_POWER | 0x03);
   delay_ms(1);
-  spi_write(CMD_POWER | 0x06);
+  send_cmd(CMD_POWER | 0x06);
   delay_ms(1);
-  spi_write(CMD_POWER | 0x07);
-  delay_ms(40); /* стабилизация */
+  send_cmd(CMD_POWER | 0x07);
+  delay_ms(40);
 
-  spi_write(CMD_START_LINE | 0);
-  spi_write(CMD_DISPLAY_ON);
-
-  SPI_DeselectAll();
+  send_cmd(CMD_START_LINE | 0);
+  send_cmd(CMD_DISPLAY_ON);
 
   memset(gFrameBuffer, 0, sizeof(gFrameBuffer));
   memset(gLineChanged, 1, sizeof(gLineChanged));
   gRedrawScreen = TRUE;
+
+  ST7565_SetContrast(10);
 }
