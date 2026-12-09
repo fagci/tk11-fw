@@ -430,6 +430,8 @@ void BK4819_SetFilterBandwidth(BK4819_FilterBandwidth_t bw) {
   static const uint8_t af[] = {1, 2, 0, 3, 0, 0, 7, 6, 5, 4};
   static const uint8_t bs[] = {1, 1, 0, 0, 2, 2, 2, 2, 2, 2};
 
+  /* AM/узкие фильтры: bit2 = аудо-буст (как в k1-fw). */
+  const uint16_t boost = (bw < BK4819_FILTER_BW_12k) ? 1u : 0u;
   const uint16_t value = //
       (0u << 15)         //
       | (rf[bw] << 12)   //
@@ -437,7 +439,7 @@ void BK4819_SetFilterBandwidth(BK4819_FilterBandwidth_t bw) {
       | (af[bw] << 6)    //
       | (bs[bw] << 4)    //
       | (1u << 3)        //
-      | (0u << 2)        //
+      | (boost << 2)     //
       | (0u << 0);       //
 
   BK4819_WriteRegister(BK4819_REG_43, value);

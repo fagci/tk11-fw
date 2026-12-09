@@ -1,0 +1,432 @@
+#include "radio.h"
+
+#include "../driver/bk4819.h"
+#include "../driver/debug.h"
+#include "../helper/measurements.h"
+#include "../misc.h"
+#include "spi_flash.h"
+
+typedef struct {
+  const char *name;
+  uint32_t start; /* 10 Гц */
+  uint32_t end;   /* 10 Гц, включительно */
+  uint8_t step;   /* индекс в STEP_F10 */
+  uint8_t mod;    /* RadioMod по умолчанию */
+  uint8_t bw;     /* BK4819_FilterBandwidth_t по умолчанию */
+} Band;
+
+/* План диапазонов из стокового CPS (chn_freq_rang_Items). Используется для
+ * подсказки модуляции/шага при прямом вводе и имени диапазона. Фильтр
+ * переднего плана теперь выбирается вручную (BAND). */
+static const Band BANDS[] = {
+    {"SW/MW", 150u * KHZ, 1800u * KHZ, 3, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
+    {"1.8-18M", 1800u * KHZ, 18000u * KHZ, 5, RADIO_MOD_AM,
+     BK4819_FILTER_BW_6k},
+    {"18-32M", 18u * MHZ, 32u * MHZ, 5, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
+    {"32-108M", 32u * MHZ, 108u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"108-136M", 108u * MHZ, 136u * MHZ, 11, RADIO_MOD_AM,
+     BK4819_FILTER_BW_12k},
+    {"136-174M", 136u * MHZ, 174u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"174-350M", 174u * MHZ, 350u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"350-400M", 350u * MHZ, 400u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"400-470M", 400u * MHZ, 470u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"470-580M", 470u * MHZ, 580u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"580-760M", 580u * MHZ, 760u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"760-1000M", 760u * MHZ, 1000u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    {"1000-1300M", 1000u * MHZ, 1300u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+};
+
+#define BAND_COUNT ((uint8_t)ARRAY_SIZE(BANDS))
+#define F10_MIN (150u * KHZ)
+#define F10_MAX (1300u * MHZ)
+
+static const uint32_t STEP_F10[] = {2,     5,     50,    100,   250,
+                                    500,   625,   833,   900,   1000,
+                                    1250,  2500,  5000,  10000, 50000};
+static const char *const STEP_NAMES[] = {
+    "20Hz", "50Hz", "500Hz", "1k",  "2.5k", "5k",  "6.25k", "8.33k",
+    "9k",   "10k",  "12.5k", "25k", "50k",  "100k", "500k",
+};
+#define STEP_COUNT ((uint8_t)ARRAY_SIZE(STEP_F10))
+
+static const char *const MOD_NAMES[RADIO_MOD_COUNT] = {"AM", "FM", "USB",
+                                                       "LSB"};
+static const char *const BW_NAMES[10] = {"6k",  "7k",  "9k",  "10k", "12k",
+                                         "14k", "17k", "20k", "23k", "26k"};
+static const char *const FILTER_NAMES[RF_COUNT] = {"SW", "30",  "50", "150",
+                                                   "430", "600", "800"};
+
+/* RX0 (VFO A) управляет только 150/430 (снабжение RXV + PIN-диоды).
+ * RX1 (VFO B) — всеми фильтрами (SW/MW, 30, 50, 600, 800 + 150/430 PIN). */
+static const uint8_t FILTERS_A[] = {RF_150, RF_430};
+static const uint8_t FILTERS_B[] = {RF_SW_MW, RF_30,  RF_50, RF_150,
+                                    RF_430,   RF_600, RF_800};
+
+Vfo gVfo[2];
+uint8_t gActiveVfo;
+
+static uint16_t s_rssi_raw[2];
+
+/* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
+ * в единицах 10 Гц; сток инициализирует её значением 0x20A760 (21.4 МГц).
+ * RX1/BK4819N в TX генерирует LO = f_КВ + ПЧ (PAOUT, пин 17),
+ * RX0/BK4829 принимает ПЧ. Значения сняты с открытой прошивки стока. */
+#define HF_CAL_ADDR 0x0A0340u
+#define HF_IF_DEFAULT (21400u * KHZ)
+static uint32_t s_hf_if_f10 = HF_IF_DEFAULT;
+static bool s_hf_active;
+
+/* Ключи антенн КВ (проверено на железе): на RX0 нужны RF_5VC (bit4) —
+ * питание цепочки RXV→50RXV/30RXV — и 5R_EN (bit2); на RX1 — RF_30EN
+ * (bit2, 30RXV ПЧ) и SW/MW (bit4). Итог: REG_33 = 0x8014 на обоих чипах. */
+#define HF_RX0_BITS 0x14u
+#define HF_RX1_BITS 0x14u
+
+static void hf_cal_init(void) {
+  uint32_t v = 0;
+  SpiFlashInfoInit();
+  if (SpiFlashRead(HF_CAL_ADDR, (uint8_t *)&v, sizeof(v)) == 0 &&
+      v >= 1800000u && v <= 10000000u)
+    s_hf_if_f10 = v;
+  debug_hex("[hf] if_f10", s_hf_if_f10);
+}
+
+#define B(n) (1u << (n))
+/* База REG_33: бит15 как в дефолте, выходы разрешены (биты 8..14 = 0).
+ * RX0: gpio6 не используется -> запрет (бит14); 5R_EN всегда включён. */
+#define RX0_BASE (0xC000u | B(2))
+#define RX1_BASE (0x8000u)
+
+static uint16_t rx0_bits(void) {
+  uint16_t v = RX0_BASE;
+  uint8_t fa = gVfo[0].filter;
+  uint8_t fb = gVfo[1].filter;
+
+  /* Собственные ключи RX0 (VFO A). */
+  if (fa == RF_150)
+    v |= B(4) | B(5); /* RF_5VC + 150_RF1 */
+  if (fa == RF_430)
+    v |= B(3) | B(4) | B(0); /* RF_5UC + RF_5VC + 430_RF1 */
+
+  /* Питание варикапных фильтров RX1 (VFO B) идёт с RX0. */
+  if (fb == RF_150)
+    v |= B(4); /* RF_5VC */
+  if (fb == RF_430)
+    v |= B(3) | B(4); /* RF_5UC + RF_5VC */
+
+  return v;
+}
+
+static uint16_t rx1_bits(void) {
+  uint16_t v = RX1_BASE;
+  switch (gVfo[1].filter) {
+  case RF_SW_MW:
+    v |= B(4);
+    break;
+  case RF_30:
+    v |= B(2);
+    break;
+  case RF_50:
+    v |= B(0);
+    break;
+  case RF_150:
+    v |= B(5); /* 150_RF2 */
+    break;
+  case RF_430:
+    v |= B(6); /* 430_RF2 */
+    break;
+  case RF_600:
+    v |= B(1);
+    break;
+  case RF_800:
+    v |= B(3);
+    break;
+  default:
+    break;
+  }
+  return v;
+}
+
+static int8_t band_for_freq(uint32_t f10) {
+  for (uint8_t i = 0; i < BAND_COUNT; i++) {
+    uint32_t end = BANDS[i].end;
+    bool last = (i == BAND_COUNT - 1u);
+    if (f10 >= BANDS[i].start && (f10 < end || (last && f10 <= end)))
+      return (int8_t)i;
+  }
+  return -1;
+}
+
+static void apply_frontend(void) {
+  uint16_t rx0 = rx0_bits();
+  uint16_t rx1 = rx1_bits();
+
+  BK4819_SelectReceiver(0);
+  BK4819_WriteRegister(BK4819_REG_33, rx0);
+  BK4819_SelectReceiver(1);
+  BK4819_WriteRegister(BK4819_REG_33, rx1);
+  BK4819_SelectReceiver(gActiveVfo);
+}
+
+static ModulationType driver_mod(uint8_t mod) {
+  switch (mod) {
+  case RADIO_MOD_AM:
+    return MOD_AM;
+  case RADIO_MOD_USB:
+    return MOD_USB;
+  case RADIO_MOD_LSB:
+    return MOD_LSB;
+  default:
+    return MOD_FM;
+  }
+}
+
+static void apply_rx(uint8_t i) {
+  Vfo *v = &gVfo[i];
+  BK4819_SelectReceiver(i);
+  BK4819_SetModulation(driver_mod(v->mod));
+  BK4819_SetFilterBandwidth((BK4819_FilterBandwidth_t)v->bw);
+  if (!v->sql_open)
+    BK4819_SetAF(BK4819_AF_MUTE);
+  BK4819_TuneTo(v->f10, false);
+}
+
+static bool is_hf_active(void) {
+  int8_t b = band_for_freq(gVfo[gActiveVfo].f10);
+  return b == 0 || b == 1;
+}
+
+/* КВ-тракт: RX0 = приёмник ПЧ (AM), RX1 = гетеродин в TX (f + ПЧ).
+ * Последовательность REG_30/36/37/47/52/7E повторяет стоковую (0xB7FE/0xBA2A). */
+static void apply_hf(uint32_t hf_f10) {
+  uint32_t lo_f10 = hf_f10 + s_hf_if_f10;
+  bool open = gVfo[gActiveVfo].sql_open;
+
+  /* RX0: ПЧ, AM, 6 кГц. Аудио открыто при открытом шумодаве активного VFO.
+   * REG_33 как в front-end стока: только 5R_EN (RXV), без ключей фильтров. */
+  BK4819_SelectReceiver(0);
+  BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(0x8000u | HF_RX0_BITS));
+  /* Порядок как в стоке: tune → фильтр ПЧ → AM (C6C6). */
+  BK4819_TuneTo(s_hf_if_f10, false);
+  BK4819_SetModulation(MOD_AM);
+  /* AM-AGC (как k1-fw: SetAGC(mod!=AM, gain)) — иначе перегруз/свист. */
+  BK4819_SetAGC(false, AUTO_GAIN_INDEX);
+  /* ПЧ-фильтр как в стоке: B672(chip0, index=2) → REG_43=0x205C. */
+  BK4819_WriteRegister(BK4819_REG_43, 0x205C);
+  if (!open)
+    BK4819_SetAF(BK4819_AF_MUTE);
+
+  /* RX1: LO в TX на f + ПЧ. */
+  BK4819_SelectReceiver(1);
+  BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(RX1_BASE | HF_RX1_BITS));
+  BK4819_SetFrequency(lo_f10);
+  BK4819_WriteRegister(BK4819_REG_47, 0x6042); /* AF mute */
+  BK4819_WriteRegister(BK4819_REG_36, 0x0000);
+  BK4819_WriteRegister(0x7E, 0x303E);
+  BK4819_WriteRegister(BK4819_REG_52, 0x028F);
+  BK4819_WriteRegister(BK4819_REG_37, 0x9D1F);
+  BK4819_WriteRegister(BK4819_REG_30, 0x0000);
+  BK4819_WriteRegister(BK4819_REG_30, 0xC1FA); /* TX/LO + PA */
+  BK4819_WriteRegister(BK4819_REG_36, 0xFFBF); /* PA bias/gain max */
+}
+
+/* Полная настройка обоих трактов с учётом КВ-режима. */
+static void radio_apply(void) {
+  if (is_hf_active()) {
+    if (!s_hf_active)
+      debug_hex("[hf] lo_f10", gVfo[gActiveVfo].f10 + s_hf_if_f10);
+    apply_hf(gVfo[gActiveVfo].f10);
+    s_hf_active = true;
+  } else {
+    if (s_hf_active) {
+      /* Выход из КВ: вернуть RX1 из TX в приём. */
+      BK4819_SelectReceiver(1);
+      BK4819_WriteRegister(BK4819_REG_36, 0x0000);
+      BK4819_RX_TurnOn();
+      s_hf_active = false;
+    }
+    apply_frontend();
+    apply_rx(0);
+    apply_rx(1);
+  }
+  BK4819_SelectReceiver(gActiveVfo);
+}
+
+void RADIO_Init(void) {
+  BK4819_InitReceiver(0);
+  BK4819_RX_TurnOn();
+  BK4819_InitReceiver(1);
+  BK4819_RX_TurnOn();
+
+  hf_cal_init();
+
+  /* VFO A (RX0): 434 МГц, фильтр 430. */
+  gVfo[0].f10 = 434u * MHZ;
+  gVfo[0].filter = RF_430;
+  gVfo[0].mod = RADIO_MOD_FM;
+  gVfo[0].bw = BK4819_FILTER_BW_12k;
+  gVfo[0].step = 11;
+  gVfo[0].sql_open = true;
+
+  /* VFO B (RX1): 145 МГц, фильтр 150. */
+  gVfo[1].f10 = 145u * MHZ;
+  gVfo[1].filter = RF_150;
+  gVfo[1].mod = RADIO_MOD_FM;
+  gVfo[1].bw = BK4819_FILTER_BW_12k;
+  gVfo[1].step = 11;
+  gVfo[1].sql_open = false;
+
+  gActiveVfo = 0;
+  RADIO_Apply();
+}
+
+void RADIO_Apply(void) { radio_apply(); }
+
+void RADIO_Retune(void) { radio_apply(); }
+
+void RADIO_NextStep(int8_t dir) {
+  Vfo *v = &gVfo[gActiveVfo];
+  uint32_t step = STEP_F10[v->step];
+
+  if (dir > 0) {
+    if (v->f10 + step > F10_MAX)
+      v->f10 = F10_MIN;
+    else
+      v->f10 += step;
+  } else {
+    if (v->f10 < F10_MIN + step)
+      v->f10 = F10_MAX - ((F10_MAX - F10_MIN) % step);
+    else
+      v->f10 -= step;
+  }
+  radio_apply();
+}
+
+void RADIO_NextFilter(int8_t dir) {
+  const uint8_t *list = gActiveVfo ? FILTERS_B : FILTERS_A;
+  uint8_t n = gActiveVfo ? (uint8_t)ARRAY_SIZE(FILTERS_B)
+                         : (uint8_t)ARRAY_SIZE(FILTERS_A);
+  uint8_t idx = 0;
+
+  for (uint8_t i = 0; i < n; i++) {
+    if (list[i] == gVfo[gActiveVfo].filter) {
+      idx = i;
+      break;
+    }
+  }
+  if (dir > 0)
+    idx = (uint8_t)((idx + 1u) % n);
+  else
+    idx = (uint8_t)((idx + n - 1u) % n);
+
+  gVfo[gActiveVfo].filter = list[idx];
+  /* Kлючи RX0 влияют и на RX1 (общее питание RXV), поэтому обновляем оба. */
+  radio_apply();
+}
+
+void RADIO_NextMod(void) {
+  Vfo *v = &gVfo[gActiveVfo];
+  v->mod = (uint8_t)((v->mod + 1u) % RADIO_MOD_COUNT);
+  v->bw = (v->mod == RADIO_MOD_AM) ? BK4819_FILTER_BW_6k
+                                   : BK4819_FILTER_BW_12k;
+  radio_apply();
+}
+
+void RADIO_NextBandwidth(void) {
+  Vfo *v = &gVfo[gActiveVfo];
+  v->bw = (uint8_t)((v->bw + 1u) % 10u);
+  radio_apply();
+}
+
+void RADIO_NextStepSize(void) {
+  Vfo *v = &gVfo[gActiveVfo];
+  v->step = (uint8_t)((v->step + 1u) % STEP_COUNT);
+}
+
+void RADIO_NextReceiver(void) {
+  gActiveVfo = (uint8_t)(1u - gActiveVfo);
+  /* Смена активного VFO может включать/выключать КВ-режим. */
+  radio_apply();
+}
+
+void RADIO_ToggleSquelch(uint8_t i) {
+  if (i > 1u)
+    return;
+  gVfo[i].sql_open = !gVfo[i].sql_open;
+  radio_apply();
+}
+
+bool RADIO_TuneTo(uint32_t f10) {
+  if (f10 < F10_MIN || f10 > F10_MAX)
+    return false;
+  int8_t band = band_for_freq(f10);
+  if (band < 0)
+    return false;
+
+  Vfo *v = &gVfo[gActiveVfo];
+  v->f10 = f10;
+  v->mod = BANDS[band].mod;
+  v->bw = BANDS[band].bw;
+  v->step = BANDS[band].step;
+  radio_apply();
+  return true;
+}
+
+void RADIO_Poll(void) {
+  BK4819_SelectReceiver(0);
+  s_rssi_raw[0] = BK4819_GetRSSI();
+  if (s_hf_active) {
+    /* RX1 в КВ-режиме передаёт (LO), RSSI у него нет — показываем ПЧ. */
+    s_rssi_raw[1] = s_rssi_raw[0];
+  } else {
+    BK4819_SelectReceiver(1);
+    s_rssi_raw[1] = BK4819_GetRSSI();
+  }
+  BK4819_SelectReceiver(gActiveVfo);
+}
+
+uint16_t RADIO_RssiRawAt(uint8_t i) { return i <= 1u ? s_rssi_raw[i] : 0; }
+
+int16_t RADIO_RssiDbmAt(uint8_t i) { return Rssi2DBm(s_rssi_raw[i]); }
+
+uint32_t RADIO_Freq(void) { return gVfo[gActiveVfo].f10; }
+
+uint32_t RADIO_StepF10(void) {
+  return STEP_F10[gVfo[gActiveVfo].step];
+}
+
+const char *RADIO_BandName(void) {
+  int8_t b = band_for_freq(gVfo[gActiveVfo].f10);
+  return b < 0 ? "---" : BANDS[b].name;
+}
+
+
+
+const char *RADIO_ModName(uint8_t mod) {
+  return mod < RADIO_MOD_COUNT ? MOD_NAMES[mod] : "?";
+}
+
+const char *RADIO_BandwidthName(uint8_t bw) {
+  return bw < 10u ? BW_NAMES[bw] : "?";
+}
+
+const char *RADIO_StepName(uint8_t step) {
+  return step < STEP_COUNT ? STEP_NAMES[step] : "?";
+}
+
+const char *RADIO_FilterName(uint8_t filter) {
+  return filter < RF_COUNT ? FILTER_NAMES[filter] : "?";
+}
+
+bool RADIO_SquelchOpen(uint8_t i) {
+  return i <= 1u ? gVfo[i].sql_open : false;
+}
