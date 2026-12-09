@@ -47,36 +47,37 @@ vector_table:
 /* ------------------------------------------------------------------ */
 /*  Метаданные прошивки                                                 */
 /* ------------------------------------------------------------------ */
+/* Раскладка заголовка — как в официальном образе (SDK-смещения):
+   0x80 IMAGE_SIZE, 0x8C CONSTDATA, 0x90 USERDATA, 0x94 SDK_VER,
+   0x98 CODECRC, 0x9C CODEMGC, 0xA0 OSC32K_CAP; код с 0x100.
+   Смещение +0x20 (из отчёта) приводило к отказу загрузки. */
 .section .metadata.image_size, "a"
-    .word 0xFFFFFFFF
+    .word 0xFFFFFFFF    /* 0x80: IMAGE_SIZE (0xFFFFFFFF = не проверять) */
 
-.section .metadata.pid_chksum, "a"
-    .fill 40, 1, 0xFF   /* бинарь: +0x04..+0x2B, const_data начинается с +0x2C */
+.section .metadata.reserved0, "a"
+    .fill 8, 1, 0xFF    /* 0x84..0x8B */
 
 .section .metadata.const_data, "a"
-    .word 0x00100000
+    .word 0x00100000    /* 0x8C: CONSTDATA */
 
 .section .metadata.user_data, "a"
-    .word 0x001A0000
+    .word 0x001A0000    /* 0x90: USERDATA */
 
 .section .metadata.sdk_ver, "a"
-    .byte 0x12, 0x02, 0x00, 0x01
+    .byte 0x12, 0x02, 0x00, 0x01  /* 0x94: SDK_VER */
 
 .section .metadata.code_crc, "a"
-    .word 0xFFFFFFFF
+    .word 0xFFFFFFFF    /* 0x98: CODECRC (0xFFFFFFFF = не проверять) */
 
 .section .metadata.code_mgc, "a"
-    .word 0xB0BEBDC9
+    .word 0xB0BEBDC9    /* 0x9C: CODEMGC */
 
 .section .metadata.osc32k_cap, "a"
-    .word 0x00000706
+    .word 0x00000706    /* 0xA0: OSC32K_CAP */
 
-/* (0xFC - 0xC4) = 56 байт заполнителя */
+/* 0xA4..0xFF заполнитель (код начинается с 0x100, как в официальном образе) */
 .section .metadata.reserved, "a"
-    .fill 56, 1, 0xFF
-
-.section .metadata.code_encrypt, "a"
-    .word 0xFFFFFFFF
+    .fill 92, 1, 0xFF
 
 /* ------------------------------------------------------------------ */
 /*  Reset Handler                                                       */

@@ -17,6 +17,8 @@ ASFLAGS  = $(CPU) -x assembler-with-cpp
 
 LDFLAGS  = $(CPU) -T linker.ld -nostartfiles
 LDFLAGS += -Wl,--gc-sections
+# INCLUDE abs_regs.ld ищется в cwd; -L. для надёжности
+LDFLAGS += -L.
 LDFLAGS += -Wl,-Map=$(TARGET).map
 LDFLAGS += -Wl,--start-group -lc -lgcc -Wl,--end-group
 

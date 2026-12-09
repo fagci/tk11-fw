@@ -6,7 +6,18 @@
 
 static volatile uint32_t ms_ticks __attribute__((section(".critical"))) = 0;
 
-void SysTick_Handler(void) { ms_ticks++; }
+/* Тот же тик нужен SDK-таймаутам (timeout.o): TimeOutSet/IsTimeOut
+   читают gSysTick, который инкрементит weak-функция systick_interrupt.
+   Без этого таймауты вроде ClkUseOsc32kCheckRc48m не истекают никогда. */
+extern void systick_interrupt(void) __attribute__((weak));
+
+void SysTick_Handler(void) {
+  ms_ticks++;
+  if (systick_interrupt)
+    systick_interrupt();
+}
+
+uint32_t systick_ms(void) { return ms_ticks; }
 
 void delay_ms(uint32_t ms) {
   uint32_t start = ms_ticks;

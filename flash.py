@@ -631,6 +631,14 @@ def flash(port_name: str, fw_path: str, baud: int = 38400,
 
         print()
         print("[+] All blocks sent successfully.")
+
+        # Финальная команда Reboot (MSG 1501): без неё бутлоадер остаётся
+        # в режиме обновления и не запускает приложение (ни после прошивки,
+        # ни на холодную). Так делает официальный флешер (wfm_progress.cs).
+        print("[*] Sending Reboot (1501) …")
+        port.reset_input_buffer()
+        port.write(make_frame(struct.pack('<HH', 1501, 0)))
+        time.sleep(1.0)
         return True
 
     finally:

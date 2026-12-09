@@ -8,6 +8,10 @@ MEMORY
 
 SECTIONS
 {
+    /* Абсолютные адреса регистров периферии из driver.a (.ARM.__AT_0x…).
+       Без этого SDK-драйверы пишут в bit-band/SRAM, а не в реальные MMIO. */
+    INCLUDE abs_regs.ld
+
     .vector_table :
     {
         . = ALIGN(4);
@@ -17,7 +21,7 @@ SECTIONS
     .metadata :
     {
         KEEP(*(.metadata.image_size))
-        KEEP(*(.metadata.pid_chksum))
+        KEEP(*(.metadata.reserved0))
         KEEP(*(.metadata.const_data))
         KEEP(*(.metadata.user_data))
         KEEP(*(.metadata.sdk_ver))
@@ -25,7 +29,6 @@ SECTIONS
         KEEP(*(.metadata.code_mgc))
         KEEP(*(.metadata.osc32k_cap))
         KEEP(*(.metadata.reserved))
-        KEEP(*(.metadata.code_encrypt))
     } > FLASH
 
     .text :
@@ -64,8 +67,8 @@ SECTIONS
     {
         . = ALIGN(4);
         _stack_bottom = .;      /* 0x20000000 */
-        . = . + 0x1000;         /* 4KB for stack */
-        _stack_top = .;         /* 0x20001000 — TOP of stack */
+        . = . + 0x2000;         /* 8KB for stack */
+        _stack_top = .;         /* TOP of stack (8KB) */
     } > RAM
 
     /* .data and .bss — AFTER stack, at 0x20001000.
@@ -100,8 +103,10 @@ SECTIONS
     .critical (NOLOAD) :
     {
         . = ALIGN(4);
+        _critical_start = .;
         *(.critical)
         . = ALIGN(4);
+        _critical_end = .;
     } > RAM
 
     _end = .;

@@ -1,92 +1,95 @@
 #include "type.h"
-#include <stdint.h>
-
 #include "cache.h"
 #include "clk.h"
 #include "driver/bk4819.h"
+#include "driver/debug.h"
+#include "driver/keyboard.h"
 #include "driver/spi.h"
 #include "driver/st7565.h"
 #include "driver/systick.h"
 #include "gpio.h"
+#include "helper/measurements.h"
 #include "misc.h"
+#include "uart.h"
 #include "ui/graphics.h"
 #include "watchdog.h"
 
-static inline void led_off(void) { GpioClrRegBits(GPIO_A_OUT, GPIOC12); }
-static inline void led_on(void) { GpioSetRegBits(GPIO_A_OUT, GPIOC12); }
+#define RX0_FREQ (434u * MHZ) /* 434.000 MHz */
+#define RX1_FREQ (434u * MHZ) /* 434.000 MHz */
+#define RSSI_PERIOD_MS 300
 
-void HardFault_Handler(void) {
-  while (1) {
-    led_on();
-    delay_ms(200);
-    led_off();
-    delay_ms(200);
-    // __asm__("bkpt #0");
-  }
+static int16_t g_d0;
+static int16_t g_d1;
+static bool g_ui_dirty;
+
+static KEY_Code_t g_last_key = KEY_NONE;
+static KEY_State_t g_last_event = KEY_EVENT_RELEASE;
+static bool g_key_dirty;
+static uint32_t g_last_keyboard_ms;
+
+static const char *const KEY_EVENT_NAMES[] = {"PRESS", "RELEASE", "HOLD",
+                                              "REPEAT"};
+
+static void on_key(KEY_Code_t key, KEY_State_t event) {
+  g_last_key = key;
+  g_last_event = event;
+  g_key_dirty = true;
+
+  debug_print("[key] ");
+  debug_print(KEY_NAMES[key]);
+  debug_print(" ");
+  debug_println(KEY_EVENT_NAMES[event]);
 }
 
-void testScan() {
-  BK4819_Init();
-  BK4819_ToggleGpioOut(BK4819_GPIO0_PIN28_RX_ENABLE, true);
-  BK4819_RX_TurnOn();
+static void keyboard_poll(void) {
+  uint32_t now = systick_ms();
+  if (now == g_last_keyboard_ms)
+    return;
+  g_last_keyboard_ms = now;
+  keyboard_tick(now);
+}
 
+static void wait_keys(uint32_t ms) {
+  uint32_t start = systick_ms();
+  while ((systick_ms() - start) < ms)
+    keyboard_poll();
+}
+
+void BUART_Handler(void) {
+  BuartIOctl(UART_IOCTL_RXINT_CLR, 0);
+  BuartIOctl(UART_IOCTL_TXINT_CLR, 0);
+  BuartIOctl(UART_IOCTL_RX_ERR_INT_CLR, 0);
+}
+
+static void rx_setup(uint8_t i, uint32_t freq) {
+  BK4819_InitReceiver(i); /* выберет i и переинициализирует чип */
+  /* GPIO0 у чипов — это 430_RF1/50RC, а не RX enable: ключи диапазона
+     (5R_EN, 150_RF*, 430_RF*) выставляет BK4819_SelectFilterEx. */
+  BK4819_RX_TurnOn();
   BK4819_SetAFC(0);
   BK4819_SetAGC(true, 1);
   BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
+  BK4819_SelectFilterEx(FILTER_UHF); /* оба на 434 МГц */
+  BK4819_TuneTo(freq, false);
+}
 
-  BK4819_SelectFilterEx(FILTER_UHF);
+/* Ключи диапазона. Бит n = высокий уровень GPIO n.
+ * RX0: 0=430_RF1 2=5R_EN 3=RF_5UC 4=RF_5VC 5=150_RF1 (1=5T_EN не трогаем)
+ * RX1: 0=50RC 1=600RC 2=RF_30EN 3=800RC 4=SW/MW 5=150_RF2 6=430_RF2 */
+#define BV(n) (1u << (n))
+/* UHF: RF_5UC + RF_5VC + 430_RF1 (проверено: без RF_5VC нет приёма). */
+#define RX0_UHF (BV(0) | BV(2) | BV(3) | BV(4))
+#define RX1_UHF (BV(6))
 
-  uint32_t stp = 25 * KHZ;
-  uint32_t s = 433 * MHZ;
-  uint32_t e = s + stp * LCD_WIDTH;
-
-  uint16_t v[LCD_WIDTH];
-  uint16_t peakRssi;
-  uint8_t peakX;
-
-  static const int8_t kGrid[] = {-60, -80, -100};
-
-  for (;;) {
-    UI_ClearScreen();
-
-    // сканирование + поиск пика
-    peakRssi = 0;
-    peakX = 0;
-    uint8_t i = 0;
-    for (uint32_t f = s; f < e; f += stp) {
-      BK4819_TuneTo(f, false);
-      delay_ms(2);
-      v[i] = BK4819_GetRSSI();
-      if (v[i] > peakRssi) {
-        peakRssi = v[i];
-        peakX = i;
-      }
-      i++;
-    }
-
-    // бары
-    for (uint8_t x = 0; x < LCD_WIDTH; x++) {
-      int16_t dBm = Rssi2DBm(v[x]);
-      uint32_t y = ConvertDomain(dBm, -120, -50, LCD_HEIGHT, 8);
-      DrawVLine(x, y, LCD_HEIGHT - y, C_FILL);
-    }
-
-    // сетка: дашированные линии + подпись слева
-    for (uint8_t g = 0; g < ARRAY_SIZE(kGrid); g++) {
-      int16_t gy = ConvertDomain(kGrid[g], -120, -50, LCD_HEIGHT, 8);
-      for (int16_t gx = 20; gx < LCD_WIDTH; gx += 4)
-        DrawHLine(gx, gy, 2, C_INVERT);
-      PrintSmall(0, gy, "%d", kGrid[g]); // baseline совпадает с линией
-    }
-
-    // пик: уровень и частота
-    int16_t peakDBm = Rssi2DBm(peakRssi);
-    uint32_t peakFreq = s + (uint32_t)peakX * stp;
-    PrintSmallEx(LCD_WIDTH - 1, 14, POS_R, C_FILL, "%ddBm %u.%03uM", peakDBm,
-                 peakFreq / MHZ, (peakFreq % MHZ) / KHZ);
-
-    ST7565_Blit();
-  }
+static void draw_ui(void) {
+  UI_ClearStatus();
+  UI_ClearScreen();
+  PrintSmall(0, 6, "KEY %s %s P%u", KEY_NAMES[g_last_key],
+             KEY_EVENT_NAMES[g_last_event], keyboard_ptt_raw());
+  PrintSmall(0, 10, "434.000 MHz  UHF");
+  PrintMedium(0, 30, "RX0 %d", g_d0);
+  PrintMedium(0, 58, "RX1 %d", g_d1);
+  ST7565_Blit();
 }
 
 int main(void) {
@@ -95,46 +98,64 @@ int main(void) {
   systick_init();
   CacheInit();
 
-  /* LCD backlight on A12 - strong drive (24mA) */
+  debug_init();
+  debug_println("");
+  debug_println("[tk11] boot: uart up");
+
+  ST7565_Init();
+  debug_println("[tk11] lcd init ok");
+
   GpioClrRegBits(GPIO_A_IE, GPIOA12);
   GpioSetRegBits(GPIO_A_OE, GPIOA12);
   GpioClrRegBits(GPIO_A_OUTDS, GPIOA12);
   GpioSetRegBits(GPIO_A_OUT, GPIOA12);
+  debug_println("[tk11] backlight on");
 
-  /* Green LED on C13, Flashlight LED on C14 */
-  GpioClrRegBits(GPIO_C_IE, GPIOC13 | GPIOC14);
-  GpioSetRegBits(GPIO_C_OE, GPIOC13 | GPIOC14);
-  GpioSetRegBits(GPIO_C_OUT, GPIOC13);
-  GpioSetRegBits(GPIO_C_OUT, GPIOC14);
-
-  /* ST7565 SPI LCD init */
-  ST7565_Init();
-  /* Clear screen to black, draw text, then show */
-  UI_ClearScreen();
-  PrintSmall(0, 7, "Hello TK11!");
-  PrintMedium(0, 20, "123.45678");
-  PrintBiggestDigitsEx(0, 35, POS_C, C_INVERT, "123");
-  ST7565_Blit();
-
-  delay_ms(1000);
-
+  /* A10/A11 — GPIO outputs для CS0/CS1 BK-чипов */
   GpioClrRegBits(GPIO_A_IE, GPIOA10 | GPIOA11);
   GpioSetRegBits(GPIO_A_OE, GPIOA10 | GPIOA11);
   GpioSetRegBits(GPIO_A_OUT, GPIOA10 | GPIOA11);
-
   SPI_Bk4819Init();
+  keyboard_init(on_key);
 
-  UI_ClearScreen();
-  UI_ClearStatus();
-  /* BK4819_SelectReceiver(0);
-  PrintSmall(0, 16 + 6 * 1, "BK 1: 0x%04X", BK4819_ReadRegister(0x00)); */
-  BK4819_SelectReceiver(1);
-  PrintSmall(0, 16 + 6 * 2, "BK 2: 0x%04X", BK4819_ReadRegister(0x00));
-  ST7565_Blit();
+  rx_setup(0, RX0_FREQ);
+  debug_println("[tk11] rx0 434.000 MHz UHF ok");
+  rx_setup(1, RX1_FREQ);
+  debug_println("[tk11] rx1 434.000 MHz UHF ok");
 
-  testScan();
+  uint32_t next_rssi = 0;
+  g_ui_dirty = true;
 
   for (;;) {
-    delay_ms(1000);
+    keyboard_poll();
+
+    if (g_key_dirty) {
+      g_key_dirty = false;
+      g_ui_dirty = true;
+    }
+
+    uint32_t now = systick_ms();
+    if ((int32_t)(now - next_rssi) >= 0) {
+      next_rssi = now + RSSI_PERIOD_MS;
+
+      BK4819_SelectReceiver(0);
+      BK4819_SetBandGpio(RX0_UHF);
+      BK4819_TuneTo(RX0_FREQ, false);
+      wait_keys(10);
+      g_d0 = Rssi2DBm(BK4819_GetRSSI());
+
+      BK4819_SelectReceiver(1);
+      BK4819_SetBandGpio(RX1_UHF);
+      BK4819_TuneTo(RX1_FREQ, false);
+      wait_keys(10);
+      g_d1 = Rssi2DBm(BK4819_GetRSSI());
+
+      g_ui_dirty = true;
+    }
+
+    if (g_ui_dirty) {
+      g_ui_dirty = false;
+      draw_ui();
+    }
   }
 }

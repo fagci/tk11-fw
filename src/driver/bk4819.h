@@ -129,6 +129,7 @@ void BK4819_SetAF(BK4819_AF_Type_t AF);
 void BK4819_RX_TurnOn(void);
 void BK4819_SelectFilterEx(Filter filter);
 void BK4819_SelectFilter(uint32_t Frequency);
+void BK4819_SetBandGpio(uint16_t value_bits);
 void BK4819_DisableScramble(void);
 void BK4819_EnableScramble(uint8_t Type);
 void BK4819_SetScrambler(uint8_t type);
@@ -235,6 +236,7 @@ void BK4819_SendFSKData(uint16_t *pData);
 void BK4819_FskInit(void);
 void BK4819_PrepareFSKReceive(void);
 void BK4819_SelectReceiver(uint8_t i);
+void BK4819_InitReceiver(uint8_t i);
 
 extern uint32_t d1;
 extern uint32_t d2;

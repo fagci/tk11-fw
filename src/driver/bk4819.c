@@ -4,7 +4,7 @@
 #include "systick.h"
 
 static uint16_t reg30state = 0xffff;
-static uint16_t gGpioOutState = 0x9000;
+static uint16_t gGpioOutState = 0xFF00;
 
 static uint16_t reg30_cache = 0;
 static bool reg30_cached = false;
@@ -22,12 +22,31 @@ static uint16_t gRegCache_47 = 0xFFFF; // REG_47 AF mode
 static uint16_t gRegCache_7E = 0xFFFF; // REG_7E AGC
 static uint16_t gRegCache_73 = 0xFFFF; // REG_73 AFC
 
+/* Активный приёмник. CS низкий = выбор; Deselect после каждой транзакции
+   отпускает линию, поэтому Select нужен перед КАЖДОЙ посылкой. */
+static uint8_t gCurrentReceiver = 0;
+
+/* Bit-bang чувствителен к таймингу: SysTick/IRQ между фронтами рвут кадр
+   (наблюдались то верные дефолты, то нули). Гасим прерывания на транзакцию. */
+static inline uint32_t bk_irq_save(void) {
+  uint32_t p;
+  __asm volatile("mrs %0, primask" : "=r"(p));
+  __asm volatile("cpsid i");
+  return p;
+}
+static inline void bk_irq_restore(uint32_t p) {
+  __asm volatile("msr primask, %0" ::"r"(p));
+}
+
 uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
   if (reg == BK4819_REG_30 && reg30_cached)
     return reg30_cache;
+  uint32_t pm = bk_irq_save();
+  SPI_Bk4819Select(gCurrentReceiver);
   SPI_Bk4819Write(reg | 0x80);
   uint16_t value = SPI_Bk4819Read();
   SPI_Bk4819Deselect();
+  bk_irq_restore(pm);
   return value;
 }
 
@@ -42,9 +61,12 @@ void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
   __asm volatile("nop\n nop\n");
   __asm volatile("nop\n nop\n");
   __asm volatile("nop\n nop\n");
+  uint32_t pm = bk_irq_save();
+  SPI_Bk4819Select(gCurrentReceiver);
   SPI_Bk4819Write(reg);
   SPI_Bk4819WriteWord(data); // <-- было spi_write_word(data)
   SPI_Bk4819Deselect();
+  bk_irq_restore(pm);
 }
 
 // ============================================================================
@@ -333,27 +355,51 @@ void RF_SetXtal(uint8_t mode) {
 // Filter Management
 // ============================================================================
 
+/* REG_33 (BK4829 datasheet): бит n = значение GPIO n (1 = high),
+ * бит 8+n = запрет выхода GPIO n (1 = disabled). Значение сброса 0xFF00,
+ * т.е. по умолчанию все выходы GPIO выключены. */
+#define BK_GPIO_VAL(n) (1U << (n))
+#define BK_GPIO_DIS(n) (1U << (8 + (n)))
+#define BK_GPIO_BASE 0x8000U /* бит 15 как в дефолте, выходы разрешены */
+
+/* У двух чипов разные внешние ключи диапазонов (CS0 = первый, CS1 = второй):
+ *   RX0: GPIO0 430_RF1, GPIO1 5T_EN, GPIO2 5R_EN, GPIO3 RF_5UC,
+ *        GPIO4 RF_5VC, GPIO5 150_RF1
+ *   RX1: GPIO0 50RC, GPIO1 600RC, GPIO2 RF_30EN, GPIO3 800RC,
+ *        GPIO4 SW/MW, GPIO5 150_RF2, GPIO6 430_RF2
+ * RF_5VC/RF_5UC включают питания 150RXV/430RXV, 5R_EN — общую шину RXV,
+ * 150_RF1/2 и 430_RF1/2 — PIN-диоды на входы RF_IN1/RF_IN2. */
+static uint16_t BK4819_BandGpioState(Filter filter) {
+  uint16_t bits = BK_GPIO_BASE;
+  if (gCurrentReceiver == 0) {
+    bits |= BK_GPIO_DIS(6); /* GPIO6 на первом чипе не используется */
+    bits |= BK_GPIO_VAL(2); /* 5R_EN: питание тракта RX */
+    if (filter == FILTER_VHF) {
+      bits |= BK_GPIO_VAL(5) | BK_GPIO_VAL(4); /* 150_RF1 + RF_5VC */
+    } else if (filter == FILTER_UHF) {
+      /* Для 430 нужны оба питания: RF_5UC (430RXV) и RF_5VC (общая часть).
+         Проверено на железе: без RF_5VC UHF не принимает. */
+      bits |= BK_GPIO_VAL(0) | BK_GPIO_VAL(3) | BK_GPIO_VAL(4);
+    }
+  } else {
+    if (filter == FILTER_VHF) {
+      bits |= BK_GPIO_VAL(5); /* 150_RF2 */
+    } else if (filter == FILTER_UHF) {
+      bits |= BK_GPIO_VAL(6); /* 430_RF2 */
+    }
+  }
+  return bits;
+}
+
 inline void BK4819_SelectFilterEx(Filter filter) {
   if (gSelectedFilter == filter) {
     return;
   }
   gSelectedFilter = filter;
-  // Log("flt=%u", filter);
-  const uint16_t PIN_BIT_VHF = 0x40U >> BK4819_GPIO4_PIN32_VHF_LNA;
-  const uint16_t PIN_BIT_UHF = 0x40U >> BK4819_GPIO3_PIN31_UHF_LNA;
 
-  if (filter == FILTER_VHF) {
-    gGpioOutState |= PIN_BIT_VHF;
-  } else {
-    gGpioOutState &= ~PIN_BIT_VHF;
-  }
-
-  if (filter == FILTER_UHF) {
-    gGpioOutState |= PIN_BIT_UHF;
-  } else {
-    gGpioOutState &= ~PIN_BIT_UHF;
-  }
-
+  /* Пересобираем целиком: старый 0x9000 включал bit12 (запрет GPIO4),
+   * поэтому маскировать только младшие 7 бит нельзя. */
+  gGpioOutState = BK4819_BandGpioState(filter);
   BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
 }
 
@@ -362,6 +408,17 @@ inline void BK4819_SelectFilter(uint32_t frequency) {
       (frequency < SETTINGS_GetFilterBound()) ? FILTER_VHF : FILTER_UHF;
 
   BK4819_SelectFilterEx(filter);
+}
+
+/* Прямая установка значений GPIO0..6 в REG_33 (для перебора вариантов).
+ * Бит n = высокий уровень GPIO n; нужные выходы включаются автоматически. */
+void BK4819_SetBandGpio(uint16_t value_bits) {
+  uint16_t reg = BK_GPIO_BASE;
+  if (gCurrentReceiver == 0) {
+    reg |= BK_GPIO_DIS(6); /* GPIO6 на первом чипе не используется */
+  }
+  gGpioOutState = reg | (value_bits & 0x7Fu);
+  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
 }
 
 void BK4819_SetFilterBandwidth(BK4819_FilterBandwidth_t bw) {
@@ -1406,7 +1463,9 @@ void BK4819_Init(void) {
   BK4819_WriteRegister(BK4819_REG_46, 0x600A);
   BK4819_WriteRegister(0x4A, 0x5430);
 
-  gGpioOutState = 0x9000;
+  /* Все GPIO-выходы выключены (значение сброса REG_33); ключи диапазонов
+     включает BK4819_SelectFilterEx. */
+  gGpioOutState = 0xFF00;
 
   BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
   // BK4819_WriteRegister(BK4819_REG_3F, 0);
@@ -1429,6 +1488,24 @@ void BK4819_Init(void) {
 }
 
 void BK4819_SelectReceiver(uint8_t i) {
+  gCurrentReceiver = i;
+  /* У двух чипов независимые регистры — кэши не переносим между ними. */
+  reg30_cached = false;
+  gSelectedFilter = 255;
+  gLastModulation = 255;
+  gFreqCacheLow = 0xFFFF;
+  gFreqCacheHigh = 0xFFFF;
+  gRegCache_43 = 0xFFFF;
+  gRegCache_47 = 0xFFFF;
+  gRegCache_7E = 0xFFFF;
+  gRegCache_73 = 0xFFFF;
   SPI_Bk4819Deselect();
   SPI_Bk4819Select(i);
+}
+
+/* Полная инициализация выбранного чипа (у Init guard на один приёмник). */
+void BK4819_InitReceiver(uint8_t i) {
+  BK4819_SelectReceiver(i);
+  isInitialized = false;
+  BK4819_Init();
 }

@@ -17,6 +17,15 @@
 #define _delay()                                                               \
   __asm volatile("nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n")
 
 /* --- LCD CS --- */
@@ -83,15 +92,11 @@ static void spi_write_byte(uint8_t data) {
 }
 
 static void spi_write_word(uint16_t data) {
-  for (uint8_t i = 0; i < 16; i++) {
-    bk_sda(data & 0x8000);
-    _delay();
-    bk_clk(true);
-    data <<= 1;
-    _delay();
-    bk_clk(false);
-    _delay();
-  }
+  /* ВАЖНО: отдельная 16-битная версия компилировалась в SDA=0 (data
+     выбрасывался: не было ветвления по биту 15). Пишем слово двумя байтами
+     через проверенный spi_write_byte. */
+  spi_write_byte((uint8_t)(data >> 8));
+  spi_write_byte((uint8_t)data);
 }
 
 static uint16_t spi_read_word(void) {
@@ -99,13 +104,15 @@ static uint16_t spi_read_word(void) {
 
   GpioClrRegBits(GPIO_B_OE, PIN_BK4819_SDA);
   GpioSetRegBits(GPIO_B_IE, PIN_BK4819_SDA);
+  bk_clk(false);
   _delay();
+  _delay(); /* пауза после falling команды: tCDV + запас на bus turnaround */
 
   for (uint8_t i = 0; i < 16; i++) {
     bk_clk(true);
     _delay();
     value <<= 1;
-    value |= bk_sda_rd(); /* читаем на фронте */
+    value |= bk_sda_rd(); /* сэмпл после подъёма CLK (как k1-fw/BK4829) */
     bk_clk(false);
     _delay();
   }
