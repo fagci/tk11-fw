@@ -211,8 +211,8 @@ static void apply_hf(uint32_t hf_f10) {
   uint32_t lo_f10 = hf_f10 + s_hf_if_f10;
   bool open = gVfo[gActiveVfo].sql_open;
 
-  /* RX0: ПЧ, AM, 6 кГц. Аудио открыто при открытом шумодаве активного VFO.
-   * REG_33 как в front-end стока: только 5R_EN (RXV), без ключей фильтров. */
+  /* RX0: ПЧ, AM. Аудио открыто при открытом шумодаве активного VFO.
+   * REG_33 = RF_5VC+5R_EN: RF_5VC питает RXV→50RXV/30RXV (ключи ANT1). */
   BK4819_SelectReceiver(0);
   BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(0x8000u | HF_RX0_BITS));
   /* Порядок как в стоке: tune → фильтр ПЧ → AM (C6C6). */
