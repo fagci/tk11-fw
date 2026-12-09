@@ -1,24 +1,24 @@
 Archive member included to satisfy reference by file (symbol)
 
-src/external/driver.a(adc.o)  build/src/driver/keyboard.o (SarAdcChannelGetValue)
+src/external/driver.a(adc.o)  build/src/driver/keyboard.o (symbol from plugin) (SarAdcChannelGetValue)
 src/external/driver.a(buart.o)
-                              build/src/driver/debug.o (BuartIOctl)
+                              build/src/driver/debug.o (symbol from plugin) (BuartIOctl)
 src/external/driver.a(cache.o)
-                              build/src/main.o (CacheInit)
+                              build/src/main.o (symbol from plugin) (CacheInit)
 src/external/driver.a(clk.o)  src/external/driver.a(buart.o) (ClkCurrentClkModeGet)
 src/external/driver.a(gpio.o)
-                              build/src/driver/debug.o (GpioBuartRxIoConfig)
+                              build/src/driver/debug.o (symbol from plugin) (GpioBuartRxIoConfig)
 src/external/driver.a(ldo_config.o)
                               src/external/driver.a(adc.o) (LdoGetOtpTrimValue)
 src/external/driver.a(rst.o)  src/external/driver.a(clk.o) (Rst12p288GeneratorModule)
 src/external/driver.a(spi_flash.o)
-                              build/src/main.o (SpiFlashInfoInit)
+                              build/src/main.o (symbol from plugin) (SpiFlashInfoInit)
 src/external/driver.a(spim.o)
-                              build/src/driver/spi.o (SpiMasterInit)
+                              build/src/driver/spi.o (symbol from plugin) (SpiMasterInit)
 src/external/driver.a(wakeup.o)
                               src/external/driver.a(clk.o) (LpWriteDis)
 src/external/driver.a(watchdog.o)
-                              build/src/main.o (WdgDis)
+                              build/src/main.o (symbol from plugin) (WdgDis)
 src/external/driver.a(timeout.o)
                               src/external/driver.a(adc.o) (__udelay)
 src/external/driver.a(otg_detect.o)
@@ -39,424 +39,64 @@ src/external/driver.a(rtc.o)  src/external/driver.a(wakeup.o) (RtcGetRefCnt)
 src/external/driver.a(timer.o)
                               src/external/driver.a(wakeup.o) (Timer0GetTime)
 src/external/driver.a(nvm.o)  src/external/driver.a(rtc.o) (NvmRead)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldf3.o)
-                              build/src/external/printf/printf.o (__aeabi_dmul)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
-                              build/src/external/printf/printf.o (__aeabi_dsub)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
-                              build/src/external/printf/printf.o (__aeabi_ddiv)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
-                              build/src/external/printf/printf.o (__aeabi_dcmpeq)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
-                              build/src/external/printf/printf.o (__aeabi_d2iz)
-/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
-                              build/src/external/printf/printf.o (__aeabi_d2uiz)
 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
-                              build/src/external/printf/printf.o (__aeabi_uldivmod)
+                              src/external/driver.a(timer.o) (__aeabi_uldivmod)
 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
                               /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o) (__udivmoddi4)
 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
                               /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o) (__aeabi_ldiv0)
-/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
-                              build/src/ui/graphics.o (memset)
 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
                               src/external/driver.a(adc.o) (memcmp)
 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
                               src/external/driver.a(audio_adc.o) (__aeabi_memclr)
 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
                               src/external/driver.a(buart.o) (__aeabi_memcpy)
-/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
-                              build/src/driver/debug.o (strlen)
 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
                               /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o) (__aeabi_memset)
 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
                               /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o) (memcpy)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+                              /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o) (memset)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldf3.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_dmul)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_dsub)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_ddiv)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_dcmpeq)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_d2iz)
+/usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (__aeabi_d2uiz)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (memmove)
+/usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+                              /tmp/ccSMfhTZ.ltrans0.ltrans.o (strlen)
 
 Discarded input sections
 
- .text          0x00000000        0x0 build/src/ui/graphics.o
- .data          0x00000000        0x0 build/src/ui/graphics.o
- .bss           0x00000000        0x0 build/src/ui/graphics.o
- .text.PutPixel
-                0x00000000       0x54 build/src/ui/graphics.o
- .text.GetPixel
-                0x00000000       0x1c build/src/ui/graphics.o
- .text.DrawVLine
-                0x00000000       0x20 build/src/ui/graphics.o
- .text.DrawLine
-                0x00000000      0x138 build/src/ui/graphics.o
- .text.DrawRect
-                0x00000000       0x94 build/src/ui/graphics.o
- .text.PrintSmall
-                0x00000000       0x34 build/src/ui/graphics.o
- .text.PrintMedium
-                0x00000000       0x34 build/src/ui/graphics.o
- .text.PrintMediumEx
-                0x00000000       0x24 build/src/ui/graphics.o
- .text.PrintBiggestDigits
-                0x00000000       0x34 build/src/ui/graphics.o
- .text.PrintSymbolsEx
-                0x00000000       0x24 build/src/ui/graphics.o
- .rodata.FSmall.str1.4
-                0x00000000        0x8 build/src/ui/graphics.o
- .text.FSmall   0x00000000       0x38 build/src/ui/graphics.o
- .rodata.Symbols
-                0x00000000        0xc build/src/ui/graphics.o
- .rodata.Symbols_Glyphs
-                0x00000000       0xa0 build/src/ui/graphics.o
- .rodata.Symbols_Bitmaps
-                0x00000000       0x5b build/src/ui/graphics.o
- .rodata.MuMatrix8ptRegular
-                0x00000000        0xc build/src/ui/graphics.o
- .rodata.MuMatrix8ptRegularGlyphs
-                0x00000000      0x2f8 build/src/ui/graphics.o
- .rodata.MuMatrix8ptRegularBitmaps
-                0x00000000      0x172 build/src/ui/graphics.o
- .text          0x00000000        0x0 build/src/driver/bk4819.o
- .data          0x00000000        0x0 build/src/driver/bk4819.o
- .bss           0x00000000        0x0 build/src/driver/bk4819.o
- .text.BK4819_GetRegValue
-                0x00000000       0x80 build/src/driver/bk4819.o
- .text.BK4819_Idle
-                0x00000000        0x8 build/src/driver/bk4819.o
- .text.BK4819_Sleep
-                0x00000000       0x18 build/src/driver/bk4819.o
- .text.BK4819_ToggleGpioOut
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetAgcIndex
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_GetAttenuation
-                0x00000000       0xa4 build/src/driver/bk4819.o
- .text.RF_SetXtal
-                0x00000000       0xf4 build/src/driver/bk4819.o
- .text.BK4819_SelectFilterEx
-                0x00000000       0x6c build/src/driver/bk4819.o
- .text.BK4819_SelectFilter
-                0x00000000       0x5c build/src/driver/bk4819.o
- .text.BK4819_SetBandGpio
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetFrequency
-                0x00000000       0x50 build/src/driver/bk4819.o
- .text.BK4819_GetModulation
-                0x00000000       0x4c build/src/driver/bk4819.o
- .text.BK4819_SetIfMode
-                0x00000000       0x58 build/src/driver/bk4819.o
- .text.BK4819_SetupSquelch
-                0x00000000       0x94 build/src/driver/bk4819.o
- .text.BK4819_Squelch
-                0x00000000       0x24 build/src/driver/bk4819.o
- .text.BK4819_SquelchType
-                0x00000000       0x24 build/src/driver/bk4819.o
- .text.BK4819_IsSquelchOpen
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_SetCDCSSCodeWord
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_SetCTCSSFrequency
-                0x00000000       0x3c build/src/driver/bk4819.o
- .text.BK4819_SetTailDetection
-                0x00000000       0x1c build/src/driver/bk4819.o
- .text.BK4819_ExitSubAu
-                0x00000000        0x8 build/src/driver/bk4819.o
- .text.BK4819_EnableCDCSS
-                0x00000000       0x1c build/src/driver/bk4819.o
- .text.BK4819_EnableCTCSS
-                0x00000000       0x1c build/src/driver/bk4819.o
- .text.BK4819_GenTail
-                0x00000000       0x44 build/src/driver/bk4819.o
- .text.BK4819_GetCxCSSScanResult
-                0x00000000       0xb8 build/src/driver/bk4819.o
- .text.BK4819_GetCDCSSCodeType
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetCTCType
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_PlayDTMF
-                0x00000000       0x3c build/src/driver/bk4819.o
- .text.BK4819_EnableDTMF
-                0x00000000       0x1c build/src/driver/bk4819.o
- .text.BK4819_DisableDTMF
-                0x00000000        0x8 build/src/driver/bk4819.o
- .text.BK4819_EnterDTMF_TX
-                0x00000000       0x50 build/src/driver/bk4819.o
- .text.BK4819_ExitDTMF_TX
-                0x00000000       0x44 build/src/driver/bk4819.o
- .text.BK4819_PlayDTMFString
-                0x00000000       0x6c build/src/driver/bk4819.o
- .text.BK4819_PlayDTMFEx
-                0x00000000       0x68 build/src/driver/bk4819.o
- .text.BK4819_GetDTMF_5TONE_Code
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_SetToneFrequency
-                0x00000000       0x14 build/src/driver/bk4819.o
- .text.BK4819_SetTone2Frequency
-                0x00000000       0x14 build/src/driver/bk4819.o
- .text.BK4819_PlayTone
-                0x00000000       0x54 build/src/driver/bk4819.o
- .text.BK4819_TransmitTone
-                0x00000000       0x4c build/src/driver/bk4819.o
- .text.BK4819_PlaySequence
-                0x00000000       0x88 build/src/driver/bk4819.o
- .text.BK4819_PlayRogerTiny
-                0x00000000       0x20 build/src/driver/bk4819.o
- .text.BK4819_EnterTxMute
-                0x00000000        0xc build/src/driver/bk4819.o
- .text.BK4819_ExitTxMute
-                0x00000000        0xc build/src/driver/bk4819.o
- .text.BK4819_MuteMic
-                0x00000000       0x4c build/src/driver/bk4819.o
- .text.BK4819_EnableTXLink
-                0x00000000        0xc build/src/driver/bk4819.o
- .text.BK4819_PrepareTransmit
-                0x00000000       0x40 build/src/driver/bk4819.o
- .text.BK4819_TxOn_Beep
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_TurnsOffTones_TurnsOnRX
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_SetupPowerAmplifier
-                0x00000000       0x20 build/src/driver/bk4819.o
- .text.BK4819_EnterBypass
-                0x00000000       0x48 build/src/driver/bk4819.o
- .text.BK4819_ExitBypass
-                0x00000000       0x1c build/src/driver/bk4819.o
- .text.BK4819_EnableVox
-                0x00000000       0x64 build/src/driver/bk4819.o
- .text.BK4819_DisableVox
-                0x00000000       0x38 build/src/driver/bk4819.o
- .text.BK4819_GetVoxAmp
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_EnableScramble
-                0x00000000       0x7c build/src/driver/bk4819.o
- .text.BK4819_DisableScramble
-                0x00000000       0x40 build/src/driver/bk4819.o
- .text.BK4819_SetScrambler
-                0x00000000       0x48 build/src/driver/bk4819.o
- .text.BK4819_XtalGet
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_XtalSet
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_SetAFC
-                0x00000000       0x78 build/src/driver/bk4819.o
- .text.BK4819_GetAFC
-                0x00000000       0x3c build/src/driver/bk4819.o
- .text.BK4819_SetAFCSpeed
-                0x00000000       0x5c build/src/driver/bk4819.o
- .text.BK4819_GetAFCSpeed
-                0x00000000       0x34 build/src/driver/bk4819.o
- .text.BK4819_SetAFResponse
-                0x00000000       0x74 build/src/driver/bk4819.o
- .text.BK4819_GetLnaPeakRSSI
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetAgcRSSI
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetGlitch
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetVoiceAmplitude
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetNoise
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetUpperChannelRelativePower
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetLowerChannelRelativePower
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetAfFreqOutNout
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetAfFreqOutRout
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetAfTxRx
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetSignalPower
-                0x00000000       0x30 build/src/driver/bk4819.o
- .text.BK4819_GetAFCValue
-                0x00000000       0x40 build/src/driver/bk4819.o
- .text.BK4819_GetSNR
-                0x00000000       0x2c build/src/driver/bk4819.o
- .text.BK4819_GetFrequencyScanResult
-                0x00000000       0x6c build/src/driver/bk4819.o
- .text.BK4819_EnableFrequencyScan
-                0x00000000        0xc build/src/driver/bk4819.o
- .text.BK4819_EnableFrequencyScanEx
-                0x00000000       0x14 build/src/driver/bk4819.o
- .text.BK4819_EnableFrequencyScanEx2
-                0x00000000       0x14 build/src/driver/bk4819.o
- .text.BK4819_DisableFrequencyScan
-                0x00000000        0xc build/src/driver/bk4819.o
- .text.BK4819_StopScan
-                0x00000000       0x18 build/src/driver/bk4819.o
- .text.BK4819_SetScanFrequency
-                0x00000000       0xa8 build/src/driver/bk4819.o
- .text.BK4819_ResetFSK
-                0x00000000       0x24 build/src/driver/bk4819.o
- .text.BK4819_FskClearFifo
-                0x00000000       0x3c build/src/driver/bk4819.o
- .text.BK4819_FskEnableRx
-                0x00000000       0x38 build/src/driver/bk4819.o
- .text.BK4819_FskEnableTx
-                0x00000000       0x38 build/src/driver/bk4819.o
- .text.BK4819_ToggleAFBit
-                0x00000000       0x40 build/src/driver/bk4819.o
- .text.BK4819_ToggleAFDAC
-                0x00000000       0x54 build/src/driver/bk4819.o
- .text.BK4819_Enable_AfDac_DiscMode_TxDsp
-                0x00000000       0x18 build/src/driver/bk4819.o
- .text.BK4819_Init
-                0x00000000       0x10 build/src/driver/bk4819.o
- .rodata.CSWTCH.125
-                0x00000000        0x8 build/src/driver/bk4819.o
- .rodata.CSWTCH.63
-                0x00000000        0x4 build/src/driver/bk4819.o
- .rodata.tbl_300_d2.0
-                0x00000000       0x12 build/src/driver/bk4819.o
- .rodata.tbl_300_d1.1
-                0x00000000       0x12 build/src/driver/bk4819.o
- .rodata.tbl_3k.2
-                0x00000000       0x12 build/src/driver/bk4819.o
- .rodata.dtmf_map.3
-                0x00000000       0x60 build/src/driver/bk4819.o
- .rodata.pga_gain.8
-                0x00000000        0x8 build/src/driver/bk4819.o
- .rodata.mixer_gain.9
-                0x00000000        0x4 build/src/driver/bk4819.o
- .rodata.lna_gain.10
-                0x00000000        0x8 build/src/driver/bk4819.o
- .rodata.lna_peak.11
-                0x00000000        0x4 build/src/driver/bk4819.o
- .rodata.SQUELCH_TYPE_VALUES
-                0x00000000        0x4 build/src/driver/bk4819.o
- .rodata        0x00000000       0x10 build/src/driver/bk4819.o
- .text          0x00000000        0x0 build/src/driver/spi.o
- .data          0x00000000        0x0 build/src/driver/spi.o
- .bss           0x00000000        0x0 build/src/driver/spi.o
- .text.SPI_Read
-                0x00000000        0x4 build/src/driver/spi.o
- .text          0x00000000        0x0 build/src/driver/st7565.o
- .data          0x00000000        0x0 build/src/driver/st7565.o
- .bss           0x00000000        0x0 build/src/driver/st7565.o
- .text.ST7565_MarkLineDirty
-                0x00000000       0x10 build/src/driver/st7565.o
- .text.ST7565_MarkRegionDirty
-                0x00000000       0x28 build/src/driver/st7565.o
- .text.ST7565_ForceFullRedraw
-                0x00000000       0x1c build/src/driver/st7565.o
- .text.ST7565_FillScreen
-                0x00000000       0x2c build/src/driver/st7565.o
- .text.ST7565_BlitLine
-                0x00000000       0x2c build/src/driver/st7565.o
- .text.ST7565_DrawLine
-                0x00000000       0x5c build/src/driver/st7565.o
- .text.ST7565_SetContrast
-                0x00000000       0x2c build/src/driver/st7565.o
- .text          0x00000000        0x0 build/src/driver/debug.o
- .data          0x00000000        0x0 build/src/driver/debug.o
- .bss           0x00000000        0x0 build/src/driver/debug.o
- .text.debug_print
-                0x00000000       0x14 build/src/driver/debug.o
- .text          0x00000000        0x0 build/src/driver/keyboard.o
- .data          0x00000000        0x0 build/src/driver/keyboard.o
- .bss           0x00000000        0x0 build/src/driver/keyboard.o
- .text.keyboard_get_default_timing
-                0x00000000       0x18 build/src/driver/keyboard.o
- .text.keyboard_set_timing
-                0x00000000       0x14 build/src/driver/keyboard.o
- .text.keyboard_ptt_raw
-                0x00000000        0xc build/src/driver/keyboard.o
- .rodata.str1.4
-                0x00000000       0x85 build/src/driver/keyboard.o
- .data.KEY_NAMES
-                0x00000000       0x60 build/src/driver/keyboard.o
- .text          0x00000000        0x0 build/src/driver/systick.o
- .data          0x00000000        0x0 build/src/driver/systick.o
- .bss           0x00000000        0x0 build/src/driver/systick.o
- .text          0x00000000        0x0 build/src/misc.o
- .data          0x00000000        0x0 build/src/misc.o
- .bss           0x00000000        0x0 build/src/misc.o
- .text.IsPrintable
-                0x00000000        0xc build/src/misc.o
- .text.SQRT16   0x00000000       0x30 build/src/misc.o
- .text._putchar
-                0x00000000       0x1c build/src/misc.o
- .text.ScanlistStr
-                0x00000000       0x5c build/src/misc.o
- .rodata.mhzToS.str1.4
-                0x00000000        0x8 build/src/misc.o
- .text.mhzToS   0x00000000       0x28 build/src/misc.o
- .rodata.bkAttToS.str1.4
-                0x00000000        0xd build/src/misc.o
- .text.bkAttToS
-                0x00000000       0x2c build/src/misc.o
- .debug_info    0x00000000      0x540 build/src/misc.o
- .debug_abbrev  0x00000000      0x1ef build/src/misc.o
- .debug_loclists
-                0x00000000      0x1c3 build/src/misc.o
- .debug_aranges
-                0x00000000       0x48 build/src/misc.o
- .debug_rnglists
-                0x00000000       0x61 build/src/misc.o
- .debug_line    0x00000000      0x2a1 build/src/misc.o
- .debug_str     0x00000000      0x2c7 build/src/misc.o
- .comment       0x00000000       0x27 build/src/misc.o
- .debug_frame   0x00000000       0xa4 build/src/misc.o
- .ARM.attributes
-                0x00000000       0x2d build/src/misc.o
- .text          0x00000000        0x0 build/src/main.o
- .data          0x00000000        0x0 build/src/main.o
- .bss           0x00000000        0x0 build/src/main.o
- .text          0x00000000        0x0 build/src/app/radio.o
- .data          0x00000000        0x0 build/src/app/radio.o
- .bss           0x00000000        0x0 build/src/app/radio.o
- .text.RADIO_Apply
-                0x00000000        0x4 build/src/app/radio.o
- .text.RADIO_Retune
-                0x00000000        0x4 build/src/app/radio.o
- .text.RADIO_Freq
-                0x00000000       0x18 build/src/app/radio.o
- .text.RADIO_StepF10
-                0x00000000       0x24 build/src/app/radio.o
- .text.RADIO_BandName
-                0x00000000       0x6c build/src/app/radio.o
- .text.RADIO_SquelchOpen
-                0x00000000       0x1c build/src/app/radio.o
- .text          0x00000000        0x0 build/src/app/vfo.o
- .data          0x00000000        0x0 build/src/app/vfo.o
- .bss           0x00000000        0x0 build/src/app/vfo.o
- .text          0x00000000        0x0 build/src/external/printf/printf.o
- .data          0x00000000        0x0 build/src/external/printf/printf.o
- .bss           0x00000000        0x0 build/src/external/printf/printf.o
- .text._out_char
-                0x00000000        0x8 build/src/external/printf/printf.o
- .text._out_fct
-                0x00000000        0xc build/src/external/printf/printf.o
- .text.printf_  0x00000000       0x2c build/src/external/printf/printf.o
- .text.sprintf_
-                0x00000000       0x2c build/src/external/printf/printf.o
- .text.snprintf_
-                0x00000000       0x2c build/src/external/printf/printf.o
- .text.vprintf_
-                0x00000000       0x20 build/src/external/printf/printf.o
- .text.fctprintf
-                0x00000000       0x34 build/src/external/printf/printf.o
- .text          0x00000000        0x0 build/src/helper/measurements.o
- .data          0x00000000        0x0 build/src/helper/measurements.o
- .bss           0x00000000        0x0 build/src/helper/measurements.o
- .text.Clamp    0x00000000       0x2c build/src/helper/measurements.o
- .text.DBm2S    0x00000000       0x28 build/src/helper/measurements.o
- .text.DBm2Rssi
-                0x00000000        0x8 build/src/helper/measurements.o
- .text.Rssi2PX  0x00000000       0x3c build/src/helper/measurements.o
- .text.Mid      0x00000000       0x2c build/src/helper/measurements.o
- .text.Min      0x00000000       0x28 build/src/helper/measurements.o
- .text.Max      0x00000000       0x28 build/src/helper/measurements.o
- .text.Mean     0x00000000       0x2c build/src/helper/measurements.o
- .text.Sqrt     0x00000000       0x20 build/src/helper/measurements.o
- .text.Std      0x00000000       0x48 build/src/helper/measurements.o
- .text.AdjustU  0x00000000       0x1c build/src/helper/measurements.o
- .text.IncDecU  0x00000000       0x1c build/src/helper/measurements.o
- .text.IsReadable
-                0x00000000       0x10 build/src/helper/measurements.o
- .text.GetSql   0x00000000       0x94 build/src/helper/measurements.o
- .text.DeltaF   0x00000000        0xc build/src/helper/measurements.o
- .text.RoundToStep
-                0x00000000       0x14 build/src/helper/measurements.o
- .rodata.rssi2s
-                0x00000000       0x1e build/src/helper/measurements.o
+ .comment       0x00000000       0x27 /tmp/ccv9d5Jd.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccgZGtIE.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccEOsuMn.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccK0c6Hu.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccNKQELQ.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccDGK5Hl.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccAiHmPn.debug.temp.o
+ .debug_info    0x00000000      0x3bc /tmp/ccvbfX75.debug.temp.o
+ .debug_abbrev  0x00000000      0x19d /tmp/ccvbfX75.debug.temp.o
+ .debug_line    0x00000000       0x63 /tmp/ccvbfX75.debug.temp.o
+ .debug_str     0x00000000      0x2cd /tmp/ccvbfX75.debug.temp.o
+ .debug_line_str
+                0x00000000       0xa5 /tmp/ccvbfX75.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccvbfX75.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccGP8L8i.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccbT3LMV.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccvTpiLZ.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccqpV6qx.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/ccgOjTL2.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/cc23InTf.debug.temp.o
+ .comment       0x00000000       0x27 /tmp/cc5ZMV0J.debug.temp.o
  .text          0x00000000        0x0 build/start.o
  .data          0x00000000        0x0 build/start.o
  .bss           0x00000000        0x0 build/start.o
@@ -653,8 +293,6 @@ Discarded input sections
  i.GpioSetReg   0x00000000        0xc src/external/driver.a(gpio.o)
  i.GpioSpisIoConfig
                 0x00000000       0x1c src/external/driver.a(gpio.o)
- i.GpioSwIoConfig
-                0x00000000       0x1c src/external/driver.a(gpio.o)
  i.GpioSwoIoConfig
                 0x00000000       0x1c src/external/driver.a(gpio.o)
  i.NVIC_GetIRQCtlStat
@@ -663,8 +301,6 @@ Discarded input sections
                 0x00000000       0x20 src/external/driver.a(gpio.o)
  i.__IsFunction__
                 0x00000000      0x170 src/external/driver.a(gpio.o)
- .ARM.__AT_0x400020B8
-                0x00000000        0xc src/external/driver.a(gpio.o)
  .constdata     0x00000000       0x24 src/external/driver.a(gpio.o)
  .emb_text      0x00000000       0x10 src/external/driver.a(ldo_config.o)
  .rev16_text    0x00000000        0x4 src/external/driver.a(ldo_config.o)
@@ -1676,6 +1312,13 @@ Discarded input sections
  .comment       0x00000000      0x34c src/external/driver.a(nvm.o)
  .ARM.attributes
                 0x00000000       0x8a src/external/driver.a(nvm.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .ARM.extab     0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
  .text          0x00000000      0x254 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldf3.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldf3.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldf3.o)
@@ -1700,30 +1343,8 @@ Discarded input sections
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .ARM.extab     0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .text          0x00000000       0x5c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_info    0x00000000      0x12b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_abbrev  0x00000000       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_loclists
-                0x00000000       0xd6 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_aranges
-                0x00000000       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_line    0x00000000      0x17a /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_str     0x00000000      0x18c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .comment       0x00000000       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .debug_frame   0x00000000       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
- .ARM.attributes
-                0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .text          0x00000000        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
@@ -1741,8 +1362,6 @@ Discarded input sections
                 0x00000000       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memclr.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
  .text          0x00000000        0xc /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memset.o)
@@ -1762,6 +1381,12 @@ Discarded input sections
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
  .ARM.extab     0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
  .eh_frame      0x00000000       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 Memory Configuration
 
@@ -1777,6 +1402,22 @@ LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nof
 LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a
 END GROUP
 LOAD build/src/ui/graphics.o
+LOAD /tmp/ccSMfhTZ.ltrans0.ltrans.o
+LOAD /tmp/ccv9d5Jd.debug.temp.o
+LOAD /tmp/ccgZGtIE.debug.temp.o
+LOAD /tmp/ccEOsuMn.debug.temp.o
+LOAD /tmp/ccK0c6Hu.debug.temp.o
+LOAD /tmp/ccNKQELQ.debug.temp.o
+LOAD /tmp/ccDGK5Hl.debug.temp.o
+LOAD /tmp/ccAiHmPn.debug.temp.o
+LOAD /tmp/ccvbfX75.debug.temp.o
+LOAD /tmp/ccGP8L8i.debug.temp.o
+LOAD /tmp/ccbT3LMV.debug.temp.o
+LOAD /tmp/ccvTpiLZ.debug.temp.o
+LOAD /tmp/ccqpV6qx.debug.temp.o
+LOAD /tmp/ccgOjTL2.debug.temp.o
+LOAD /tmp/cc23InTf.debug.temp.o
+LOAD /tmp/cc5ZMV0J.debug.temp.o
 LOAD build/src/driver/bk4819.o
 LOAD build/src/driver/spi.o
 LOAD build/src/driver/st7565.o
@@ -1785,6 +1426,8 @@ LOAD build/src/driver/keyboard.o
 LOAD build/src/driver/systick.o
 LOAD build/src/misc.o
 LOAD build/src/main.o
+LOAD build/src/app/scan.o
+LOAD build/src/app/torch.o
 LOAD build/src/app/radio.o
 LOAD build/src/app/vfo.o
 LOAD build/src/external/printf/printf.o
@@ -1816,7 +1459,11 @@ END GROUP
                 0x400020b4                RegGpioCfg2Sel
 
 .ARM.__AT_0x400020B8
+                0x400020b8        0xc
  *(.ARM.__AT_0x400020B8)
+ .ARM.__AT_0x400020B8
+                0x400020b8        0xc src/external/driver.a(gpio.o)
+                0x400020b8                RegGpioCfg3Sel
 
 .ARM.__AT_0x400020C4
  *(.ARM.__AT_0x400020C4)
@@ -2259,625 +1906,298 @@ END GROUP
  .metadata.reserved
                 0x000080a4       0x5c build/start.o
 
-.text           0x00008100     0x6ae0
+.text           0x00008100     0x6968
                 0x00008100                        . = ALIGN (0x4)
  *(.text.Reset_Handler)
  .text.Reset_Handler
                 0x00008100       0x54 build/start.o
                 0x00008100                Reset_Handler
  *(.text)
- .text          0x00008154      0x378 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
-                0x00008154                __aeabi_drsub
-                0x0000815c                __aeabi_dsub
-                0x0000815c                __subdf3
-                0x00008160                __adddf3
-                0x00008160                __aeabi_dadd
-                0x000083d8                __aeabi_ui2d
-                0x000083d8                __floatunsidf
-                0x000083f8                __floatsidf
-                0x000083f8                __aeabi_i2d
-                0x0000841c                __extendsfdf2
-                0x0000841c                __aeabi_f2d
-                0x00008460                __aeabi_ul2d
-                0x00008460                __floatundidf
-                0x00008470                __floatdidf
-                0x00008470                __aeabi_l2d
- .text          0x000084cc      0x424 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
-                0x000084cc                __aeabi_dmul
-                0x000084cc                __muldf3
-                0x00008720                __aeabi_ddiv
-                0x00008720                __divdf3
- .text          0x000088f0      0x110 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
-                0x000088f0                __gtdf2
-                0x000088f0                __gedf2
-                0x000088f8                __ltdf2
-                0x000088f8                __ledf2
-                0x00008900                __cmpdf2
-                0x00008900                __eqdf2
-                0x00008900                __nedf2
-                0x0000897c                __aeabi_cdrcmple
-                0x0000898c                __aeabi_cdcmple
-                0x0000898c                __aeabi_cdcmpeq
-                0x0000899c                __aeabi_dcmpeq
-                0x000089b0                __aeabi_dcmplt
-                0x000089c4                __aeabi_dcmple
-                0x000089d8                __aeabi_dcmpge
-                0x000089ec                __aeabi_dcmpgt
- .text          0x00008a00       0x50 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
-                0x00008a00                __fixdfsi
-                0x00008a00                __aeabi_d2iz
- .text          0x00008a50       0x40 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
-                0x00008a50                __fixunsdfsi
-                0x00008a50                __aeabi_d2uiz
- .text          0x00008a90       0x30 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
-                0x00008a90                __aeabi_uldivmod
- .text          0x00008ac0      0x2b4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
-                0x00008ac0                __udivmoddi4
- .text          0x00008d74        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
-                0x00008d74                __aeabi_ldiv0
-                0x00008d74                __aeabi_idiv0
- .text          0x00008d78       0xa0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
-                0x00008d78                memset
- .text          0x00008e18        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
-                0x00008e18                __aeabi_memcpy
-                0x00008e18                __aeabi_memcpy4
-                0x00008e18                __aeabi_memcpy8
- .text          0x00008e1c       0x5c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
-                0x00008e1c                strlen
- .text          0x00008e78       0xec /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
-                0x00008e78                memcpy
+ *fill*         0x00008154        0x4 
+ .text          0x00008158     0x370c /tmp/ccSMfhTZ.ltrans0.ltrans.o
+                0x0000b828                SysTick_Handler
+                0x0000b844                BUART_Handler
+ .text          0x0000b864       0x30 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                0x0000b864                __aeabi_uldivmod
+ .text          0x0000b894      0x2b4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x0000b894                __udivmoddi4
+ .text          0x0000bb48        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+                0x0000bb48                __aeabi_ldiv0
+                0x0000bb48                __aeabi_idiv0
+ .text          0x0000bb4c      0x378 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+                0x0000bb4c                __aeabi_drsub
+                0x0000bb54                __aeabi_dsub
+                0x0000bb54                __subdf3
+                0x0000bb58                __adddf3
+                0x0000bb58                __aeabi_dadd
+                0x0000bdd0                __aeabi_ui2d
+                0x0000bdd0                __floatunsidf
+                0x0000bdf0                __floatsidf
+                0x0000bdf0                __aeabi_i2d
+                0x0000be14                __extendsfdf2
+                0x0000be14                __aeabi_f2d
+                0x0000be58                __aeabi_ul2d
+                0x0000be58                __floatundidf
+                0x0000be68                __floatdidf
+                0x0000be68                __aeabi_l2d
+ .text          0x0000bec4      0x424 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+                0x0000bec4                __aeabi_dmul
+                0x0000bec4                __muldf3
+                0x0000c118                __aeabi_ddiv
+                0x0000c118                __divdf3
+ .text          0x0000c2e8      0x110 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+                0x0000c2e8                __gtdf2
+                0x0000c2e8                __gedf2
+                0x0000c2f0                __ltdf2
+                0x0000c2f0                __ledf2
+                0x0000c2f8                __cmpdf2
+                0x0000c2f8                __eqdf2
+                0x0000c2f8                __nedf2
+                0x0000c374                __aeabi_cdrcmple
+                0x0000c384                __aeabi_cdcmple
+                0x0000c384                __aeabi_cdcmpeq
+                0x0000c394                __aeabi_dcmpeq
+                0x0000c3a8                __aeabi_dcmplt
+                0x0000c3bc                __aeabi_dcmple
+                0x0000c3d0                __aeabi_dcmpge
+                0x0000c3e4                __aeabi_dcmpgt
+ .text          0x0000c3f8       0x50 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+                0x0000c3f8                __fixdfsi
+                0x0000c3f8                __aeabi_d2iz
+ .text          0x0000c448       0x40 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+                0x0000c448                __fixunsdfsi
+                0x0000c448                __aeabi_d2uiz
+ .text          0x0000c488       0x5c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+                0x0000c488                memcmp
+ .text          0x0000c4e4        0x4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+                0x0000c4e4                __aeabi_memcpy
+                0x0000c4e4                __aeabi_memcpy4
+                0x0000c4e4                __aeabi_memcpy8
+ .text          0x0000c4e8       0xec /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+                0x0000c4e8                memcpy
+ .text          0x0000c5d4       0xa0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+                0x0000c5d4                memset
+ .text          0x0000c674       0xfc /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+                0x0000c674                memmove
+ .text          0x0000c770       0x5c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+                0x0000c770                strlen
  *(.text*)
- .text.PutPixel.part.0
-                0x00008f64       0x50 build/src/ui/graphics.o
- .text.DrawVLine.part.0
-                0x00008fb4      0x200 build/src/ui/graphics.o
- .text.DrawHLine.part.0
-                0x000091b4       0xd0 build/src/ui/graphics.o
- .text.m_putchar.constprop.0
-                0x00009284      0x150 build/src/ui/graphics.o
- .text.DrawHLine
-                0x000093d4       0x20 build/src/ui/graphics.o
-                0x000093d4                DrawHLine
- .text.FillRect
-                0x000093f4      0x18c build/src/ui/graphics.o
-                0x000093f4                FillRect
- .text.UI_ClearStatus
-                0x00009580       0x18 build/src/ui/graphics.o
-                0x00009580                UI_ClearStatus
- .text.UI_ClearScreen
-                0x00009598       0x18 build/src/ui/graphics.o
-                0x00009598                UI_ClearScreen
- .text.charBounds
-                0x000095b0      0x10c build/src/ui/graphics.o
-                0x000095b0                charBounds
- .text.printStr
-                0x000096bc      0x1f4 build/src/ui/graphics.o
- .text.PrintSmallEx
-                0x000098b0       0x24 build/src/ui/graphics.o
-                0x000098b0                PrintSmallEx
- .text.PrintBiggestDigitsEx
-                0x000098d4       0x24 build/src/ui/graphics.o
-                0x000098d4                PrintBiggestDigitsEx
- .text.BK4819_ReadRegister
-                0x000098f8       0x4c build/src/driver/bk4819.o
-                0x000098f8                BK4819_ReadRegister
- .text.BK4819_WriteRegister
-                0x00009944       0x5c build/src/driver/bk4819.o
-                0x00009944                BK4819_WriteRegister
- .text.BK4819_SetRegValue
-                0x000099a0       0x90 build/src/driver/bk4819.o
-                0x000099a0                BK4819_SetRegValue
- .text.BK4819_SetAGC
-                0x00009a30       0xdc build/src/driver/bk4819.o
-                0x00009a30                BK4819_SetAGC
- .text.BK4819_SetFilterBandwidth
-                0x00009b0c       0x50 build/src/driver/bk4819.o
-                0x00009b0c                BK4819_SetFilterBandwidth
- .text.BK4819_SetFrequency
-                0x00009b5c       0x38 build/src/driver/bk4819.o
-                0x00009b5c                BK4819_SetFrequency
- .text.BK4819_TuneTo
-                0x00009b94       0xa0 build/src/driver/bk4819.o
-                0x00009b94                BK4819_TuneTo
- .text.BK4819_SetAF
-                0x00009c34       0x10 build/src/driver/bk4819.o
-                0x00009c34                BK4819_SetAF
- .text.BK4819_SetModulation
-                0x00009c44      0x234 build/src/driver/bk4819.o
-                0x00009c44                BK4819_SetModulation
- .text.BK4819_Init.part.0
-                0x00009e78      0x214 build/src/driver/bk4819.o
- .text.BK4819_RX_TurnOn
-                0x0000a08c       0x1c build/src/driver/bk4819.o
-                0x0000a08c                BK4819_RX_TurnOn
- .text.BK4819_GetRSSI
-                0x0000a0a8       0x30 build/src/driver/bk4819.o
-                0x0000a0a8                BK4819_GetRSSI
- .text.BK4819_SelectReceiver
-                0x0000a0d8       0x70 build/src/driver/bk4819.o
-                0x0000a0d8                BK4819_SelectReceiver
- .text.BK4819_InitReceiver
-                0x0000a148       0x78 build/src/driver/bk4819.o
-                0x0000a148                BK4819_InitReceiver
- .text.bk4819_spi_init
-                0x0000a1c0       0x50 build/src/driver/spi.o
- .text.spi_write_byte
-                0x0000a210      0x280 build/src/driver/spi.o
- .text.SPI_Init
-                0x0000a490       0x40 build/src/driver/spi.o
-                0x0000a490                SPI_Init
- .text.SPI_SelectChip
-                0x0000a4d0       0x2c build/src/driver/spi.o
-                0x0000a4d0                SPI_SelectChip
- .text.SPI_DeselectAll
-                0x0000a4fc       0x24 build/src/driver/spi.o
-                0x0000a4fc                SPI_DeselectAll
- .text.SPI_Write
-                0x0000a520        0x4 build/src/driver/spi.o
-                0x0000a520                SPI_Write
- .text.SPI_Bk4819Init
-                0x0000a524       0x14 build/src/driver/spi.o
-                0x0000a524                SPI_Bk4819Init
- .text.SPI_Bk4819Select
-                0x0000a538      0x1b0 build/src/driver/spi.o
-                0x0000a538                SPI_Bk4819Select
- .text.SPI_Bk4819Deselect
-                0x0000a6e8       0xf8 build/src/driver/spi.o
-                0x0000a6e8                SPI_Bk4819Deselect
- .text.SPI_Bk4819Write
-                0x0000a7e0        0x4 build/src/driver/spi.o
-                0x0000a7e0                SPI_Bk4819Write
- .text.SPI_Bk4819WriteWord
-                0x0000a7e4       0x14 build/src/driver/spi.o
-                0x0000a7e4                SPI_Bk4819WriteWord
- .text.SPI_Bk4819Read
-                0x0000a7f8      0x368 build/src/driver/spi.o
-                0x0000a7f8                SPI_Bk4819Read
- .text.flush_line
-                0x0000ab60       0x44 build/src/driver/st7565.o
- .text.ST7565_Blit
-                0x0000aba4       0x5c build/src/driver/st7565.o
-                0x0000aba4                ST7565_Blit
- .text.ST7565_Init
-                0x0000ac00      0x178 build/src/driver/st7565.o
-                0x0000ac00                ST7565_Init
- .text.debug_init
-                0x0000ad78       0x40 build/src/driver/debug.o
-                0x0000ad78                debug_init
- .text.debug_println
-                0x0000adb8       0x20 build/src/driver/debug.o
-                0x0000adb8                debug_println
- .text.debug_hex
-                0x0000add8       0x84 build/src/driver/debug.o
-                0x0000add8                debug_hex
- .text.process_key
-                0x0000ae5c      0x10c build/src/driver/keyboard.o
- .text.read_stable
-                0x0000af68       0x4c build/src/driver/keyboard.o
- .text.keyboard_init
-                0x0000afb4       0xc8 build/src/driver/keyboard.o
-                0x0000afb4                keyboard_init
- .text.keyboard_tick
-                0x0000b07c      0x118 build/src/driver/keyboard.o
-                0x0000b07c                keyboard_tick
- .text.keyboard_is_pressed
-                0x0000b194       0x14 build/src/driver/keyboard.o
-                0x0000b194                keyboard_is_pressed
- .text.SysTick_Handler
-                0x0000b1a8       0x1c build/src/driver/systick.o
-                0x0000b1a8                SysTick_Handler
- .text.systick_ms
-                0x0000b1c4        0xc build/src/driver/systick.o
-                0x0000b1c4                systick_ms
- .text.delay_ms
-                0x0000b1d0       0x14 build/src/driver/systick.o
-                0x0000b1d0                delay_ms
- .text.systick_init
-                0x0000b1e4       0x14 build/src/driver/systick.o
-                0x0000b1e4                systick_init
- .text.on_key   0x0000b1f8       0x14 build/src/main.o
- .text.BUART_Handler
-                0x0000b20c       0x20 build/src/main.o
-                0x0000b20c                BUART_Handler
- .text.startup.main
-                0x0000b22c      0x1a0 build/src/main.o
-                0x0000b22c                main
- .text.apply_rx
-                0x0000b3cc       0x58 build/src/app/radio.o
- .text.radio_apply
-                0x0000b424      0x1fc build/src/app/radio.o
- .text.RADIO_Init
-                0x0000b620       0x9c build/src/app/radio.o
-                0x0000b620                RADIO_Init
- .text.RADIO_NextStep
-                0x0000b6bc       0x8c build/src/app/radio.o
-                0x0000b6bc                RADIO_NextStep
- .text.RADIO_NextFilter
-                0x0000b748       0x80 build/src/app/radio.o
-                0x0000b748                RADIO_NextFilter
- .text.RADIO_NextMod
-                0x0000b7c8       0x30 build/src/app/radio.o
-                0x0000b7c8                RADIO_NextMod
- .text.RADIO_NextBandwidth
-                0x0000b7f8       0x34 build/src/app/radio.o
-                0x0000b7f8                RADIO_NextBandwidth
- .text.RADIO_NextStepSize
-                0x0000b82c       0x30 build/src/app/radio.o
-                0x0000b82c                RADIO_NextStepSize
- .text.RADIO_NextReceiver
-                0x0000b85c       0x14 build/src/app/radio.o
-                0x0000b85c                RADIO_NextReceiver
- .text.RADIO_ToggleSquelch
-                0x0000b870       0x24 build/src/app/radio.o
-                0x0000b870                RADIO_ToggleSquelch
- .text.RADIO_TuneTo
-                0x0000b894       0x8c build/src/app/radio.o
-                0x0000b894                RADIO_TuneTo
- .text.RADIO_Poll
-                0x0000b920       0x3c build/src/app/radio.o
-                0x0000b920                RADIO_Poll
- .text.RADIO_RssiRawAt
-                0x0000b95c       0x14 build/src/app/radio.o
-                0x0000b95c                RADIO_RssiRawAt
- .text.RADIO_RssiDbmAt
-                0x0000b970       0x10 build/src/app/radio.o
-                0x0000b970                RADIO_RssiDbmAt
- .text.RADIO_ModName
-                0x0000b980       0x18 build/src/app/radio.o
-                0x0000b980                RADIO_ModName
- .text.RADIO_BandwidthName
-                0x0000b998       0x18 build/src/app/radio.o
-                0x0000b998                RADIO_BandwidthName
- .text.RADIO_StepName
-                0x0000b9b0       0x18 build/src/app/radio.o
-                0x0000b9b0                RADIO_StepName
- .text.RADIO_FilterName
-                0x0000b9c8       0x18 build/src/app/radio.o
-                0x0000b9c8                RADIO_FilterName
- .text.edit_add
-                0x0000b9e0       0xc0 build/src/app/vfo.o
- .text.draw_vfo_block
-                0x0000baa0      0x134 build/src/app/vfo.o
- .text.VFO_HandleKey
-                0x0000bbd4      0x34c build/src/app/vfo.o
-                0x0000bbd4                VFO_HandleKey
- .text.VFO_Render
-                0x0000bf20      0x160 build/src/app/vfo.o
-                0x0000bf20                VFO_Render
- .text._out_buffer
-                0x0000c080        0x8 build/src/external/printf/printf.o
- .text._out_null
-                0x0000c088        0x4 build/src/external/printf/printf.o
- .text._out_rev
-                0x0000c08c       0x9c build/src/external/printf/printf.o
- .text._ntoa_format
-                0x0000c128      0x2a8 build/src/external/printf/printf.o
- .text._ntoa_long
-                0x0000c3d0       0x94 build/src/external/printf/printf.o
- .text._ntoa_long_long
-                0x0000c464       0xbc build/src/external/printf/printf.o
- .text._etoa    0x0000c520      0x3e0 build/src/external/printf/printf.o
- .text._ftoa    0x0000c900      0x3dc build/src/external/printf/printf.o
- .text._vsnprintf
-                0x0000ccdc      0x67c build/src/external/printf/printf.o
- .text.vsnprintf_
-                0x0000d358       0x24 build/src/external/printf/printf.o
-                0x0000d358                vsnprintf_
- .text.ConvertDomain
-                0x0000d37c       0x40 build/src/helper/measurements.o
-                0x0000d37c                ConvertDomain
- .text.Rssi2DBm
-                0x0000d3bc        0x8 build/src/helper/measurements.o
-                0x0000d3bc                Rssi2DBm
+ .text.startup  0x0000c7cc      0xae0 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+                0x0000c7cc                main
  .text.Default_Handler
-                0x0000d3c4        0x4 build/start.o
-                0x0000d3c4                Default_Handler
+                0x0000d2ac        0x4 build/start.o
+                0x0000d2ac                Default_Handler
  .text.NMI_Handler
-                0x0000d3c8        0x4 build/start.o
-                0x0000d3c8                NMI_Handler
+                0x0000d2b0        0x4 build/start.o
+                0x0000d2b0                NMI_Handler
  .text.HardFault_Handler
-                0x0000d3cc        0x4 build/start.o
-                0x0000d3cc                HardFault_Handler
+                0x0000d2b4        0x4 build/start.o
+                0x0000d2b4                HardFault_Handler
  .text.MemManage_Handler
-                0x0000d3d0        0x4 build/start.o
-                0x0000d3d0                MemManage_Handler
+                0x0000d2b8        0x4 build/start.o
+                0x0000d2b8                MemManage_Handler
  .text.BusFault_Handler
-                0x0000d3d4        0x4 build/start.o
-                0x0000d3d4                BusFault_Handler
+                0x0000d2bc        0x4 build/start.o
+                0x0000d2bc                BusFault_Handler
  .text.UsageFault_Handler
-                0x0000d3d8        0x4 build/start.o
-                0x0000d3d8                UsageFault_Handler
+                0x0000d2c0        0x4 build/start.o
+                0x0000d2c0                UsageFault_Handler
  .text.SVC_Handler
-                0x0000d3dc        0x4 build/start.o
-                0x0000d3dc                SVC_Handler
+                0x0000d2c4        0x4 build/start.o
+                0x0000d2c4                SVC_Handler
  .text.DebugMon_Handler
-                0x0000d3e0        0x4 build/start.o
-                0x0000d3e0                DebugMon_Handler
+                0x0000d2c8        0x4 build/start.o
+                0x0000d2c8                DebugMon_Handler
  .text.PendSV_Handler
-                0x0000d3e4        0x4 build/start.o
-                0x0000d3e4                PendSV_Handler
+                0x0000d2cc        0x4 build/start.o
+                0x0000d2cc                PendSV_Handler
  .text.GPIO_Handler
-                0x0000d3e8        0x4 build/start.o
-                0x0000d3e8                GPIO_Handler
+                0x0000d2d0        0x4 build/start.o
+                0x0000d2d0                GPIO_Handler
  .text.RTC_Handler
-                0x0000d3ec        0x4 build/start.o
-                0x0000d3ec                RTC_Handler
+                0x0000d2d4        0x4 build/start.o
+                0x0000d2d4                RTC_Handler
  .text.IR_Handler
-                0x0000d3f0        0x4 build/start.o
-                0x0000d3f0                IR_Handler
+                0x0000d2d8        0x4 build/start.o
+                0x0000d2d8                IR_Handler
  .text.FUART_Handler
-                0x0000d3f4        0x4 build/start.o
-                0x0000d3f4                FUART_Handler
+                0x0000d2dc        0x4 build/start.o
+                0x0000d2dc                FUART_Handler
  .text.PWC_Handler
-                0x0000d3f8        0x4 build/start.o
-                0x0000d3f8                PWC_Handler
+                0x0000d2e0        0x4 build/start.o
+                0x0000d2e0                PWC_Handler
  .text.TIMER0_Handler
-                0x0000d3fc        0x4 build/start.o
-                0x0000d3fc                TIMER0_Handler
+                0x0000d2e4        0x4 build/start.o
+                0x0000d2e4                TIMER0_Handler
  .text.USB_Handler
-                0x0000d400        0x4 build/start.o
-                0x0000d400                USB_Handler
+                0x0000d2e8        0x4 build/start.o
+                0x0000d2e8                USB_Handler
  .text.DMA_CH0_Handler
-                0x0000d404        0x4 build/start.o
-                0x0000d404                DMA_CH0_Handler
+                0x0000d2ec        0x4 build/start.o
+                0x0000d2ec                DMA_CH0_Handler
  .text.DMA_CH1_Handler
-                0x0000d408        0x4 build/start.o
-                0x0000d408                DMA_CH1_Handler
+                0x0000d2f0        0x4 build/start.o
+                0x0000d2f0                DMA_CH1_Handler
  .text.DECODER_Handler
-                0x0000d40c        0x4 build/start.o
-                0x0000d40c                DECODER_Handler
+                0x0000d2f4        0x4 build/start.o
+                0x0000d2f4                DECODER_Handler
  .text.SPIS_Handler
-                0x0000d410        0x4 build/start.o
-                0x0000d410                SPIS_Handler
+                0x0000d2f8        0x4 build/start.o
+                0x0000d2f8                SPIS_Handler
  .text.SD_Handler
-                0x0000d414        0x4 build/start.o
-                0x0000d414                SD_Handler
+                0x0000d2fc        0x4 build/start.o
+                0x0000d2fc                SD_Handler
  .text.SPIM_Handler
-                0x0000d418        0x4 build/start.o
-                0x0000d418                SPIM_Handler
+                0x0000d300        0x4 build/start.o
+                0x0000d300                SPIM_Handler
  .text.TIMER1_Handler
-                0x0000d41c        0x4 build/start.o
-                0x0000d41c                TIMER1_Handler
+                0x0000d304        0x4 build/start.o
+                0x0000d304                TIMER1_Handler
  .text.WATCHDOG_Handler
-                0x0000d420        0x4 build/start.o
-                0x0000d420                WATCHDOG_Handler
+                0x0000d308        0x4 build/start.o
+                0x0000d308                WATCHDOG_Handler
  *(i.*)
  i.SarAdcChannelGetValue
-                0x0000d424       0xb0 src/external/driver.a(adc.o)
-                0x0000d424                SarAdcChannelGetValue
+                0x0000d30c       0xb0 src/external/driver.a(adc.o)
+                0x0000d30c                SarAdcChannelGetValue
  i.SarAdcGpioSel
-                0x0000d4d4       0xea src/external/driver.a(adc.o)
-                0x0000d4d4                SarAdcGpioSel
- *fill*         0x0000d5be        0x2 
- i.BuartIOctl   0x0000d5c0      0x2e8 src/external/driver.a(buart.o)
-                0x0000d5c0                BuartIOctl
- i.BuartInit    0x0000d8a8       0xec src/external/driver.a(buart.o)
-                0x0000d8a8                BuartInit
- i.BuartSend    0x0000d994      0x26c src/external/driver.a(buart.o)
-                0x0000d994                BuartSend
+                0x0000d3bc       0xea src/external/driver.a(adc.o)
+                0x0000d3bc                SarAdcGpioSel
+ *fill*         0x0000d4a6        0x2 
+ i.BuartIOctl   0x0000d4a8      0x2e8 src/external/driver.a(buart.o)
+                0x0000d4a8                BuartIOctl
+ i.BuartInit    0x0000d790       0xec src/external/driver.a(buart.o)
+                0x0000d790                BuartInit
+ i.BuartSend    0x0000d87c      0x26c src/external/driver.a(buart.o)
+                0x0000d87c                BuartSend
  i.GetBuartBaudClk
-                0x0000dc00       0x30 src/external/driver.a(buart.o)
- i.CacheInit    0x0000dc30       0x5c src/external/driver.a(cache.o)
-                0x0000dc30                CacheInit
+                0x0000dae8       0x30 src/external/driver.a(buart.o)
+ i.CacheInit    0x0000db18       0x5c src/external/driver.a(cache.o)
+                0x0000db18                CacheInit
  i.SendCmdToCache
-                0x0000dc8c       0x2c src/external/driver.a(cache.o)
+                0x0000db74       0x2c src/external/driver.a(cache.o)
  i.ClkCurrentClkModeGet
-                0x0000dcb8        0xc src/external/driver.a(clk.o)
-                0x0000dcb8                ClkCurrentClkModeGet
+                0x0000dba0        0xc src/external/driver.a(clk.o)
+                0x0000dba0                ClkCurrentClkModeGet
  i.ClkModuleDivGet
-                0x0000dcc4        0xc src/external/driver.a(clk.o)
-                0x0000dcc4                ClkModuleDivGet
- i.ClkModuleEn  0x0000dcd0       0x20 src/external/driver.a(clk.o)
-                0x0000dcd0                ClkModuleEn
+                0x0000dbac        0xc src/external/driver.a(clk.o)
+                0x0000dbac                ClkModuleDivGet
+ i.ClkModuleEn  0x0000dbb8       0x20 src/external/driver.a(clk.o)
+                0x0000dbb8                ClkModuleEn
  i.ClkModuleGateDis
-                0x0000dcf0       0x10 src/external/driver.a(clk.o)
-                0x0000dcf0                ClkModuleGateDis
+                0x0000dbd8       0x10 src/external/driver.a(clk.o)
+                0x0000dbd8                ClkModuleGateDis
  i.ClkModuleGateEn
-                0x0000dd00       0x18 src/external/driver.a(clk.o)
-                0x0000dd00                ClkModuleGateEn
+                0x0000dbe8       0x18 src/external/driver.a(clk.o)
+                0x0000dbe8                ClkModuleGateEn
  i.ClkUseOsc32kCheckRc48m
-                0x0000dd18       0x9c src/external/driver.a(clk.o)
-                0x0000dd18                ClkUseOsc32kCheckRc48m
+                0x0000dc00       0x9c src/external/driver.a(clk.o)
+                0x0000dc00                ClkUseOsc32kCheckRc48m
  i.RC48MHzTrimBy1MHz
-                0x0000ddb4       0x20 src/external/driver.a(clk.o)
-                0x0000ddb4                RC48MHzTrimBy1MHz
+                0x0000dc9c       0x20 src/external/driver.a(clk.o)
+                0x0000dc9c                RC48MHzTrimBy1MHz
  i.GpioBuartRxIoConfig
-                0x0000ddd4       0x2c src/external/driver.a(gpio.o)
-                0x0000ddd4                GpioBuartRxIoConfig
+                0x0000dcbc       0x2c src/external/driver.a(gpio.o)
+                0x0000dcbc                GpioBuartRxIoConfig
  i.GpioBuartTxIoConfig
-                0x0000de00       0x2c src/external/driver.a(gpio.o)
-                0x0000de00                GpioBuartTxIoConfig
+                0x0000dce8       0x2c src/external/driver.a(gpio.o)
+                0x0000dce8                GpioBuartTxIoConfig
  i.GpioClrRegBits
-                0x0000de2c       0x44 src/external/driver.a(gpio.o)
-                0x0000de2c                GpioClrRegBits
+                0x0000dd14       0x44 src/external/driver.a(gpio.o)
+                0x0000dd14                GpioClrRegBits
  i.GpioClrRegOneBit
-                0x0000de70       0x38 src/external/driver.a(gpio.o)
-                0x0000de70                GpioClrRegOneBit
- i.GpioGetReg   0x0000dea8       0x10 src/external/driver.a(gpio.o)
-                0x0000dea8                GpioGetReg
+                0x0000dd58       0x38 src/external/driver.a(gpio.o)
+                0x0000dd58                GpioClrRegOneBit
+ i.GpioGetReg   0x0000dd90       0x10 src/external/driver.a(gpio.o)
+                0x0000dd90                GpioGetReg
  i.GpioSetRegBits
-                0x0000deb8       0x44 src/external/driver.a(gpio.o)
-                0x0000deb8                GpioSetRegBits
+                0x0000dda0       0x44 src/external/driver.a(gpio.o)
+                0x0000dda0                GpioSetRegBits
  i.GpioSetRegOneBit
-                0x0000defc       0x34 src/external/driver.a(gpio.o)
-                0x0000defc                GpioSetRegOneBit
+                0x0000dde4       0x34 src/external/driver.a(gpio.o)
+                0x0000dde4                GpioSetRegOneBit
  i.GpioSpimIoConfig
-                0x0000df30       0x2c src/external/driver.a(gpio.o)
-                0x0000df30                GpioSpimIoConfig
+                0x0000de18       0x2c src/external/driver.a(gpio.o)
+                0x0000de18                GpioSpimIoConfig
+ i.GpioSwIoConfig
+                0x0000de44       0x1c src/external/driver.a(gpio.o)
+                0x0000de44                GpioSwIoConfig
  i.SpiFlashInfoInit
-                0x0000df5c       0x20 src/external/driver.a(spi_flash.o)
-                0x0000df5c                SpiFlashInfoInit
+                0x0000de60       0x20 src/external/driver.a(spi_flash.o)
+                0x0000de60                SpiFlashInfoInit
  i.SpiFlashRead
-                0x0000df7c       0x34 src/external/driver.a(spi_flash.o)
-                0x0000df7c                SpiFlashRead
+                0x0000de80       0x34 src/external/driver.a(spi_flash.o)
+                0x0000de80                SpiFlashRead
  i.SpiMasterInit
-                0x0000dfb0       0x6c src/external/driver.a(spim.o)
-                0x0000dfb0                SpiMasterInit
+                0x0000deb4       0x6c src/external/driver.a(spim.o)
+                0x0000deb4                SpiMasterInit
  i.SpiMasterSendByte
-                0x0000e01c       0x20 src/external/driver.a(spim.o)
-                0x0000e01c                SpiMasterSendByte
- i.LpWriteDis   0x0000e03c       0x10 src/external/driver.a(wakeup.o)
-                0x0000e03c                LpWriteDis
- i.LpWriteEn    0x0000e04c       0x1c src/external/driver.a(wakeup.o)
-                0x0000e04c                LpWriteEn
- i.WdgDis       0x0000e068       0x20 src/external/driver.a(watchdog.o)
-                0x0000e068                WdgDis
- i.IsTimeOut    0x0000e088       0x22 src/external/driver.a(timeout.o)
-                0x0000e088                IsTimeOut
- i.TimeOutSet   0x0000e0aa       0x1a src/external/driver.a(timeout.o)
-                0x0000e0aa                TimeOutSet
+                0x0000df20       0x20 src/external/driver.a(spim.o)
+                0x0000df20                SpiMasterSendByte
+ i.LpWriteDis   0x0000df40       0x10 src/external/driver.a(wakeup.o)
+                0x0000df40                LpWriteDis
+ i.LpWriteEn    0x0000df50       0x1c src/external/driver.a(wakeup.o)
+                0x0000df50                LpWriteEn
+ i.WdgDis       0x0000df6c       0x20 src/external/driver.a(watchdog.o)
+                0x0000df6c                WdgDis
+ i.IsTimeOut    0x0000df8c       0x22 src/external/driver.a(timeout.o)
+                0x0000df8c                IsTimeOut
+ i.TimeOutSet   0x0000dfae       0x1a src/external/driver.a(timeout.o)
+                0x0000dfae                TimeOutSet
  *(.emb_text)
- .emb_text      0x0000e0c4       0x10 src/external/driver.a(watchdog.o)
-                0x0000e0c4                __asm___10_watchdog_c_WdgEn____ENABLE_IRQ
-                0x0000e0c8                __asm___10_watchdog_c_WdgEn____DISABLE_IRQ
-                0x0000e0cc                __asm___10_watchdog_c_WdgEn____ENABLE_FAULT_IRQ
-                0x0000e0d0                __asm___10_watchdog_c_WdgEn____DISABLE_FAULT_IRQ
+ .emb_text      0x0000dfc8       0x10 src/external/driver.a(watchdog.o)
+                0x0000dfc8                __asm___10_watchdog_c_WdgEn____ENABLE_IRQ
+                0x0000dfcc                __asm___10_watchdog_c_WdgEn____DISABLE_IRQ
+                0x0000dfd0                __asm___10_watchdog_c_WdgEn____ENABLE_FAULT_IRQ
+                0x0000dfd4                __asm___10_watchdog_c_WdgEn____DISABLE_FAULT_IRQ
  *(.driver.isr)
- .driver.isr    0x0000e0d4       0x18 src/external/driver.a(timeout.o)
-                0x0000e0d4                systick_interrupt
-                0x0000e0e0                GetSysTick1MsCnt
+ .driver.isr    0x0000dfd8       0x18 src/external/driver.a(timeout.o)
+                0x0000dfd8                systick_interrupt
+                0x0000dfe4                GetSysTick1MsCnt
  *(.rev16_text)
  *(.revsh_text)
  *(.constdata)
  *(.constdata*)
  *(.rodata)
+ .rodata        0x0000dff0      0x774 /tmp/ccSMfhTZ.ltrans0.ltrans.o
  *(.rodata*)
- .rodata.TomThumb
-                0x0000e0ec        0xc build/src/ui/graphics.o
-                0x0000e0ec                TomThumb
- .rodata.TomThumbGlyphs
-                0x0000e0f8      0x2f8 build/src/ui/graphics.o
-                0x0000e0f8                TomThumbGlyphs
- .rodata.TomThumbBitmaps
-                0x0000e3f0       0xbd build/src/ui/graphics.o
-                0x0000e3f0                TomThumbBitmaps
- *fill*         0x0000e4ad        0x3 
- .rodata.dig_14
-                0x0000e4b0        0xc build/src/ui/graphics.o
-                0x0000e4b0                dig_14
- .rodata.dig_14_Glyphs
-                0x0000e4bc       0x60 build/src/ui/graphics.o
-                0x0000e4bc                dig_14_Glyphs
- .rodata.dig_14_Bitmaps
-                0x0000e51c       0xb6 build/src/ui/graphics.o
-                0x0000e51c                dig_14_Bitmaps
- *fill*         0x0000e5d2        0x2 
- .rodata.BK4819_Init.part.0.str1.4
-                0x0000e5d4      0x2cd build/src/driver/bk4819.o
-                                 0x11 (size before relaxing)
- *fill*         0x0000e8a1        0x3 
- .rodata.bs.4   0x0000e8a4        0xa build/src/driver/bk4819.o
- *fill*         0x0000e8ae        0x2 
- .rodata.af.5   0x0000e8b0        0xa build/src/driver/bk4819.o
- *fill*         0x0000e8ba        0x2 
- .rodata.wb.6   0x0000e8bc        0xa build/src/driver/bk4819.o
- *fill*         0x0000e8c6        0x2 
- .rodata.rf.7   0x0000e8c8        0xa build/src/driver/bk4819.o
- *fill*         0x0000e8d2        0x2 
- .rodata.GAIN_TABLE
-                0x0000e8d4       0x80 build/src/driver/bk4819.o
-                0x0000e8d4                GAIN_TABLE
- .rodata.MOD_TYPE_REG47_VALUES
-                0x0000e954        0xe build/src/driver/bk4819.o
- .rodata.str1.4
-                0x0000e962        0xc build/src/driver/bk4819.o
- *fill*         0x0000e962        0x2 
- .rodata.RS_IF_F
-                0x0000e964        0xc build/src/driver/bk4819.o
- .rodata.RS_AFC_DIS
-                0x0000e970        0xc build/src/driver/bk4819.o
- .rodata.init_seq.0
-                0x0000e97c        0x6 build/src/driver/st7565.o
- .rodata.debug_println.str1.4
-                0x0000e982        0x3 build/src/driver/debug.o
- .rodata.debug_hex.str1.4
-                0x0000e982       0x15 build/src/driver/debug.o
- *fill*         0x0000e982        0x2 
- .rodata.g_side_map
-                0x0000e984        0x4 build/src/driver/keyboard.o
- .rodata.g_keymap
-                0x0000e988       0x14 build/src/driver/keyboard.o
- .rodata.scan_pin
-                0x0000e99c       0x14 build/src/driver/keyboard.o
- .rodata.main.str1.4
-                0x0000e9b0       0xa5 build/src/main.o
- .rodata.radio_apply.str1.4
-                0x0000e9b0        0xc build/src/app/radio.o
- .rodata.RADIO_Init.str1.4
-                0x0000e9b0        0xc build/src/app/radio.o
- .rodata.RADIO_BandName.str1.4
-                0x0000e9b0       0x10 build/src/app/radio.o
- .rodata.RADIO_ModName.str1.4
-                0x0000e9b0        0x2 build/src/app/radio.o
- .rodata.CSWTCH.48
-                0x0000e9b0        0x4 build/src/app/radio.o
- .rodata.CSWTCH.45
-                0x0000e9b4        0xe build/src/app/radio.o
- *fill*         0x0000e9c2        0x2 
- .rodata.FILTERS_B
-                0x0000e9c4        0x7 build/src/app/radio.o
- *fill*         0x0000e9cb        0x1 
- .rodata.FILTERS_A
-                0x0000e9cc        0x2 build/src/app/radio.o
- .rodata.str1.4
-                0x0000e9ce      0x12a build/src/app/radio.o
- *fill*         0x0000e9ce        0x2 
- .rodata.FILTER_NAMES
-                0x0000e9d0       0x1c build/src/app/radio.o
- .rodata.BW_NAMES
-                0x0000e9ec       0x28 build/src/app/radio.o
- .rodata.MOD_NAMES
-                0x0000ea14       0x10 build/src/app/radio.o
- .rodata.STEP_NAMES
-                0x0000ea24       0x3c build/src/app/radio.o
- .rodata.STEP_F10
-                0x0000ea60       0x3c build/src/app/radio.o
- .rodata.BANDS  0x0000ea9c       0xd0 build/src/app/radio.o
- .rodata.draw_vfo_block.str1.4
-                0x0000eb6c       0x27 build/src/app/vfo.o
- .rodata.VFO_HandleKey.str1.4
-                0x0000eb6c        0xe build/src/app/vfo.o
- .rodata.VFO_Render.str1.4
-                0x0000eb6c       0x46 build/src/app/vfo.o
- .rodata.POW10  0x0000eb6c       0x18 build/src/app/vfo.o
- .rodata._ftoa.str1.4
-                0x0000eb84       0x15 build/src/external/printf/printf.o
- *fill*         0x0000eb84        0x4 
- .rodata.pow10.0
-                0x0000eb88       0x50 build/src/external/printf/printf.o
+ .rodata.str1.1
+                0x0000e764      0x2fa /tmp/ccSMfhTZ.ltrans0.ltrans.o
+                                0x336 (size before relaxing)
  *(.ARM.exidx* .gnu.linkonce.armexidx.*)
- .ARM.exidx     0x0000ebd8        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .ARM.exidx     0x0000ebe0        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ *fill*         0x0000ea5e        0x2 
+ .ARM.exidx     0x0000ea60        0x8 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .ARM.exidx     0x0000ea68        0x0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
                                   0x8 (size before relaxing)
-                0x0000ebe0                        . = ALIGN (0x4)
-                0x0000ebe0                        _etext = .
+                0x0000ea68                        . = ALIGN (0x4)
+                0x0000ea68                        _etext = .
 
-.glue_7         0x0000ebe0        0x0
- .glue_7        0x0000ebe0        0x0 linker stubs
+.glue_7         0x0000ea68        0x0
+ .glue_7        0x0000ea68        0x0 linker stubs
 
-.glue_7t        0x0000ebe0        0x0
- .glue_7t       0x0000ebe0        0x0 linker stubs
+.glue_7t        0x0000ea68        0x0
+ .glue_7t       0x0000ea68        0x0 linker stubs
 
-.vfp11_veneer   0x0000ebe0        0x0
- .vfp11_veneer  0x0000ebe0        0x0 linker stubs
+.vfp11_veneer   0x0000ea68        0x0
+ .vfp11_veneer  0x0000ea68        0x0 linker stubs
 
-.v4_bx          0x0000ebe0        0x0
- .v4_bx         0x0000ebe0        0x0 linker stubs
+.v4_bx          0x0000ea68        0x0
+ .v4_bx         0x0000ea68        0x0 linker stubs
 
-.iplt           0x0000ebe0        0x0
- .iplt          0x0000ebe0        0x0 build/src/ui/graphics.o
+.iplt           0x0000ea68        0x0
+ .iplt          0x0000ea68        0x0 build/start.o
 
-CACHE.4KBMEM    0x0000ebe0       0x2c
- CACHE.4KBMEM   0x0000ebe0       0x2c src/external/driver.a(timeout.o)
-                0x0000ebe0                __udelay
+CACHE.4KBMEM    0x0000ea68       0x2c
+ CACHE.4KBMEM   0x0000ea68       0x2c src/external/driver.a(timeout.o)
+                0x0000ea68                __udelay
 
-.rel.dyn        0x0000ec0c        0x0
- .rel.iplt      0x0000ec0c        0x0 build/src/ui/graphics.o
+.rel.dyn        0x0000ea94        0x0
+ .rel.iplt      0x0000ea94        0x0 build/start.o
 
-.cache_buffer   0x0000ec0c        0x0
-                0x0000ec0c                        . = ALIGN (0x4)
+.cache_buffer   0x0000ea94        0x0
+                0x0000ea94                        . = ALIGN (0x4)
  *(.CACHE.4KBMEM)
-                0x0000ec0c                        _sidata = .
+                0x0000ea94                        _sidata = .
 
 .stack          0x20000000     0x2000
                 0x20000000                        . = ALIGN (0x4)
@@ -2886,447 +2206,323 @@ CACHE.4KBMEM    0x0000ebe0       0x2c
  *fill*         0x20000000     0x2000 
                 0x20002000                        _stack_top = .
 
-.data           0x20002000       0x2c load address 0x0000ec0c
+.data           0x20002000       0x2c load address 0x0000ea94
                 0x20002000                        . = ALIGN (0x4)
                 0x20002000                        _data = .
                 0x20002000                        sram_data_start = .
  *(vtable)
  *(.data)
- .data          0x20002000        0xa src/external/driver.a(buart.o)
- *fill*         0x2000200a        0x2 
- .data          0x2000200c        0x8 src/external/driver.a(timeout.o)
-                0x2000200c                loops_per_tick
-                0x20002010                gSysTick
+ .data          0x20002000       0x15 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ *fill*         0x20002015        0x3 
+ .data          0x20002018        0xa src/external/driver.a(buart.o)
+ *fill*         0x20002022        0x2 
+ .data          0x20002024        0x8 src/external/driver.a(timeout.o)
+                0x20002024                loops_per_tick
+                0x20002028                gSysTick
  *(.data*)
- .data.gRegCache_73
-                0x20002014        0x2 build/src/driver/bk4819.o
- .data.gRegCache_7E
-                0x20002016        0x2 build/src/driver/bk4819.o
- .data.gRegCache_47
-                0x20002018        0x2 build/src/driver/bk4819.o
- .data.gRegCache_43
-                0x2000201a        0x2 build/src/driver/bk4819.o
- .data.gFreqCacheHigh
-                0x2000201c        0x2 build/src/driver/bk4819.o
- .data.gFreqCacheLow
-                0x2000201e        0x2 build/src/driver/bk4819.o
- .data.gLastModulation
-                0x20002020        0x1 build/src/driver/bk4819.o
- .data.gSelectedFilter
-                0x20002021        0x1 build/src/driver/bk4819.o
- .data.gGpioOutState
-                0x20002022        0x2 build/src/driver/bk4819.o
- .data.gRedrawScreen
-                0x20002024        0x1 build/src/driver/st7565.o
-                0x20002024                gRedrawScreen
- *fill*         0x20002025        0x3 
- .data.s_hf_if_f10
-                0x20002028        0x4 build/src/app/radio.o
                 0x2000202c                        . = ALIGN (0x4)
                 0x2000202c                        _edata = .
                 0x2000202c                        sram_data_end = .
 
-.igot.plt       0x2000202c        0x0 load address 0x0000ec38
- .igot.plt      0x2000202c        0x0 build/src/ui/graphics.o
+.igot.plt       0x2000202c        0x0 load address 0x0000eac0
+ .igot.plt      0x2000202c        0x0 build/start.o
 
-.bss            0x2000202c      0x700 load address 0x0000ec38
+.bss            0x2000202c      0xc40 load address 0x0000eac0
                 0x2000202c                        . = ALIGN (0x4)
                 0x2000202c                        _bss = .
                 0x2000202c                        __bss_start__ = .
  *(.bss)
- .bss           0x2000202c        0xe src/external/driver.a(spi_flash.o)
+ .bss           0x2000202c      0xc30 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .bss           0x20002c5c        0xe src/external/driver.a(spi_flash.o)
  *(.bss*)
- *fill*         0x2000203a        0x2 
- .bss.cursor    0x2000203c        0x2 build/src/ui/graphics.o
- .bss.isInitialized
-                0x2000203e        0x1 build/src/driver/bk4819.o
- .bss.gCurrentReceiver
-                0x2000203f        0x1 build/src/driver/bk4819.o
- .bss.reg30_cached
-                0x20002040        0x1 build/src/driver/bk4819.o
- *fill*         0x20002041        0x1 
- .bss.reg30_cache
-                0x20002042        0x2 build/src/driver/bk4819.o
- .bss.active_cs
-                0x20002044        0x1 build/src/driver/spi.o
- *fill*         0x20002045        0x3 
- .bss.gLineChanged
-                0x20002048        0x8 build/src/driver/st7565.o
-                0x20002048                gLineChanged
- .bss.gFrameBuffer
-                0x20002050      0x400 build/src/driver/st7565.o
-                0x20002050                gFrameBuffer
- .bss.g_timing  0x20002450        0x8 build/src/driver/keyboard.o
- .bss.g_ptt_raw
-                0x20002458        0x2 build/src/driver/keyboard.o
- *fill*         0x2000245a        0x2 
- .bss.g_callback
-                0x2000245c        0x4 build/src/driver/keyboard.o
- .bss.g_keys    0x20002460      0x180 build/src/driver/keyboard.o
- .bss.buf.0     0x200025e0      0x100 build/src/main.o
- .bss.g_last_keyboard_ms
-                0x200026e0        0x4 build/src/main.o
- .bss.g_ui_dirty
-                0x200026e4        0x1 build/src/main.o
- .bss.s_hf_active
-                0x200026e5        0x1 build/src/app/radio.o
- *fill*         0x200026e6        0x2 
- .bss.s_rssi_raw
-                0x200026e8        0x4 build/src/app/radio.o
- .bss.gActiveVfo
-                0x200026ec        0x1 build/src/app/radio.o
-                0x200026ec                gActiveVfo
- *fill*         0x200026ed        0x3 
- .bss.gVfo      0x200026f0       0x18 build/src/app/radio.o
-                0x200026f0                gVfo
- .bss.s_msg_until
-                0x20002708        0x4 build/src/app/vfo.o
- .bss.s_msg     0x2000270c        0xc build/src/app/vfo.o
- .bss.s_dot     0x20002718        0x1 build/src/app/vfo.o
- .bss.s_frac    0x20002719        0x1 build/src/app/vfo.o
- .bss.s_len     0x2000271a        0x1 build/src/app/vfo.o
- *fill*         0x2000271b        0x1 
- .bss.s_buf     0x2000271c        0xc build/src/app/vfo.o
- .bss.s_edit    0x20002728        0x1 build/src/app/vfo.o
  *(COMMON)
-                0x2000272c                        . = ALIGN (0x4)
- *fill*         0x20002729        0x3 
-                0x2000272c                        _ebss = .
-                0x2000272c                        __bss_end__ = .
+                0x20002c6c                        . = ALIGN (0x4)
+ *fill*         0x20002c6a        0x2 
+                0x20002c6c                        _ebss = .
+                0x20002c6c                        __bss_end__ = .
 
-.critical       0x2000272c        0x4 load address 0x0000f338
-                0x2000272c                        . = ALIGN (0x4)
-                0x2000272c                        _critical_start = .
+.critical       0x20002c6c        0x4 load address 0x0000f700
+                0x20002c6c                        . = ALIGN (0x4)
+                0x20002c6c                        _critical_start = .
  *(.critical)
- .critical      0x2000272c        0x4 build/src/driver/systick.o
-                0x20002730                        . = ALIGN (0x4)
-                0x20002730                        _critical_end = .
-                0x20002730                        _end = .
+ .critical      0x20002c6c        0x4 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+                0x20002c70                        . = ALIGN (0x4)
+                0x20002c70                        _critical_end = .
+                0x20002c70                        _end = .
 OUTPUT(firmware.elf elf32-littlearm)
 LOAD linker stubs
 
-.debug_info     0x00000000    0x12556
- .debug_info    0x00000000     0x2136 build/src/ui/graphics.o
- .debug_info    0x00002136     0x71e1 build/src/driver/bk4819.o
- .debug_info    0x00009317      0xebc build/src/driver/spi.o
- .debug_info    0x0000a1d3     0x10b5 build/src/driver/st7565.o
- .debug_info    0x0000b288      0x6af build/src/driver/debug.o
- .debug_info    0x0000b937      0xc7c build/src/driver/keyboard.o
- .debug_info    0x0000c5b3      0x114 build/src/driver/systick.o
- .debug_info    0x0000c6c7      0x9bc build/src/main.o
- .debug_info    0x0000d083     0x1495 build/src/app/radio.o
- .debug_info    0x0000e518      0xe18 build/src/app/vfo.o
- .debug_info    0x0000f330     0x1a42 build/src/external/printf/printf.o
- .debug_info    0x00010d72      0xade build/src/helper/measurements.o
- .debug_info    0x00011850       0xd3 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_info    0x00011923       0x57 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_info    0x0001197a       0xdf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_info    0x00011a59       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_info    0x00011a95       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_info    0x00011ad1       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_info    0x00011af5      0x6f5 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_info    0x000121ea       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_info    0x00012226      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_info    0x0001235b      0x10b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_info    0x00012466       0xbd /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .debug_info    0x00012523       0x33 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+.debug_info     0x00000000     0xefad
+ .debug_info    0x00000000     0x70b1 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .debug_info    0x000070b1      0xd59 /tmp/ccv9d5Jd.debug.temp.o
+                0x000070b1                graphics.c.49f9f4dd
+ .debug_info    0x00007e0a     0x17c4 /tmp/ccgZGtIE.debug.temp.o
+                0x00007e0a                bk4819.c.38b1d902
+ .debug_info    0x000095ce      0x41a /tmp/ccEOsuMn.debug.temp.o
+                0x000095ce                spi.c.d267733d
+ .debug_info    0x000099e8      0x4b9 /tmp/ccK0c6Hu.debug.temp.o
+                0x000099e8                st7565.c.e46f2dd6
+ .debug_info    0x00009ea1      0x3f1 /tmp/ccNKQELQ.debug.temp.o
+                0x00009ea1                debug.c.8ec78b16
+ .debug_info    0x0000a292      0x63b /tmp/ccDGK5Hl.debug.temp.o
+                0x0000a292                keyboard.c.2d2d93a3
+ .debug_info    0x0000a8cd       0xc4 /tmp/ccAiHmPn.debug.temp.o
+                0x0000a8cd                systick.c.322cc137
+ .debug_info    0x0000a991      0x5b0 /tmp/ccGP8L8i.debug.temp.o
+                0x0000a991                main.c.826c93fa
+ .debug_info    0x0000af41      0xc50 /tmp/ccbT3LMV.debug.temp.o
+                0x0000af41                scan.c.d41d0bf8
+ .debug_info    0x0000bb91      0x10b /tmp/ccvTpiLZ.debug.temp.o
+                0x0000bb91                torch.c.8ccd4400
+ .debug_info    0x0000bc9c      0xd51 /tmp/ccqpV6qx.debug.temp.o
+                0x0000bc9c                radio.c.41afd199
+ .debug_info    0x0000c9ed      0x74a /tmp/ccgOjTL2.debug.temp.o
+                0x0000c9ed                vfo.c.3a19acda
+ .debug_info    0x0000d137      0xa16 /tmp/cc23InTf.debug.temp.o
+                0x0000d137                printf.c.4c9b69ca
+ .debug_info    0x0000db4d      0x4e7 /tmp/cc5ZMV0J.debug.temp.o
+                0x0000db4d                measurements.c.236cb0f7
+ .debug_info    0x0000e034       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_info    0x0000e058      0x6f5 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_info    0x0000e74d       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_info    0x0000e789       0xd3 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_info    0x0000e85c       0x57 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_info    0x0000e8b3       0xdf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_info    0x0000e992       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_info    0x0000e9ce       0x3c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_info    0x0000ea0a      0x12b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_info    0x0000eb35      0x10b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_info    0x0000ec40       0x33 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_info    0x0000ec73      0x135 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_info    0x0000eda8      0x148 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .debug_info    0x0000eef0       0xbd /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
-.debug_abbrev   0x00000000     0x2ef8
- .debug_abbrev  0x00000000      0x47c build/src/ui/graphics.o
- .debug_abbrev  0x0000047c      0x6a7 build/src/driver/bk4819.o
- .debug_abbrev  0x00000b23      0x2c1 build/src/driver/spi.o
- .debug_abbrev  0x00000de4      0x354 build/src/driver/st7565.o
- .debug_abbrev  0x00001138      0x22b build/src/driver/debug.o
- .debug_abbrev  0x00001363      0x46a build/src/driver/keyboard.o
- .debug_abbrev  0x000017cd       0xfa build/src/driver/systick.o
- .debug_abbrev  0x000018c7      0x2b2 build/src/main.o
- .debug_abbrev  0x00001b79      0x464 build/src/app/radio.o
- .debug_abbrev  0x00001fdd      0x423 build/src/app/vfo.o
- .debug_abbrev  0x00002400      0x3e4 build/src/external/printf/printf.o
- .debug_abbrev  0x000027e4      0x28c build/src/helper/measurements.o
- .debug_abbrev  0x00002a70       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_abbrev  0x00002a98       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_abbrev  0x00002ac0       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_abbrev  0x00002ae8       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_abbrev  0x00002b10       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_abbrev  0x00002b38       0x14 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_abbrev  0x00002b4c      0x16a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_abbrev  0x00002cb6       0x26 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_abbrev  0x00002cdc       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_abbrev  0x00002d93       0xc5 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_abbrev  0x00002e58       0x78 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .debug_abbrev  0x00002ed0       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+.debug_abbrev   0x00000000     0x23f6
+ .debug_abbrev  0x00000000      0x306 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .debug_abbrev  0x00000306      0x221 /tmp/ccv9d5Jd.debug.temp.o
+ .debug_abbrev  0x00000527      0x3ab /tmp/ccgZGtIE.debug.temp.o
+ .debug_abbrev  0x000008d2      0x194 /tmp/ccEOsuMn.debug.temp.o
+ .debug_abbrev  0x00000a66      0x1d5 /tmp/ccK0c6Hu.debug.temp.o
+ .debug_abbrev  0x00000c3b      0x15e /tmp/ccNKQELQ.debug.temp.o
+ .debug_abbrev  0x00000d99      0x275 /tmp/ccDGK5Hl.debug.temp.o
+ .debug_abbrev  0x0000100e       0xa7 /tmp/ccAiHmPn.debug.temp.o
+ .debug_abbrev  0x000010b5      0x1b4 /tmp/ccGP8L8i.debug.temp.o
+ .debug_abbrev  0x00001269      0x2f6 /tmp/ccbT3LMV.debug.temp.o
+ .debug_abbrev  0x0000155f       0xba /tmp/ccvTpiLZ.debug.temp.o
+ .debug_abbrev  0x00001619      0x29f /tmp/ccqpV6qx.debug.temp.o
+ .debug_abbrev  0x000018b8      0x271 /tmp/ccgOjTL2.debug.temp.o
+ .debug_abbrev  0x00001b29      0x1d2 /tmp/cc23InTf.debug.temp.o
+ .debug_abbrev  0x00001cfb      0x120 /tmp/cc5ZMV0J.debug.temp.o
+ .debug_abbrev  0x00001e1b       0x14 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_abbrev  0x00001e2f      0x16a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_abbrev  0x00001f99       0x26 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_abbrev  0x00001fbf       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_abbrev  0x00001fe7       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_abbrev  0x0000200f       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_abbrev  0x00002037       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_abbrev  0x0000205f       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_abbrev  0x00002087       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_abbrev  0x00002117       0xc5 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_abbrev  0x000021dc       0x28 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_abbrev  0x00002204       0xb7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_abbrev  0x000022bb       0xc3 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .debug_abbrev  0x0000237e       0x78 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .debug_loclists
-                0x00000000     0xba6a
+                0x00000000     0x86b1
  .debug_loclists
-                0x00000000     0x395b build/src/ui/graphics.o
+                0x00000000     0x7702 /tmp/ccSMfhTZ.ltrans0.ltrans.o
  .debug_loclists
-                0x0000395b     0x2796 build/src/driver/bk4819.o
+                0x00007702      0xa6a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
  .debug_loclists
-                0x000060f1      0x2f4 build/src/driver/spi.o
+                0x0000816c       0xd6 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .debug_loclists
-                0x000063e5      0x447 build/src/driver/st7565.o
+                0x00008242       0x54 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
  .debug_loclists
-                0x0000682c      0x125 build/src/driver/debug.o
+                0x00008296      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
  .debug_loclists
-                0x00006951      0x4bf build/src/driver/keyboard.o
+                0x0000846d      0x21b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
  .debug_loclists
-                0x00006e10       0x17 build/src/driver/systick.o
- .debug_loclists
-                0x00006e27       0xdf build/src/main.o
- .debug_loclists
-                0x00006f06      0x6b0 build/src/app/radio.o
- .debug_loclists
-                0x000075b6      0x7c5 build/src/app/vfo.o
- .debug_loclists
-                0x00007d7b     0x24d3 build/src/external/printf/printf.o
- .debug_loclists
-                0x0000a24e      0xb5e build/src/helper/measurements.o
- .debug_loclists
-                0x0000adac      0xa6a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_loclists
-                0x0000b816      0x1d7 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_loclists
-                0x0000b9ed       0x54 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_loclists
-                0x0000ba41       0x29 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+                0x00008688       0x29 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
-.debug_aranges  0x00000000      0x9f0
+.debug_aranges  0x00000000      0x1e8
  .debug_aranges
-                0x00000000       0xd0 build/src/ui/graphics.o
+                0x00000000       0x28 /tmp/ccSMfhTZ.ltrans0.ltrans.o
  .debug_aranges
-                0x000000d0      0x368 build/src/driver/bk4819.o
+                0x00000028       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
  .debug_aranges
-                0x00000438       0x80 build/src/driver/spi.o
+                0x00000048       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
  .debug_aranges
-                0x000004b8       0x68 build/src/driver/st7565.o
+                0x00000068       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
  .debug_aranges
-                0x00000520       0x38 build/src/driver/debug.o
+                0x00000088       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
  .debug_aranges
-                0x00000558       0x58 build/src/driver/keyboard.o
+                0x000000a8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
  .debug_aranges
-                0x000005b0       0x38 build/src/driver/systick.o
+                0x000000c8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
  .debug_aranges
-                0x000005e8       0x30 build/src/main.o
+                0x000000e8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
  .debug_aranges
-                0x00000618       0xd8 build/src/app/radio.o
+                0x00000108       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
  .debug_aranges
-                0x000006f0       0x38 build/src/app/vfo.o
+                0x00000128       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .debug_aranges
-                0x00000728       0xa0 build/src/external/printf/printf.o
+                0x00000148       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
  .debug_aranges
-                0x000007c8       0xa8 build/src/helper/measurements.o
+                0x00000168       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
  .debug_aranges
-                0x00000870       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+                0x00000188       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
  .debug_aranges
-                0x00000890       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+                0x000001a8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
  .debug_aranges
-                0x000008b0       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_aranges
-                0x000008d0       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_aranges
-                0x000008f0       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_aranges
-                0x00000910       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_aranges
-                0x00000930       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_aranges
-                0x00000950       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_aranges
-                0x00000970       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_aranges
-                0x00000990       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_aranges
-                0x000009b0       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .debug_aranges
-                0x000009d0       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+                0x000001c8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .debug_rnglists
-                0x00000000     0x1602
+                0x00000000      0x86a
  .debug_rnglists
-                0x00000000      0x2a7 build/src/ui/graphics.o
+                0x00000000      0x7ba /tmp/ccSMfhTZ.ltrans0.ltrans.o
  .debug_rnglists
-                0x000002a7      0x98a build/src/driver/bk4819.o
+                0x000007ba       0x9d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
  .debug_rnglists
-                0x00000c31      0x12e build/src/driver/spi.o
- .debug_rnglists
-                0x00000d5f       0xa4 build/src/driver/st7565.o
- .debug_rnglists
-                0x00000e03       0x26 build/src/driver/debug.o
- .debug_rnglists
-                0x00000e29      0x13e build/src/driver/keyboard.o
- .debug_rnglists
-                0x00000f67       0x25 build/src/driver/systick.o
- .debug_rnglists
-                0x00000f8c       0x53 build/src/main.o
- .debug_rnglists
-                0x00000fdf      0x196 build/src/app/radio.o
- .debug_rnglists
-                0x00001175      0x108 build/src/app/vfo.o
- .debug_rnglists
-                0x0000127d      0x189 build/src/external/printf/printf.o
- .debug_rnglists
-                0x00001406      0x14c build/src/helper/measurements.o
- .debug_rnglists
-                0x00001552       0x9d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_rnglists
-                0x000015ef       0x13 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+                0x00000857       0x13 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
-.debug_line     0x00000000     0x990d
- .debug_line    0x00000000     0x15e3 build/src/ui/graphics.o
- .debug_line    0x000015e3     0x2e29 build/src/driver/bk4819.o
- .debug_line    0x0000440c      0x54d build/src/driver/spi.o
- .debug_line    0x00004959      0x6d5 build/src/driver/st7565.o
- .debug_line    0x0000502e      0x1d3 build/src/driver/debug.o
- .debug_line    0x00005201      0x64d build/src/driver/keyboard.o
- .debug_line    0x0000584e      0x11d build/src/driver/systick.o
- .debug_line    0x0000596b      0x292 build/src/main.o
- .debug_line    0x00005bfd      0x9d3 build/src/app/radio.o
- .debug_line    0x000065d0      0x8d9 build/src/app/vfo.o
- .debug_line    0x00006ea9     0x1587 build/src/external/printf/printf.o
- .debug_line    0x00008430      0x676 build/src/helper/measurements.o
- .debug_line    0x00008aa6      0x16f /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_line    0x00008c15      0x184 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_line    0x00008d99       0xa6 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_line    0x00008e3f       0x62 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_line    0x00008ea1       0x5e /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_line    0x00008eff       0x4e /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_line    0x00008f4d      0x570 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_line    0x000094bd       0x4a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_line    0x00009507      0x1b1 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_line    0x000096b8       0xa4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_line    0x0000975c       0xf4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .debug_line    0x00009850       0xbd /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+.debug_line     0x00000000     0x5fc8
+ .debug_line    0x00000000     0x4863 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .debug_line    0x00004863       0x8e /tmp/ccv9d5Jd.debug.temp.o
+ .debug_line    0x000048f1       0x60 /tmp/ccgZGtIE.debug.temp.o
+ .debug_line    0x00004951       0x57 /tmp/ccEOsuMn.debug.temp.o
+ .debug_line    0x000049a8       0x65 /tmp/ccK0c6Hu.debug.temp.o
+ .debug_line    0x00004a0d       0x5b /tmp/ccNKQELQ.debug.temp.o
+ .debug_line    0x00004a68       0x52 /tmp/ccDGK5Hl.debug.temp.o
+ .debug_line    0x00004aba       0x43 /tmp/ccAiHmPn.debug.temp.o
+ .debug_line    0x00004afd       0x9a /tmp/ccGP8L8i.debug.temp.o
+ .debug_line    0x00004b97       0x7c /tmp/ccbT3LMV.debug.temp.o
+ .debug_line    0x00004c13       0x48 /tmp/ccvTpiLZ.debug.temp.o
+ .debug_line    0x00004c5b       0x69 /tmp/ccqpV6qx.debug.temp.o
+ .debug_line    0x00004cc4       0x77 /tmp/ccgOjTL2.debug.temp.o
+ .debug_line    0x00004d3b       0x57 /tmp/cc23InTf.debug.temp.o
+ .debug_line    0x00004d92       0x48 /tmp/cc5ZMV0J.debug.temp.o
+ .debug_line    0x00004dda       0x4e /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_line    0x00004e28      0x570 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_line    0x00005398       0x4a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_line    0x000053e2      0x16f /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_line    0x00005551      0x184 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_line    0x000056d5       0xa6 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_line    0x0000577b       0x62 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_line    0x000057dd       0x5e /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_line    0x0000583b      0x17a /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_line    0x000059b5       0xa4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_line    0x00005a59       0xbd /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_line    0x00005b16      0x1b1 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_line    0x00005cc7      0x20d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .debug_line    0x00005ed4       0xf4 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
-.debug_str      0x00000000     0x3c0c
- .debug_str     0x00000000     0x3c0c build/src/ui/graphics.o
-                                0x4c9 (size before relaxing)
- .debug_str     0x00003c0c     0x1c00 build/src/driver/bk4819.o
- .debug_str     0x00003c0c      0x5d0 build/src/driver/spi.o
- .debug_str     0x00003c0c      0x4cc build/src/driver/st7565.o
- .debug_str     0x00003c0c      0x7ce build/src/driver/debug.o
- .debug_str     0x00003c0c      0x541 build/src/driver/keyboard.o
- .debug_str     0x00003c0c      0x195 build/src/driver/systick.o
- .debug_str     0x00003c0c      0x8c5 build/src/main.o
- .debug_str     0x00003c0c      0xc5a build/src/app/radio.o
- .debug_str     0x00003c0c      0x58c build/src/app/vfo.o
- .debug_str     0x00003c0c      0x3f8 build/src/external/printf/printf.o
- .debug_str     0x00003c0c      0x274 build/src/helper/measurements.o
- .debug_str     0x00003c0c      0x150 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_str     0x00003c0c       0xd0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_str     0x00003c0c      0x159 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_str     0x00003c0c       0xbb /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_str     0x00003c0c       0xbf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_str     0x00003c0c       0x9f /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_str     0x00003c0c      0x67d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_str     0x00003c0c       0xbf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .debug_str     0x00003c0c      0x1a0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_str     0x00003c0c      0x15b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_str     0x00003c0c      0x196 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .debug_str     0x00003c0c       0xa3 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+.debug_str      0x00000000     0x423a
+ .debug_str     0x00000000      0x22f /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .debug_str     0x00000000      0x4be /tmp/ccv9d5Jd.debug.temp.o
+ .debug_str     0x00000000     0x1c06 /tmp/ccgZGtIE.debug.temp.o
+ .debug_str     0x00000000      0x5d6 /tmp/ccEOsuMn.debug.temp.o
+ .debug_str     0x00000000      0x53f /tmp/ccK0c6Hu.debug.temp.o
+ .debug_str     0x00000000      0x7d4 /tmp/ccNKQELQ.debug.temp.o
+ .debug_str     0x00000000      0x547 /tmp/ccDGK5Hl.debug.temp.o
+ .debug_str     0x00000000      0x19b /tmp/ccAiHmPn.debug.temp.o
+ .debug_str     0x00000000      0x944 /tmp/ccGP8L8i.debug.temp.o
+ .debug_str     0x00000000      0x95d /tmp/ccbT3LMV.debug.temp.o
+ .debug_str     0x00000000      0x1bb /tmp/ccvTpiLZ.debug.temp.o
+ .debug_str     0x00000000      0xd1a /tmp/ccqpV6qx.debug.temp.o
+ .debug_str     0x00000000      0x5eb /tmp/ccgOjTL2.debug.temp.o
+ .debug_str     0x00000000      0x349 /tmp/cc23InTf.debug.temp.o
+ .debug_str     0x00000000      0x27a /tmp/cc5ZMV0J.debug.temp.o
+ .debug_str     0x00000000     0x423a /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                                 0x9f (size before relaxing)
+ .debug_str     0x0000423a      0x67d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_str     0x0000423a       0xbf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_str     0x0000423a      0x150 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_str     0x0000423a       0xd0 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_str     0x0000423a      0x159 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_str     0x0000423a       0xbb /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_str     0x0000423a       0xbf /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_str     0x0000423a      0x18c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_str     0x0000423a      0x15b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_str     0x0000423a       0xa3 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+ .debug_str     0x0000423a      0x1a0 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_str     0x0000423a      0x1bf /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .debug_str     0x0000423a      0x196 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .comment        0x00000000     0x2172
- .comment       0x00000000       0x26 build/src/ui/graphics.o
+ .comment       0x00000000       0x27 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .comment       0x00000000      0x34c src/external/driver.a(adc.o)
+ .comment       0x0000034c      0x354 src/external/driver.a(buart.o)
+ .comment       0x000006a0      0x354 src/external/driver.a(cache.o)
+ .comment       0x000009f4      0x34c src/external/driver.a(clk.o)
+ .comment       0x00000d40      0x350 src/external/driver.a(gpio.o)
+ .comment       0x00001090      0x360 src/external/driver.a(spi_flash.o)
+ .comment       0x000013f0      0x350 src/external/driver.a(spim.o)
+ .comment       0x00001740      0x358 src/external/driver.a(wakeup.o)
+ .comment       0x00001a98      0x35c src/external/driver.a(watchdog.o)
+ .comment       0x00001df4      0x358 src/external/driver.a(timeout.o)
+ .comment       0x0000214c       0x26 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
                                  0x27 (size before relaxing)
- .comment       0x00000026       0x27 build/src/driver/bk4819.o
- .comment       0x00000026       0x27 build/src/driver/spi.o
- .comment       0x00000026       0x27 build/src/driver/st7565.o
- .comment       0x00000026       0x27 build/src/driver/debug.o
- .comment       0x00000026       0x27 build/src/driver/keyboard.o
- .comment       0x00000026       0x27 build/src/driver/systick.o
- .comment       0x00000026       0x27 build/src/main.o
- .comment       0x00000026       0x27 build/src/app/radio.o
- .comment       0x00000026       0x27 build/src/app/vfo.o
- .comment       0x00000026       0x27 build/src/external/printf/printf.o
- .comment       0x00000026       0x27 build/src/helper/measurements.o
- .comment       0x00000026      0x34c src/external/driver.a(adc.o)
- .comment       0x00000372      0x354 src/external/driver.a(buart.o)
- .comment       0x000006c6      0x354 src/external/driver.a(cache.o)
- .comment       0x00000a1a      0x34c src/external/driver.a(clk.o)
- .comment       0x00000d66      0x350 src/external/driver.a(gpio.o)
- .comment       0x000010b6      0x360 src/external/driver.a(spi_flash.o)
- .comment       0x00001416      0x350 src/external/driver.a(spim.o)
- .comment       0x00001766      0x358 src/external/driver.a(wakeup.o)
- .comment       0x00001abe      0x35c src/external/driver.a(watchdog.o)
- .comment       0x00001e1a      0x358 src/external/driver.a(timeout.o)
- .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
  .comment       0x00002172       0x27 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .ARM.attributes
                 0x00000000       0x2d
  .ARM.attributes
-                0x00000000       0x2d build/src/ui/graphics.o
+                0x00000000       0x2b /tmp/ccSMfhTZ.ltrans0.ltrans.o
  .ARM.attributes
-                0x0000002d       0x2d build/src/driver/bk4819.o
+                0x0000002b       0x21 build/start.o
  .ARM.attributes
-                0x0000005a       0x2d build/src/driver/spi.o
+                0x0000004c       0xa8 src/external/driver.a(adc.o)
  .ARM.attributes
-                0x00000087       0x2d build/src/driver/st7565.o
+                0x000000f4       0xd2 src/external/driver.a(buart.o)
  .ARM.attributes
-                0x000000b4       0x2d build/src/driver/debug.o
+                0x000001c6       0x92 src/external/driver.a(cache.o)
  .ARM.attributes
-                0x000000e1       0x2d build/src/driver/keyboard.o
+                0x00000258       0xd0 src/external/driver.a(clk.o)
  .ARM.attributes
-                0x0000010e       0x2d build/src/driver/systick.o
+                0x00000328       0xe6 src/external/driver.a(gpio.o)
  .ARM.attributes
-                0x0000013b       0x2d build/src/main.o
+                0x0000040e       0xa2 src/external/driver.a(spi_flash.o)
  .ARM.attributes
-                0x00000168       0x2d build/src/app/radio.o
+                0x000004b0       0x9e src/external/driver.a(spim.o)
  .ARM.attributes
-                0x00000195       0x2d build/src/app/vfo.o
+                0x0000054e       0xd8 src/external/driver.a(wakeup.o)
  .ARM.attributes
-                0x000001c2       0x2d build/src/external/printf/printf.o
+                0x00000626       0x8c src/external/driver.a(watchdog.o)
  .ARM.attributes
-                0x000001ef       0x2d build/src/helper/measurements.o
+                0x000006b2       0x9a src/external/driver.a(timeout.o)
  .ARM.attributes
-                0x0000021c       0x21 build/start.o
+                0x0000074c       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
  .ARM.attributes
-                0x0000023d       0xa8 src/external/driver.a(adc.o)
+                0x00000769       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
  .ARM.attributes
-                0x000002e5       0xd2 src/external/driver.a(buart.o)
+                0x00000796       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
  .ARM.attributes
-                0x000003b7       0x92 src/external/driver.a(cache.o)
+                0x000007b3       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
  .ARM.attributes
-                0x00000449       0xd0 src/external/driver.a(clk.o)
+                0x000007d0       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
  .ARM.attributes
-                0x00000519       0xe6 src/external/driver.a(gpio.o)
+                0x000007ed       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
  .ARM.attributes
-                0x000005ff       0xa2 src/external/driver.a(spi_flash.o)
+                0x0000080a       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
  .ARM.attributes
-                0x000006a1       0x9e src/external/driver.a(spim.o)
+                0x00000827       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
  .ARM.attributes
-                0x0000073f       0xd8 src/external/driver.a(wakeup.o)
+                0x00000844       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
  .ARM.attributes
-                0x00000817       0x8c src/external/driver.a(watchdog.o)
+                0x00000871       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
  .ARM.attributes
-                0x000008a3       0x9a src/external/driver.a(timeout.o)
+                0x0000089e       0x1b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
  .ARM.attributes
-                0x0000093d       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+                0x000008b9       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
  .ARM.attributes
-                0x0000095a       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+                0x000008e6       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
  .ARM.attributes
-                0x00000977       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .ARM.attributes
-                0x00000994       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .ARM.attributes
-                0x000009b1       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .ARM.attributes
-                0x000009ce       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .ARM.attributes
-                0x000009eb       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .ARM.attributes
-                0x00000a18       0x1d /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
- .ARM.attributes
-                0x00000a35       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .ARM.attributes
-                0x00000a62       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .ARM.attributes
-                0x00000a8f       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
- .ARM.attributes
-                0x00000abc       0x1b /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+                0x00000913       0x2d /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .arm_vfe_header
                 0x00000000       0x28
@@ -3351,261 +2547,280 @@ LOAD linker stubs
  .arm_vfe_header
                 0x00000024        0x4 src/external/driver.a(timeout.o)
 
-.debug_frame    0x00000000     0x5f28
- .debug_frame   0x00000000      0x394 build/src/ui/graphics.o
- .debug_frame   0x00000394      0xc6c build/src/driver/bk4819.o
- .debug_frame   0x00001000      0x158 build/src/driver/spi.o
- .debug_frame   0x00001158      0x11c build/src/driver/st7565.o
- .debug_frame   0x00001274       0x88 build/src/driver/debug.o
- .debug_frame   0x000012fc       0xe8 build/src/driver/keyboard.o
- .debug_frame   0x000013e4       0x58 build/src/driver/systick.o
- .debug_frame   0x0000143c       0x64 build/src/main.o
- .debug_frame   0x000014a0      0x264 build/src/app/radio.o
- .debug_frame   0x00001704      0x140 build/src/app/vfo.o
- .debug_frame   0x00001844      0x32c build/src/external/printf/printf.o
- .debug_frame   0x00001b70      0x160 build/src/helper/measurements.o
- .debug_frame   0x00001cd0       0x84 src/external/driver.a(adc.o)
- .debug_frame   0x00001d54       0x44 src/external/driver.a(adc.o)
- .debug_frame   0x00001d98       0x44 src/external/driver.a(adc.o)
- .debug_frame   0x00001ddc       0x44 src/external/driver.a(adc.o)
- .debug_frame   0x00001e20       0x4c src/external/driver.a(adc.o)
- .debug_frame   0x00001e6c       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x00001ebc       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x00001f0c       0x44 src/external/driver.a(adc.o)
- .debug_frame   0x00001f50       0x54 src/external/driver.a(adc.o)
- .debug_frame   0x00001fa4       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x00001ff4       0x54 src/external/driver.a(adc.o)
- .debug_frame   0x00002048       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x00002098       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x000020e8       0x4c src/external/driver.a(adc.o)
- .debug_frame   0x00002134       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x00002184       0x50 src/external/driver.a(adc.o)
- .debug_frame   0x000021d4       0x54 src/external/driver.a(adc.o)
- .debug_frame   0x00002228       0x74 src/external/driver.a(buart.o)
- .debug_frame   0x0000229c       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x000022e0       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x00002324       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x00002368       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x000023ac       0x4c src/external/driver.a(buart.o)
- .debug_frame   0x000023f8       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x0000243c       0x4c src/external/driver.a(buart.o)
- .debug_frame   0x00002488       0x54 src/external/driver.a(buart.o)
- .debug_frame   0x000024dc       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x00002520       0x60 src/external/driver.a(buart.o)
- .debug_frame   0x00002580       0x58 src/external/driver.a(buart.o)
- .debug_frame   0x000025d8       0x54 src/external/driver.a(buart.o)
- .debug_frame   0x0000262c       0x54 src/external/driver.a(buart.o)
- .debug_frame   0x00002680       0x44 src/external/driver.a(buart.o)
- .debug_frame   0x000026c4       0x74 src/external/driver.a(cache.o)
- .debug_frame   0x00002738       0x44 src/external/driver.a(cache.o)
- .debug_frame   0x0000277c       0x44 src/external/driver.a(cache.o)
- .debug_frame   0x000027c0       0x44 src/external/driver.a(cache.o)
- .debug_frame   0x00002804       0x44 src/external/driver.a(cache.o)
- .debug_frame   0x00002848       0x4c src/external/driver.a(cache.o)
- .debug_frame   0x00002894       0x50 src/external/driver.a(cache.o)
- .debug_frame   0x000028e4       0x44 src/external/driver.a(cache.o)
- .debug_frame   0x00002928       0x84 src/external/driver.a(clk.o)
- .debug_frame   0x000029ac       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x000029f0       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002a34       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002a78       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002abc       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002b00       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002b44       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002b88       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002bcc       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002c10       0x4c src/external/driver.a(clk.o)
- .debug_frame   0x00002c5c       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00002cac       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00002cfc       0x4c src/external/driver.a(clk.o)
- .debug_frame   0x00002d48       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002d8c       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002dd0       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00002e20       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00002e70       0x4c src/external/driver.a(clk.o)
- .debug_frame   0x00002ebc       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002f00       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002f44       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002f88       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00002fcc       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00003010       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00003054       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00003098       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x000030e8       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x0000312c       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00003170       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x000031b4       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00003204       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00003254       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x00003298       0x44 src/external/driver.a(clk.o)
- .debug_frame   0x000032dc       0x4c src/external/driver.a(clk.o)
- .debug_frame   0x00003328       0x50 src/external/driver.a(clk.o)
- .debug_frame   0x00003378       0x74 src/external/driver.a(gpio.o)
- .debug_frame   0x000033ec       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003430       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003474       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000034b8       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000034fc       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003540       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003584       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x000035d4       0x4c src/external/driver.a(gpio.o)
- .debug_frame   0x00003620       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003664       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000036a8       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000036ec       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003730       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003780       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x000037d0       0x4c src/external/driver.a(gpio.o)
- .debug_frame   0x0000381c       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003860       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000038a4       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000038e8       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x0000392c       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003970       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000039b4       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x000039f8       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003a3c       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003a80       0x4c src/external/driver.a(gpio.o)
- .debug_frame   0x00003acc       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003b10       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003b54       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003b98       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003bdc       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003c20       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003c64       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003ca8       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003cec       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003d30       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003d80       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003dd0       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003e20       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003e70       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003ec0       0x4c src/external/driver.a(gpio.o)
- .debug_frame   0x00003f0c       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003f5c       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00003fa0       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00003ff0       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00004040       0x44 src/external/driver.a(gpio.o)
- .debug_frame   0x00004084       0x4c src/external/driver.a(gpio.o)
- .debug_frame   0x000040d0       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00004120       0x50 src/external/driver.a(gpio.o)
- .debug_frame   0x00004170       0x74 src/external/driver.a(spi_flash.o)
- .debug_frame   0x000041e4       0x44 src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004228       0x44 src/external/driver.a(spi_flash.o)
- .debug_frame   0x0000426c       0x44 src/external/driver.a(spi_flash.o)
- .debug_frame   0x000042b0       0x4c src/external/driver.a(spi_flash.o)
- .debug_frame   0x000042fc       0x4c src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004348       0x54 src/external/driver.a(spi_flash.o)
- .debug_frame   0x0000439c       0x54 src/external/driver.a(spi_flash.o)
- .debug_frame   0x000043f0       0x50 src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004440       0x5c src/external/driver.a(spi_flash.o)
- .debug_frame   0x0000449c       0x54 src/external/driver.a(spi_flash.o)
- .debug_frame   0x000044f0       0x50 src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004540       0x54 src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004594       0x58 src/external/driver.a(spi_flash.o)
- .debug_frame   0x000045ec       0x4c src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004638       0x50 src/external/driver.a(spi_flash.o)
- .debug_frame   0x00004688       0x74 src/external/driver.a(spim.o)
- .debug_frame   0x000046fc       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x00004740       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x00004784       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x000047c8       0x4c src/external/driver.a(spim.o)
- .debug_frame   0x00004814       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x00004858       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x0000489c       0x54 src/external/driver.a(spim.o)
- .debug_frame   0x000048f0       0x54 src/external/driver.a(spim.o)
- .debug_frame   0x00004944       0x50 src/external/driver.a(spim.o)
- .debug_frame   0x00004994       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x000049d8       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x00004a1c       0x4c src/external/driver.a(spim.o)
- .debug_frame   0x00004a68       0x44 src/external/driver.a(spim.o)
- .debug_frame   0x00004aac       0x84 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004b30       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004b74       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004bb8       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004bfc       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004c40       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004c84       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004cc8       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004d0c       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004d58       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004d9c       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004de0       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004e2c       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004e78       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004ec4       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004f10       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004f5c       0x50 src/external/driver.a(wakeup.o)
- .debug_frame   0x00004fac       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00004ff8       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005044       0x50 src/external/driver.a(wakeup.o)
- .debug_frame   0x00005094       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x000050e0       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x0000512c       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005178       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x000051c4       0x50 src/external/driver.a(wakeup.o)
- .debug_frame   0x00005214       0x50 src/external/driver.a(wakeup.o)
- .debug_frame   0x00005264       0x50 src/external/driver.a(wakeup.o)
- .debug_frame   0x000052b4       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x000052f8       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005344       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005390       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x000053d4       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005420       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00005464       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x000054a8       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x000054ec       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005538       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x0000557c       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x000055c0       0x44 src/external/driver.a(wakeup.o)
- .debug_frame   0x00005604       0x4c src/external/driver.a(wakeup.o)
- .debug_frame   0x00005650       0x74 src/external/driver.a(watchdog.o)
- .debug_frame   0x000056c4       0x44 src/external/driver.a(watchdog.o)
- .debug_frame   0x00005708       0x44 src/external/driver.a(watchdog.o)
- .debug_frame   0x0000574c       0x44 src/external/driver.a(watchdog.o)
- .debug_frame   0x00005790       0x4c src/external/driver.a(watchdog.o)
- .debug_frame   0x000057dc       0x4c src/external/driver.a(watchdog.o)
- .debug_frame   0x00005828       0x4c src/external/driver.a(watchdog.o)
- .debug_frame   0x00005874       0x74 src/external/driver.a(timeout.o)
- .debug_frame   0x000058e8       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x0000592c       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x00005970       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x000059b4       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x000059f8       0x4c src/external/driver.a(timeout.o)
- .debug_frame   0x00005a44       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x00005a88       0x54 src/external/driver.a(timeout.o)
- .debug_frame   0x00005adc       0x44 src/external/driver.a(timeout.o)
- .debug_frame   0x00005b20       0x4c src/external/driver.a(timeout.o)
- .debug_frame   0x00005b6c       0x50 src/external/driver.a(timeout.o)
- .debug_frame   0x00005bbc       0x4c src/external/driver.a(timeout.o)
- .debug_frame   0x00005c08       0x4c src/external/driver.a(timeout.o)
- .debug_frame   0x00005c54       0xac /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
- .debug_frame   0x00005d00       0x50 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
- .debug_frame   0x00005d50       0xc4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
- .debug_frame   0x00005e14       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
- .debug_frame   0x00005e38       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
- .debug_frame   0x00005e5c       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
- .debug_frame   0x00005e88       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
- .debug_frame   0x00005ebc       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
- .debug_frame   0x00005ee8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
- .debug_frame   0x00005f08       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
+.debug_frame    0x00000000     0x4ba4
+ .debug_frame   0x00000000      0x8d8 /tmp/ccSMfhTZ.ltrans0.ltrans.o
+ .debug_frame   0x000008d8       0x84 src/external/driver.a(adc.o)
+ .debug_frame   0x0000095c       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x000009a0       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x000009e4       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000a28       0x4c src/external/driver.a(adc.o)
+ .debug_frame   0x00000a74       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000ac4       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000b14       0x44 src/external/driver.a(adc.o)
+ .debug_frame   0x00000b58       0x54 src/external/driver.a(adc.o)
+ .debug_frame   0x00000bac       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000bfc       0x54 src/external/driver.a(adc.o)
+ .debug_frame   0x00000c50       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000ca0       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000cf0       0x4c src/external/driver.a(adc.o)
+ .debug_frame   0x00000d3c       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000d8c       0x50 src/external/driver.a(adc.o)
+ .debug_frame   0x00000ddc       0x54 src/external/driver.a(adc.o)
+ .debug_frame   0x00000e30       0x74 src/external/driver.a(buart.o)
+ .debug_frame   0x00000ea4       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000ee8       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000f2c       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000f70       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00000fb4       0x4c src/external/driver.a(buart.o)
+ .debug_frame   0x00001000       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00001044       0x4c src/external/driver.a(buart.o)
+ .debug_frame   0x00001090       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x000010e4       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x00001128       0x60 src/external/driver.a(buart.o)
+ .debug_frame   0x00001188       0x58 src/external/driver.a(buart.o)
+ .debug_frame   0x000011e0       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x00001234       0x54 src/external/driver.a(buart.o)
+ .debug_frame   0x00001288       0x44 src/external/driver.a(buart.o)
+ .debug_frame   0x000012cc       0x74 src/external/driver.a(cache.o)
+ .debug_frame   0x00001340       0x44 src/external/driver.a(cache.o)
+ .debug_frame   0x00001384       0x44 src/external/driver.a(cache.o)
+ .debug_frame   0x000013c8       0x44 src/external/driver.a(cache.o)
+ .debug_frame   0x0000140c       0x44 src/external/driver.a(cache.o)
+ .debug_frame   0x00001450       0x4c src/external/driver.a(cache.o)
+ .debug_frame   0x0000149c       0x50 src/external/driver.a(cache.o)
+ .debug_frame   0x000014ec       0x44 src/external/driver.a(cache.o)
+ .debug_frame   0x00001530       0x84 src/external/driver.a(clk.o)
+ .debug_frame   0x000015b4       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x000015f8       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x0000163c       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001680       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x000016c4       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001708       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x0000174c       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001790       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x000017d4       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001818       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00001864       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x000018b4       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001904       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00001950       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001994       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x000019d8       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001a28       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001a78       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00001ac4       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001b08       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001b4c       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001b90       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001bd4       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001c18       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001c5c       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001ca0       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001cf0       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001d34       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001d78       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001dbc       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001e0c       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001e5c       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001ea0       0x44 src/external/driver.a(clk.o)
+ .debug_frame   0x00001ee4       0x4c src/external/driver.a(clk.o)
+ .debug_frame   0x00001f30       0x50 src/external/driver.a(clk.o)
+ .debug_frame   0x00001f80       0x74 src/external/driver.a(gpio.o)
+ .debug_frame   0x00001ff4       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002038       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000207c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000020c0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002104       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002148       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000218c       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x000021dc       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00002228       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000226c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000022b0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000022f4       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002338       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002388       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x000023d8       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00002424       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002468       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000024ac       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000024f0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002534       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002578       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000025bc       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002600       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002644       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002688       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x000026d4       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002718       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000275c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000027a0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000027e4       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002828       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x0000286c       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000028b0       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x000028f4       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002938       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002988       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x000029d8       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002a28       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002a78       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002ac8       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00002b14       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002b64       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002ba8       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002bf8       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002c48       0x44 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002c8c       0x4c src/external/driver.a(gpio.o)
+ .debug_frame   0x00002cd8       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002d28       0x50 src/external/driver.a(gpio.o)
+ .debug_frame   0x00002d78       0x74 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002dec       0x44 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002e30       0x44 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002e74       0x44 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002eb8       0x4c src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002f04       0x4c src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002f50       0x54 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002fa4       0x54 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00002ff8       0x50 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00003048       0x5c src/external/driver.a(spi_flash.o)
+ .debug_frame   0x000030a4       0x54 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x000030f8       0x50 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00003148       0x54 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x0000319c       0x58 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x000031f4       0x4c src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00003240       0x50 src/external/driver.a(spi_flash.o)
+ .debug_frame   0x00003290       0x74 src/external/driver.a(spim.o)
+ .debug_frame   0x00003304       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x00003348       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x0000338c       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x000033d0       0x4c src/external/driver.a(spim.o)
+ .debug_frame   0x0000341c       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x00003460       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x000034a4       0x54 src/external/driver.a(spim.o)
+ .debug_frame   0x000034f8       0x54 src/external/driver.a(spim.o)
+ .debug_frame   0x0000354c       0x50 src/external/driver.a(spim.o)
+ .debug_frame   0x0000359c       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x000035e0       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x00003624       0x4c src/external/driver.a(spim.o)
+ .debug_frame   0x00003670       0x44 src/external/driver.a(spim.o)
+ .debug_frame   0x000036b4       0x84 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003738       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x0000377c       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000037c0       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003804       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003848       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x0000388c       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000038d0       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003914       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003960       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000039a4       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000039e8       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003a34       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003a80       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003acc       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003b18       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003b64       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003bb4       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003c00       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003c4c       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003c9c       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003ce8       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003d34       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003d80       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003dcc       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003e1c       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003e6c       0x50 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003ebc       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003f00       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003f4c       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003f98       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00003fdc       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00004028       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x0000406c       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000040b0       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000040f4       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00004140       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x00004184       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x000041c8       0x44 src/external/driver.a(wakeup.o)
+ .debug_frame   0x0000420c       0x4c src/external/driver.a(wakeup.o)
+ .debug_frame   0x00004258       0x74 src/external/driver.a(watchdog.o)
+ .debug_frame   0x000042cc       0x44 src/external/driver.a(watchdog.o)
+ .debug_frame   0x00004310       0x44 src/external/driver.a(watchdog.o)
+ .debug_frame   0x00004354       0x44 src/external/driver.a(watchdog.o)
+ .debug_frame   0x00004398       0x4c src/external/driver.a(watchdog.o)
+ .debug_frame   0x000043e4       0x4c src/external/driver.a(watchdog.o)
+ .debug_frame   0x00004430       0x4c src/external/driver.a(watchdog.o)
+ .debug_frame   0x0000447c       0x74 src/external/driver.a(timeout.o)
+ .debug_frame   0x000044f0       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00004534       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00004578       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x000045bc       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00004600       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x0000464c       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00004690       0x54 src/external/driver.a(timeout.o)
+ .debug_frame   0x000046e4       0x44 src/external/driver.a(timeout.o)
+ .debug_frame   0x00004728       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x00004774       0x50 src/external/driver.a(timeout.o)
+ .debug_frame   0x000047c4       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x00004810       0x4c src/external/driver.a(timeout.o)
+ .debug_frame   0x0000485c       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+ .debug_frame   0x00004888       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_udivmoddi4.o)
+ .debug_frame   0x000048bc       0xac /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_frame   0x00004968       0x50 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_frame   0x000049b8       0xc4 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_frame   0x00004a7c       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_frame   0x00004aa0       0x24 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_frame   0x00004ac4       0x34 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcmp.o)
+ .debug_frame   0x00004af8       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-aeabi_memcpy.o)
+ .debug_frame   0x00004b18       0x2c /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memset.o)
+ .debug_frame   0x00004b44       0x40 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memmove.o)
+ .debug_frame   0x00004b84       0x20 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-strlen-stub.o)
 
 .debug_line_str
-                0x00000000      0x13c
+                0x00000000      0x4c6
  .debug_line_str
-                0x00000000      0x13c /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
-                                 0x98 (size before relaxing)
+                0x00000000      0x146 /tmp/ccv9d5Jd.debug.temp.o
  .debug_line_str
-                0x0000013c       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+                0x00000000       0x9f /tmp/ccgZGtIE.debug.temp.o
  .debug_line_str
-                0x0000013c       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+                0x00000000       0x68 /tmp/ccEOsuMn.debug.temp.o
  .debug_line_str
-                0x0000013c       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+                0x00000000       0x97 /tmp/ccK0c6Hu.debug.temp.o
  .debug_line_str
-                0x0000013c       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+                0x00000000       0x83 /tmp/ccNKQELQ.debug.temp.o
  .debug_line_str
-                0x0000013c       0x93 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                0x00000000       0x70 /tmp/ccDGK5Hl.debug.temp.o
  .debug_line_str
-                0x0000013c       0x97 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+                0x00000000       0x7a /tmp/ccAiHmPn.debug.temp.o
  .debug_line_str
-                0x0000013c       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)
+                0x00000000       0xe3 /tmp/ccGP8L8i.debug.temp.o
+ .debug_line_str
+                0x00000000       0xe5 /tmp/ccbT3LMV.debug.temp.o
+ .debug_line_str
+                0x00000000       0x53 /tmp/ccvTpiLZ.debug.temp.o
+ .debug_line_str
+                0x00000000       0xbc /tmp/ccqpV6qx.debug.temp.o
+ .debug_line_str
+                0x00000000       0xc9 /tmp/ccgOjTL2.debug.temp.o
+ .debug_line_str
+                0x00000000       0xb0 /tmp/cc23InTf.debug.temp.o
+ .debug_line_str
+                0x00000000       0x6f /tmp/cc5ZMV0J.debug.temp.o
+ .debug_line_str
+                0x00000000      0x4c6 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                                 0x93 (size before relaxing)
+ .debug_line_str
+                0x000004c6       0x97 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_dvmd_tls.o)
+ .debug_line_str
+                0x000004c6       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_addsubdf3.o)
+ .debug_line_str
+                0x000004c6       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_muldivdf3.o)
+ .debug_line_str
+                0x000004c6       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_cmpdf2.o)
+ .debug_line_str
+                0x000004c6       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixdfsi.o)
+ .debug_line_str
+                0x000004c6       0x98 /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v7-m/nofp/libgcc.a(_arm_fixunsdfsi.o)
+ .debug_line_str
+                0x000004c6       0x90 /usr/lib/gcc/arm-none-eabi/13.2.1/../../../arm-none-eabi/lib/thumb/v7-m/nofp/libc.a(libc_a-memcpy.o)

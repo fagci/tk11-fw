@@ -21,6 +21,11 @@ uint8_t gFrameBuffer[FRAME_LINES][LCD_WIDTH];
 uint8_t gLineChanged[FRAME_LINES];
 uint8_t gRedrawScreen = TRUE;
 
+/* Копия того, что реально отправлено в LCD: строка не шлётся, если её
+ * содержимое не изменилось (иначе экран обновляется вхолостую). */
+static uint8_t s_lcd_shadow[FRAME_LINES][LCD_WIDTH];
+static bool s_shadow_valid;
+
 /* ── Инициализация GPIO ──────────────────────────────────────────────────── */
 static void gpio_init(void) {
   ClkModuleGateEn(GPIO_CLK_GATE_EN);
@@ -94,6 +99,7 @@ void ST7565_MarkRegionDirty(uint8_t start, uint8_t end) {
 void ST7565_ForceFullRedraw(void) {
   memset(gLineChanged, 1, sizeof(gLineChanged));
   gRedrawScreen = TRUE;
+  s_shadow_valid = FALSE;
 }
 
 void ST7565_FillScreen(uint8_t value) {
@@ -102,13 +108,18 @@ void ST7565_FillScreen(uint8_t value) {
 }
 
 void ST7565_Blit(void) {
-  uint8_t any = FALSE;
-  for (uint8_t l = 0; l < FRAME_LINES; l++)
-    if (gLineChanged[l]) {
-      any = TRUE;
+  bool send = FALSE;
+  for (uint8_t l = 0; l < FRAME_LINES; l++) {
+    if (!gLineChanged[l])
+      continue;
+    if (!s_shadow_valid ||
+        memcmp(gFrameBuffer[l], s_lcd_shadow[l], LCD_WIDTH) != 0) {
+      send = TRUE;
       break;
     }
-  if (!any) {
+  }
+  if (!send) {
+    memset(gLineChanged, 0, sizeof(gLineChanged));
     gRedrawScreen = FALSE;
     return;
   }
@@ -116,19 +127,30 @@ void ST7565_Blit(void) {
   SPI_SelectChip(SPI_LCD);
   for (uint8_t l = 0; l < FRAME_LINES; l++) {
     if (gLineChanged[l]) {
-      flush_line(l);
+      if (!s_shadow_valid ||
+          memcmp(gFrameBuffer[l], s_lcd_shadow[l], LCD_WIDTH) != 0) {
+        flush_line(l);
+        memcpy(s_lcd_shadow[l], gFrameBuffer[l], LCD_WIDTH);
+      }
       gLineChanged[l] = FALSE;
     }
   }
   SPI_DeselectAll();
+  s_shadow_valid = TRUE;
   gRedrawScreen = FALSE;
 }
 
 void ST7565_BlitLine(unsigned line) {
   if (line >= FRAME_LINES || !gLineChanged[line])
     return;
+  if (s_shadow_valid &&
+      memcmp(gFrameBuffer[line], s_lcd_shadow[line], LCD_WIDTH) == 0) {
+    gLineChanged[line] = FALSE;
+    return;
+  }
   SPI_SelectChip(SPI_LCD);
   flush_line(line);
+  memcpy(s_lcd_shadow[line], gFrameBuffer[line], LCD_WIDTH);
   SPI_DeselectAll();
   gLineChanged[line] = FALSE;
 }
@@ -187,3 +209,25 @@ void ST7565_Init(void) {
 
   ST7565_SetContrast(10);
 }
+
+/* Подсветка на A12: пинмукс SPIM сбивает настройку, поэтому каждый раз
+ * заново переводим пин в GPIO-выход. */
+static bool s_backlight;
+
+void ST7565_Backlight(bool on) {
+  GpioClrRegBits(GPIO_A_IE, GPIOA12);
+  GpioSetRegBits(GPIO_A_OE, GPIOA12);
+  GpioClrRegBits(GPIO_A_OUTDS, GPIOA12);
+  if (on)
+    GpioSetRegBits(GPIO_A_OUT, GPIOA12);
+  else
+    GpioClrRegBits(GPIO_A_OUT, GPIOA12);
+  s_backlight = on;
+}
+
+bool ST7565_BacklightToggle(void) {
+  ST7565_Backlight(!s_backlight);
+  return s_backlight;
+}
+
+bool ST7565_BacklightState(void) { return s_backlight; }

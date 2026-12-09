@@ -13,6 +13,10 @@ extern uint8_t gLineChanged[FRAME_LINES];
 extern uint8_t gRedrawScreen;
 
 void ST7565_Init(void);
+/* Подсветка: on=true включает (A12 high). По умолчанию выключена. */
+void ST7565_Backlight(bool on);
+bool ST7565_BacklightToggle(void);
+bool ST7565_BacklightState(void);
 void ST7565_Blit(void);
 void ST7565_BlitLine(unsigned line);
 void ST7565_FillScreen(uint8_t value);

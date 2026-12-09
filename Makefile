@@ -8,14 +8,18 @@ SIZE     = $(TOOLCHAIN)size
 
 CPU      = -mcpu=cortex-m3 -mthumb
 
-CFLAGS   = $(CPU) -O2 -Wall -Wextra -std=c11
+# -Os обязателен: бутлоадер 6.00.01 не запускает слишком большой образ.
+# Проверено: -O2 со сканером дал 0x7770 — рация оставалась в update-режиме;
+# -Os + LTO дают 0x68F8 (сканер, списки, ввод границ) и стартует.
+# Держать firmware.bin < 0x7000.
+CFLAGS   = $(CPU) -Os -flto -Wall -Wextra -std=c11
 CFLAGS += -Werror=redundant-decls
 CFLAGS  += -ffunction-sections -fdata-sections
 CFLAGS  += -g
 
 ASFLAGS  = $(CPU) -x assembler-with-cpp
 
-LDFLAGS  = $(CPU) -T linker.ld -nostartfiles
+LDFLAGS  = $(CPU) -flto -T linker.ld -nostartfiles
 LDFLAGS += -Wl,--gc-sections
 # INCLUDE abs_regs.ld ищется в cwd; -L. для надёжности
 LDFLAGS += -L.

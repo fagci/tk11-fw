@@ -6,6 +6,8 @@
 #include "../misc.h"
 #include "../ui/graphics.h"
 #include "radio.h"
+#include "scan.h"
+#include "torch.h"
 
 /* Ввод частоты в стиле rt860-fw (NumVal из rt880): цифры — мегагерцы,
  * точка ставится автоматически при переполнении целой части либо вручную
@@ -17,6 +19,7 @@
 static const uint32_t POW10[] = {1, 10, 100, 1000, 10000, 100000};
 
 static bool s_edit;
+static bool s_side2_pending;
 static char s_buf[12];
 static uint8_t s_len;
 static uint8_t s_frac;
@@ -152,7 +155,7 @@ static void edit_confirm(void) {
   }
 
   uint32_t f = edit_value();
-  if (f < 150u * KHZ || f > EDIT_MAX_INT * MHZ) {
+  if (f > EDIT_MAX_INT * MHZ) {
     set_msg("RANGE");
     return;
   }
@@ -195,6 +198,22 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
 }
 
 void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
+  /* Долгая 5 — двухприёмниковый сканер; короткое нажатие остаётся цифрой. */
+  if (event == KEY_EVENT_HOLD && key == KEY_5) {
+    if (s_edit)
+      edit_abort();
+    if (!SCAN_Start())
+      set_msg("SCAN 136-470");
+    return;
+  }
+
+  /* Долгая SIDE2 — фонарь; короткое нажатие (по отпусканию) — шумодав RX1. */
+  if (event == KEY_EVENT_HOLD && key == KEY_SIDE2) {
+    s_side2_pending = false;
+    set_msg(TORCH_Toggle() ? "TORCH ON" : "TORCH OFF");
+    return;
+  }
+
   if (s_edit) {
     handle_edit_key(key, event);
     return;
@@ -211,8 +230,17 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     RADIO_ToggleSquelch(0);
     return;
   }
+  /* SIDE2: короткое — шумодав RX1, долгое — подсветка (см. выше), поэтому
+     шумодав переключаем только на отпускании, если долгого нажатия не было. */
   if (event == KEY_EVENT_PRESS && key == KEY_SIDE2) {
-    RADIO_ToggleSquelch(1);
+    s_side2_pending = true;
+    return;
+  }
+  if (event == KEY_EVENT_RELEASE && key == KEY_SIDE2) {
+    if (s_side2_pending) {
+      s_side2_pending = false;
+      RADIO_ToggleSquelch(1);
+    }
     return;
   }
 
@@ -224,6 +252,10 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
       RADIO_NextStep(-1);
     else if (event == KEY_EVENT_HOLD && key == KEY_AB)
       RADIO_NextBandwidth(); /* длинное A/B — полоса ПЧ */
+    else if (event == KEY_EVENT_HOLD && key == KEY_VM) {
+      RADIO_ToggleRssiUpdates();
+      set_msg(RADIO_RssiUpdatesEnabled() ? "RSSI ON" : "RSSI OFF");
+    }
     return;
   }
 
@@ -298,7 +330,8 @@ void VFO_Render(void) {
   else if (s_edit)
     PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz");
   else
-    PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=FILT A/B=VFO");
+    PrintSmallEx(0, 62, POS_L, C_FILL, "%s",
+                 RADIO_RssiUpdatesEnabled() ? "5=SCAN A/B=VFO" : "RSSI OFF");
 
   PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "%s",
                s_edit ? "MENU=OK" : "SIDE=SQL");

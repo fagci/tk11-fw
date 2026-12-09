@@ -19,7 +19,7 @@ typedef struct {
  * подсказки модуляции/шага при прямом вводе и имени диапазона. Фильтр
  * переднего плана теперь выбирается вручную (BAND). */
 static const Band BANDS[] = {
-    {"SW/MW", 150u * KHZ, 1800u * KHZ, 3, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
+    {"SW/MW", 0u, 1800u * KHZ, 3, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
     {"1.8-18M", 1800u * KHZ, 18000u * KHZ, 5, RADIO_MOD_AM,
      BK4819_FILTER_BW_6k},
     {"18-32M", 18u * MHZ, 32u * MHZ, 5, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
@@ -46,7 +46,7 @@ static const Band BANDS[] = {
 };
 
 #define BAND_COUNT ((uint8_t)ARRAY_SIZE(BANDS))
-#define F10_MIN (150u * KHZ)
+#define F10_MIN 0u
 #define F10_MAX (1300u * MHZ)
 
 static const uint32_t STEP_F10[] = {2,     5,     50,    100,   250,
@@ -75,6 +75,7 @@ Vfo gVfo[2];
 uint8_t gActiveVfo;
 
 static uint16_t s_rssi_raw[2];
+static bool s_rssi_updates = true;
 
 /* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
  * в единицах 10 Гц; сток инициализирует её значением 0x20A760 (21.4 МГц).
@@ -381,6 +382,10 @@ bool RADIO_TuneTo(uint32_t f10) {
   return true;
 }
 
+void RADIO_ToggleRssiUpdates(void) { s_rssi_updates = !s_rssi_updates; }
+
+bool RADIO_RssiUpdatesEnabled(void) { return s_rssi_updates; }
+
 void RADIO_Poll(void) {
   BK4819_SelectReceiver(0);
   s_rssi_raw[0] = BK4819_GetRSSI();
@@ -394,6 +399,53 @@ void RADIO_Poll(void) {
   BK4819_SelectReceiver(gActiveVfo);
 }
 
+/* --- Сканер: быстрые операции с отдельным трактом ----------------------- */
+
+void RADIO_VfoTune(uint8_t vfo, uint32_t f10) {
+  if (vfo > 1u)
+    return;
+  gVfo[vfo].f10 = f10;
+  BK4819_SelectReceiver(vfo);
+  /* Импульс VCO-калибровки без выключения приёма (как TuneTo(f,false) в
+     rt880/rt860): PLL успевает перестроиться за короткую выдержку скана. */
+  BK4819_TuneTo(f10, false);
+}
+
+void RADIO_VfoSetAudio(uint8_t vfo, bool on) {
+  if (vfo > 1u)
+    return;
+  gVfo[vfo].sql_open = on;
+  BK4819_SelectReceiver(vfo);
+  if (on) {
+    BK4819_ToggleAFDAC(true);
+    BK4819_SetAF(BK4819_AF_FM);
+  } else {
+    BK4819_SetAF(BK4819_AF_MUTE);
+  }
+}
+
+uint16_t RADIO_VfoRssi(uint8_t vfo) {
+  if (vfo > 1u)
+    return 0;
+  BK4819_SelectReceiver(vfo);
+  s_rssi_raw[vfo] = BK4819_GetRSSI();
+  return s_rssi_raw[vfo];
+}
+
+bool RADIO_ScanRange(uint32_t f10, uint32_t *start, uint32_t *end,
+                     uint8_t *step_idx, uint8_t *filter) {
+  int8_t b = band_for_freq(f10);
+  /* RX0 умеет только 150/430, поэтому сканируем диапазоны, где оба
+     приёмника работают с одним фильтром: 136-174 и 174-470 МГц. */
+  if (b < 5 || b > 8)
+    return false;
+  *start = BANDS[b].start;
+  *end = BANDS[b].end;
+  *step_idx = BANDS[b].step;
+  *filter = (b == 5) ? RF_150 : RF_430;
+  return true;
+}
+
 uint16_t RADIO_RssiRawAt(uint8_t i) { return i <= 1u ? s_rssi_raw[i] : 0; }
 
 int16_t RADIO_RssiDbmAt(uint8_t i) { return Rssi2DBm(s_rssi_raw[i]); }
@@ -403,6 +455,12 @@ uint32_t RADIO_Freq(void) { return gVfo[gActiveVfo].f10; }
 uint32_t RADIO_StepF10(void) {
   return STEP_F10[gVfo[gActiveVfo].step];
 }
+
+uint32_t RADIO_StepF10At(uint8_t step) {
+  return step < STEP_COUNT ? STEP_F10[step] : 0;
+}
+
+uint8_t RADIO_StepCount(void) { return STEP_COUNT; }
 
 const char *RADIO_BandName(void) {
   int8_t b = band_for_freq(gVfo[gActiveVfo].f10);

@@ -1,4 +1,6 @@
 #include "app/radio.h"
+#include "app/scan.h"
+#include "app/torch.h"
 #include "app/vfo.h"
 #include "cache.h"
 #include "clk.h"
@@ -14,7 +16,7 @@
 #include "uart.h"
 #include "watchdog.h"
 
-#define RSSI_PERIOD_MS 200
+#define RSSI_PERIOD_MS 500
 #define CAL_ADDR 0x090000u
 #define CAL_LEN 0x11000u
 
@@ -45,7 +47,10 @@ static void cal_dump(void) {
 }
 
 static void on_key(KEY_Code_t key, KEY_State_t event) {
-  VFO_HandleKey(key, event);
+  if (SCAN_IsActive())
+    SCAN_HandleKey(key, event);
+  else
+    VFO_HandleKey(key, event);
   g_ui_dirty = true;
 }
 
@@ -76,11 +81,12 @@ int main(void) {
   ST7565_Init();
   debug_println("[tk11] lcd init ok");
 
-  GpioClrRegBits(GPIO_A_IE, GPIOA12);
-  GpioSetRegBits(GPIO_A_OE, GPIOA12);
-  GpioClrRegBits(GPIO_A_OUTDS, GPIOA12);
-  GpioSetRegBits(GPIO_A_OUT, GPIOA12);
+  ST7565_Backlight(true);
   debug_println("[tk11] backlight on");
+
+  /* Фонарь (GPIOC14) по умолчанию погашен. */
+  TORCH_Init();
+  debug_println("[tk11] torch off");
 
   /* AUDIO_PA_EN: GPIO_C11 (pin 48) — включает аудио-усилитель. */
   GpioClrRegBits(GPIO_C_IE, GPIOC11);
@@ -110,12 +116,20 @@ int main(void) {
 
   g_ui_dirty = true;
   uint32_t next_rssi = systick_ms();
+  uint32_t next_scan_draw = 0;
 
   for (;;) {
     keyboard_poll();
 
     uint32_t now = systick_ms();
-    if ((int32_t)(now - next_rssi) >= 0) {
+    if (SCAN_IsActive()) {
+      SCAN_Update();
+      if ((int32_t)(now - next_scan_draw) >= 0) {
+        next_scan_draw = now + 100u;
+        g_ui_dirty = true;
+      }
+    } else if (RADIO_RssiUpdatesEnabled() &&
+               (int32_t)(now - next_rssi) >= 0) {
       next_rssi = now + RSSI_PERIOD_MS;
       RADIO_Poll();
       g_ui_dirty = true;
@@ -123,7 +137,10 @@ int main(void) {
 
     if (g_ui_dirty) {
       g_ui_dirty = false;
-      VFO_Render();
+      if (SCAN_IsActive())
+        SCAN_Render();
+      else
+        VFO_Render();
     }
   }
 }

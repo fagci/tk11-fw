@@ -53,11 +53,24 @@ void RADIO_ToggleSquelch(uint8_t vfo);
 bool RADIO_TuneTo(uint32_t f10);
 
 void RADIO_Poll(void);
+/* Отключение периодического опроса RSSI и перерисовки экрана. */
+void RADIO_ToggleRssiUpdates(void);
+bool RADIO_RssiUpdatesEnabled(void);
 uint16_t RADIO_RssiRawAt(uint8_t vfo);
 int16_t RADIO_RssiDbmAt(uint8_t vfo);
 
+/* Сканер: управление отдельным трактом без полного RADIO_Apply(). */
+void RADIO_VfoTune(uint8_t vfo, uint32_t f10);
+void RADIO_VfoSetAudio(uint8_t vfo, bool on);
+uint16_t RADIO_VfoRssi(uint8_t vfo);
+/* Границы/шаг/фильтр текущего диапазона для сканирования (только 136-470 МГц). */
+bool RADIO_ScanRange(uint32_t f10, uint32_t *start, uint32_t *end,
+                     uint8_t *step_idx, uint8_t *filter);
+
 uint32_t RADIO_Freq(void);
 uint32_t RADIO_StepF10(void);
+uint32_t RADIO_StepF10At(uint8_t step);
+uint8_t RADIO_StepCount(void);
 
 const char *RADIO_BandName(void);
 const char *RADIO_ModName(uint8_t mod);
