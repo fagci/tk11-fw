@@ -109,10 +109,11 @@ static int8_t parse_filter(const char *s) {
 }
 
 static void help(void) {
-  debug_println("? t m ta tb f s d c g r");
+  debug_println("? t m ta tb k v md f s d c g n r");
   debug_println("ta 433.5 / tb 145.5 tune");
   debug_println("s lo hi stepkHz  sweep");
   debug_println("d us c ms g n  tune scan");
+  debug_println("scan p  start/stop, state");
   debug_println("r rpt  flash  reset");
 }
 
@@ -167,6 +168,57 @@ static void exec(char *line) {
       t_setup(false);
   } else if (eq(c, "m")) {
     t_setup(true);
+  } else if (eq(c, "k")) {
+    char *a = next_tok(&p);
+    if (!TEST_Active())
+      t_setup(false);
+    if (TEST_Active())
+      TEST_RetuneCal(parse_vfo(a));
+  } else if (eq(c, "v")) {
+    char *a = next_tok(&p);
+    uint32_t f = parse_f10(a);
+    if (!a) {
+      debug_println("[!] v <MHz>");
+      return;
+    }
+    if (TEST_Active())
+      TEST_Exit();
+    if (!RADIO_TuneTo(f)) {
+      debug_println("[!] freq out of range");
+      return;
+    }
+    RADIO_Poll();
+    for (uint8_t i = 0; i < 2u; i++) {
+      debug_putc(i ? 'B' : 'A');
+      debug_putc(' ');
+      debug_f10(gVfo[i].f10);
+      debug_print(" r=");
+      debug_u32(RADIO_RssiRawAt(i));
+      debug_print(" n=");
+      debug_u32(RADIO_NoiseAt(i));
+      debug_print(" g=");
+      debug_u32(RADIO_GlitchAt(i));
+      debug_println("");
+    }
+  } else if (eq(c, "md")) {
+    char *a = next_tok(&p);
+    uint8_t m = RADIO_MOD_FM;
+    if (eq(a, "am"))
+      m = RADIO_MOD_AM;
+    else if (eq(a, "usb"))
+      m = RADIO_MOD_USB;
+    else if (eq(a, "lsb"))
+      m = RADIO_MOD_LSB;
+    else if (!eq(a, "fm")) {
+      debug_println("[!] md am|fm|usb|lsb");
+      return;
+    }
+    if (TEST_Active())
+      TEST_Exit();
+    gVfo[gActiveVfo].mod = m;
+    RADIO_Apply();
+    debug_print("[md] ");
+    debug_println(RADIO_ModName(m));
   } else if (eq(c, "ta") || eq(c, "tb")) {
     char *a = next_tok(&p);
     if (!a) {
@@ -221,6 +273,21 @@ static void exec(char *line) {
     debug_print("[t] margin ");
     debug_u32(TEST_Margin());
     debug_println("");
+  } else if (eq(c, "n")) {
+    SCAN_SetNoiseMargin((uint8_t)parse_u32(next_tok(&p)));
+    debug_print("[t] noise margin ");
+    debug_u32(SCAN_NoiseMargin());
+    debug_println("");
+  } else if (eq(c, "scan")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (SCAN_IsActive())
+      SCAN_Stop();
+    else
+      SCAN_Start();
+    debug_println(SCAN_IsActive() ? "[scan] on" : "[scan] off");
+  } else if (eq(c, "p")) {
+    SCAN_PrintState();
   } else if (eq(c, "r")) {
     TEST_SetReport(!TEST_Report());
   } else if (eq(c, "flash")) {

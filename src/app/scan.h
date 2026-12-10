@@ -4,8 +4,9 @@
 #include "../driver/keyboard.h"
 #include "type.h"
 
-/* Мультидиапазонный сканер: RX0/A и RX1/B независимо сканируют назначенные
- * диапазоны; один выбранный диапазон делится пополам. */
+/* Мультидиапазонный сканер: каналы всех выбранных диапазонов делятся между
+ * RX0/A и RX1/B подряд (v, v+2, ...), поэтому оба тракта нагружены равномерно
+ * независимо от числа диапазонов. */
 bool SCAN_Start(void);
 void SCAN_Stop(void);
 void SCAN_Capture(void);
@@ -20,12 +21,17 @@ void SCAN_HandleKey(KEY_Code_t key, KEY_State_t event);
 void SCAN_Render(void);
 
 /* Тюнинг сканера (из UART-консоли): выдержка на частоте, пауза до
- * подтверждения, запас над плавающим порогом. */
+ * подтверждения, запас RSSI над плавающим порогом и запас шумодава
+ * относительно плавающего шума. */
 uint32_t SCAN_Dwell(void);
 uint32_t SCAN_Confirm(void);
 uint16_t SCAN_Margin(void);
+uint8_t SCAN_NoiseMargin(void);
 void SCAN_SetDwell(uint32_t us);
 void SCAN_SetConfirm(uint32_t ms);
 void SCAN_SetMargin(uint16_t m);
+void SCAN_SetNoiseMargin(uint8_t m);
+/* Диагностика состояния сканера в UART (команда `p`). */
+void SCAN_PrintState(void);
 
 #endif /* APP_SCAN_H */

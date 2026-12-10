@@ -7,7 +7,7 @@
  * Имена можно будет менять текстовым редактором позже. */
 static ScanBand s_bands[BAND_LIST_MAX] = {
     {"AIR", 108u * MHZ, 136u * MHZ, 11u, false},
-    {"VHF", 136u * MHZ, 174u * MHZ, 11u, true},
+    {"VHF", 136u * MHZ, 174u * MHZ, 10u, true},
     {"LOW", 174u * MHZ, 350u * MHZ, 11u, false},
     {"350", 350u * MHZ, 400u * MHZ, 11u, false},
     {"UHF", 400u * MHZ, 470u * MHZ, 11u, true},

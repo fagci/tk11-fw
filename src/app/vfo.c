@@ -255,8 +255,6 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     else if (event == KEY_EVENT_HOLD && key == KEY_VM) {
       RADIO_ToggleRssiUpdates();
       set_msg(RADIO_RssiUpdatesEnabled() ? "RSSI ON" : "RSSI OFF");
-    } else if (event == KEY_EVENT_HOLD && key == KEY_BAND) {
-      RADIO_NextFilter(+1); /* длинное BAND — фильтр активного VFO */
     }
     return;
   }

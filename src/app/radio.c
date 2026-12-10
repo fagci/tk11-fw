@@ -3,7 +3,8 @@
 #include "../driver/bk4819.h"
 #include "../driver/debug.h"
 #include "../helper/measurements.h"
-#include "../misc.h"
+#include "delay.h"
+#include "misc.h"
 #include "spi_flash.h"
 
 typedef struct {
@@ -244,6 +245,10 @@ static void apply_hf(uint32_t hf_f10) {
 
 /* Полная настройка обоих трактов с учётом КВ-режима. */
 static void radio_apply(void) {
+  /* Ручной выбор RF-фильтра убран: фильтр всегда по частоте. */
+  gVfo[0].filter = RADIO_ScanFilter(0, gVfo[0].f10);
+  gVfo[1].filter = RADIO_ScanFilter(1, gVfo[1].f10);
+
   if (is_hf_active()) {
     if (!s_hf_active)
       debug_hex("[hf] lo_f10", gVfo[gActiveVfo].f10 + s_hf_if_f10);
@@ -414,8 +419,11 @@ void RADIO_VfoTune(uint8_t vfo, uint32_t f10) {
     return;
   gVfo[vfo].f10 = f10;
   BK4819_SelectReceiver(vfo);
-  /* Импульс VCO-калибровки без выключения приёма (как TuneTo(f,false) в
-     rt880/rt860): PLL успевает перестроиться за короткую выдержку скана. */
+  /* BK4819 требует импульс VCO-калибровки (REG_30) на КАЖДОЙ перестройке:
+   * после SetFrequency без него PLL остаётся на старой калибровке и тракт
+   * глохнет уже при уходе на 0.2 МГц (проверено на 432→432.2: RSSI 95
+   * вместо 193, даже через 0.5 с). Раньше здесь был только SetFrequency
+   * ради скорости — из-за этого УВЧ-скан не видел сигналы. */
   BK4819_TuneTo(f10, false);
 }
 
@@ -506,16 +514,33 @@ void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx, uint8_t filter) {
 }
 
 uint8_t RADIO_ScanFilter(uint8_t vfo, uint32_t f10) {
-  /* Всё выше 118 МГц — только через F430 (широкий ФНЧ). */
-  if (f10 > 118u * MHZ)
-    return RF_430;
+  /* Автофильтр по частоте для каждого тракта.
+   * RX0 умеет только 150/430, причём F430 (широкий ФНЧ) на этой плате
+   * выигрывает у узкого F150 почти везде: F150 без калибровки варикапов
+   * даёт провал на 145 и режет 18..118. Поэтому RX0 — всегда F430
+   * (для КВ <18 МГц биты REG_33 всё равно задаёт apply_hf()). */
   if (vfo == 0u)
-    return RF_150;
+    return RF_430;
+
+  /* RX1 (BK4819N) — полный набор. Границы сняты генератором tinySA
+   * (FM, -75 дБм на входе, RSSI после VCO-калибровки): 600 лучше всего
+   * держит 32..255, 50 — 255..590, 600 — 590..760, 800 — 760..900,
+   * 50 — 900..1150, 800 — 1150..1300. */
   if (f10 < 1800u * KHZ)
     return RF_SW_MW;
   if (f10 < 32u * MHZ)
     return RF_30;
-  return RF_50;
+  if (f10 < 255u * MHZ)
+    return RF_600;
+  if (f10 < 590u * MHZ)
+    return RF_50;
+  if (f10 < 760u * MHZ)
+    return RF_600;
+  if (f10 < 900u * MHZ)
+    return RF_800;
+  if (f10 < 1150u * MHZ)
+    return RF_50;
+  return RF_800;
 }
 
 uint16_t RADIO_RssiRawAt(uint8_t i) { return i <= 1u ? s_rssi_raw[i] : 0; }

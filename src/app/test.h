@@ -18,6 +18,7 @@ void TEST_Render(void);
 void TEST_HandleKey(KEY_Code_t key, KEY_State_t event);
 
 void TEST_Tune(uint8_t vfo, uint32_t f10);
+void TEST_RetuneCal(uint8_t vfo);
 void TEST_Measure(uint8_t vfo, bool print);
 void TEST_SetFilter(uint8_t vfo, int8_t filter); /* -1: авто по частоте */
 void TEST_SetReport(bool on);

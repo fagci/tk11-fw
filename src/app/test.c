@@ -91,21 +91,31 @@ void TEST_Tune(uint8_t vfo, uint32_t f10) {
   s_dirty = true;
 }
 
+/* Точная перестройка: с импульсом VCO-калибровки, как в apply_rx().
+ * Нужна для замеров на УВЧ, где одного SetFrequency недостаточно. */
+void TEST_RetuneCal(uint8_t vfo) {
+  if (vfo > 1u)
+    return;
+  BK4819_SelectReceiver(vfo);
+  BK4819_TuneTo(gVfo[vfo].f10, false);
+  delay_ms(2);
+  TEST_Measure(vfo, true);
+}
+
 void TEST_SetFilter(uint8_t vfo, int8_t filter) {
   if (vfo > 1u)
     return;
   if (filter < 0) {
-    if (s_filter[vfo] != RADIO_ScanFilter(vfo, gVfo[vfo].f10)) {
-      s_filter[vfo] = RADIO_ScanFilter(vfo, gVfo[vfo].f10);
-      gVfo[vfo].filter = s_filter[vfo];
-      RADIO_VfoSetFilter(vfo, s_filter[vfo]);
+    uint8_t want = RADIO_ScanFilter(vfo, gVfo[vfo].f10);
+    if (s_filter[vfo] != want) {
+      s_filter[vfo] = want;
+      RADIO_VfoSetFilter(vfo, want);
     }
     return;
   }
   if (filter >= RF_COUNT || s_filter[vfo] == (uint8_t)filter)
     return;
   s_filter[vfo] = (uint8_t)filter;
-  gVfo[vfo].filter = s_filter[vfo];
   RADIO_VfoSetFilter(vfo, s_filter[vfo]);
   s_dirty = true;
 }
