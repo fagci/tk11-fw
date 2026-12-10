@@ -28,6 +28,28 @@
 #define NOISE_SQ 46u
 #define DEFAULT_STEP_IDX 11u
 
+/* Тюнинг через UART (console.c): выдержка на частоте, пауза перед
+ * подтверждением и запас над плавающим порогом. */
+static uint32_t s_dwell_us = DWELL_US;
+static uint32_t s_confirm_ms = CONFIRM_MS;
+static uint16_t s_margin = SCAN_MARGIN;
+
+uint32_t SCAN_Dwell(void) { return s_dwell_us; }
+uint32_t SCAN_Confirm(void) { return s_confirm_ms; }
+uint16_t SCAN_Margin(void) { return s_margin; }
+void SCAN_SetDwell(uint32_t us) {
+  if (us >= 50u && us <= 50000u)
+    s_dwell_us = us;
+}
+void SCAN_SetConfirm(uint32_t ms) {
+  if (ms >= 10u && ms <= 2000u)
+    s_confirm_ms = ms;
+}
+void SCAN_SetMargin(uint16_t m) {
+  if (m <= 128u)
+    s_margin = m;
+}
+
 #define EDIT_MAX_INT 1300u
 #define EDIT_MAX_FRAC 5u
 
@@ -220,7 +242,7 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
   }
   rx_apply_filter(r, vfo);
   RADIO_VfoTune(vfo, r->f);
-  __udelay(DWELL_US);
+  __udelay(s_dwell_us);
 
   uint16_t rssi = RADIO_VfoRssi(vfo);
   r->rssi = rssi;
@@ -236,10 +258,10 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
 
   if (!r->floor)
     r->floor = rssi;
-  if (rssi >= (uint16_t)(r->floor + SCAN_MARGIN)) {
+  if (rssi >= (uint16_t)(r->floor + s_margin)) {
     /* Кандидат: остаёмся на частоте, через 55 мс проверим noise/glitch. */
     r->pending = true;
-    r->confirm_at = systick_ms() + CONFIRM_MS;
+    r->confirm_at = systick_ms() + s_confirm_ms;
     return;
   }
 
@@ -864,8 +886,8 @@ static void render_scan(void) {
   PrintSmallEx(0, 52, POS_L, C_FILL, "N%u/%u G%u/%u H%u", s_rx[0].noise,
                s_rx[1].noise, s_rx[0].glitch, s_rx[1].glitch, s_hits);
   PrintSmallEx(0, 57, POS_L, C_FILL, "R%u/%u T%u/%u", s_rx[0].rssi,
-               s_rx[1].rssi, (unsigned)(s_rx[0].floor + SCAN_MARGIN),
-               (unsigned)(s_rx[1].floor + SCAN_MARGIN));
+               s_rx[1].rssi, (unsigned)(s_rx[0].floor + s_margin),
+               (unsigned)(s_rx[1].floor + s_margin));
   PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=BND *=LOOT 5=STOP");
   ST7565_Blit();
 }

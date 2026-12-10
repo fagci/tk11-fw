@@ -1,6 +1,8 @@
+#include "app/console.h"
 #include "app/loot.h"
 #include "app/radio.h"
 #include "app/scan.h"
+#include "app/test.h"
 #include "app/torch.h"
 #include "app/vfo.h"
 #include "cache.h"
@@ -48,7 +50,9 @@ static void cal_dump(void) {
 }
 
 static void on_key(KEY_Code_t key, KEY_State_t event) {
-  if (LOOT_IsActive())
+  if (TEST_Active())
+    TEST_HandleKey(key, event);
+  else if (LOOT_IsActive())
     LOOT_HandleKey(key, event);
   else if (SCAN_UiActive())
     SCAN_HandleKey(key, event);
@@ -113,6 +117,9 @@ int main(void) {
   if (keyboard_is_pressed(KEY_STAR))
     cal_dump();
 
+  /* UART RX: после keyboard_init(), иначе A24 останется GPIO. */
+  CONSOLE_Init();
+
   RADIO_Init();
   RADIO_Poll();
   debug_println("[tk11] vfo ready");
@@ -124,9 +131,14 @@ int main(void) {
 
   for (;;) {
     keyboard_poll();
+    CONSOLE_Poll();
 
     uint32_t now = systick_ms();
-    if (LOOT_IsActive()) {
+    if (TEST_Active()) {
+      TEST_Update();
+      if (TEST_TakeDirty())
+        g_ui_dirty = true;
+    } else if (LOOT_IsActive()) {
       if (RADIO_RssiUpdatesEnabled() && (int32_t)(now - next_rssi) >= 0) {
         next_rssi = now + RSSI_PERIOD_MS;
         RADIO_Poll();
@@ -159,7 +171,9 @@ int main(void) {
 
     if (g_ui_dirty) {
       g_ui_dirty = false;
-      if (LOOT_IsActive())
+      if (TEST_Active())
+        TEST_Render();
+      else if (LOOT_IsActive())
         LOOT_Render();
       else if (SCAN_UiActive())
         SCAN_Render();

@@ -19,4 +19,13 @@ bool SCAN_TakeDirty(void);
 void SCAN_HandleKey(KEY_Code_t key, KEY_State_t event);
 void SCAN_Render(void);
 
+/* Тюнинг сканера (из UART-консоли): выдержка на частоте, пауза до
+ * подтверждения, запас над плавающим порогом. */
+uint32_t SCAN_Dwell(void);
+uint32_t SCAN_Confirm(void);
+uint16_t SCAN_Margin(void);
+void SCAN_SetDwell(uint32_t us);
+void SCAN_SetConfirm(uint32_t ms);
+void SCAN_SetMargin(uint16_t m);
+
 #endif /* APP_SCAN_H */
