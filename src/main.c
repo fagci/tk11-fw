@@ -63,10 +63,14 @@ static void on_key(KEY_Code_t key, KEY_State_t event) {
 
 static void keyboard_poll(void) {
   uint32_t now = systick_ms();
+  /* Матрицу сканируем каждый цикл: частота скана уходит в десятки кГц,
+   * комбинационные составляющие — выше звука (на 100 Гц был слышен «жжж»).
+   * PTT-ADC (SAR) — раз в 1 мс, он тяжёлый. */
+  keyboard_scan(now);
   if (now == g_last_keyboard_ms)
     return;
   g_last_keyboard_ms = now;
-  keyboard_tick(now);
+  keyboard_ptt(now);
 }
 
 void BUART_Handler(void) {
@@ -127,7 +131,6 @@ int main(void) {
   g_ui_dirty = true;
   uint32_t next_rssi = systick_ms();
   uint32_t next_scan_draw = 0;
-  uint32_t scan_loops = 0;
 
   for (;;) {
     keyboard_poll();
@@ -150,11 +153,6 @@ int main(void) {
       now = systick_ms();
       if ((int32_t)(now - next_scan_draw) >= 0) {
         next_scan_draw = now + 500u;
-        redraw = true;
-      }
-      /* Страховка, если SysTick почему-то не двигает таймер. */
-      if (++scan_loops >= 256u) {
-        scan_loops = 0u;
         redraw = true;
       }
       if (redraw) {

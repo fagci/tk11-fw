@@ -128,6 +128,11 @@ void SPI_Init(void) {
   /* MOSI=A21, CLK=A20, MISO=A19 */
   GpioSpimIoConfig(1);
 
+  /* Дисплей рисуется прямо над RF-трактом: 24 мА фронты на 6 МГц давали
+   * ВЧ-помеху, которую BK4819 видел как шум/glitch. Слабый драйвер (8 мА)
+   * и более низкая частота SPIM сглаживают фронты и снижают помеху. */
+  GpioClrRegBits(GPIO_A_OUTDS, GPIOA20 | GPIOA21);
+
   /* LCD CS как GPIO output */
   GpioClrRegBits(GPIO_B_IE, PIN_LCD_CS);
   GpioSetRegBits(GPIO_B_OE, PIN_LCD_CS);
@@ -135,8 +140,8 @@ void SPI_Init(void) {
 
   bk4819_spi_init();
 
-  /* Mode 3 (CPOL=1, CPHA=1), 6 MHz */
-  SpiMasterInit(3, SPIM_CLK_DIV_6M);
+  /* Mode 3 (CPOL=1, CPHA=1), 1.5 MHz — медленнее фронты, меньше помех */
+  SpiMasterInit(3, SPIM_CLK_DIV_1M5);
 }
 
 void SPI_SelectChip(SpiChip_t chip) {

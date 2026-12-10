@@ -1,6 +1,7 @@
 #include "console.h"
 
 #include "../driver/debug.h"
+#include "../driver/rda5807.h"
 #include "../driver/systick.h"
 #include "gpio.h"
 #include "loot.h"
@@ -113,7 +114,9 @@ static void help(void) {
   debug_println("ta 433.5 / tb 145.5 tune");
   debug_println("s lo hi stepkHz  sweep");
   debug_println("d us c ms g n  tune scan");
+  debug_println("gl max w need  confirm limits");
   debug_println("scan p  start/stop, state");
+  debug_println("rda [MHz|off]  RDA5807 test");
   debug_println("r rpt  flash  reset");
 }
 
@@ -278,6 +281,16 @@ static void exec(char *line) {
     debug_print("[t] noise margin ");
     debug_u32(SCAN_NoiseMargin());
     debug_println("");
+  } else if (eq(c, "gl")) {
+    SCAN_SetGlitchMax((uint8_t)parse_u32(next_tok(&p)));
+    debug_print("[t] glitch max ");
+    debug_u32(SCAN_GlitchMax());
+    debug_println("");
+  } else if (eq(c, "w")) {
+    SCAN_SetConfirmNeed((uint8_t)parse_u32(next_tok(&p)));
+    debug_print("[t] confirm need ");
+    debug_u32(SCAN_ConfirmNeed());
+    debug_println("");
   } else if (eq(c, "scan")) {
     if (TEST_Active())
       TEST_Exit();
@@ -288,6 +301,36 @@ static void exec(char *line) {
     debug_println(SCAN_IsActive() ? "[scan] on" : "[scan] off");
   } else if (eq(c, "p")) {
     SCAN_PrintState();
+  } else if (eq(c, "rda")) {
+    char *a = next_tok(&p);
+    if (!a) {
+      uint16_t r2 = 0, r3 = 0, ra, rb;
+      RDA5807_ReadReg(0x02u, &r2);
+      RDA5807_ReadReg(0x03u, &r3);
+      if (RDA5807_ReadStatus(&ra, &rb)) {
+        debug_print("rda r2=");
+        debug_u32(r2);
+        debug_print(" r3=");
+        debug_u32(r3);
+        debug_print(" a=");
+        debug_u32(ra);
+        debug_print(" b=");
+        debug_u32(rb);
+        debug_println("");
+      } else {
+        debug_println("[rda] no answer");
+      }
+    } else if (eq(a, "off")) {
+      RDA5807_Sleep();
+      debug_println("[rda] off");
+    } else {
+      uint32_t f = parse_f10(a);
+      if (f < RDA5807_F10_MIN || f > RDA5807_F10_MAX) {
+        debug_println("[!] rda 87..108 MHz");
+      } else {
+        debug_println(RDA5807_Play(f, false) ? "[rda] ok" : "[rda] no answer");
+      }
+    }
   } else if (eq(c, "r")) {
     TEST_SetReport(!TEST_Report());
   } else if (eq(c, "flash")) {

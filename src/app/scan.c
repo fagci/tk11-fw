@@ -21,21 +21,33 @@
  * средний RSSI в VHF уезжает вверх и слабые станции перестают превышать
  * порог.
  *
- * Кандидат подтверждается через 20 мс по noise и glitch BK4819: эти
- * регистры обновляются раз в ~10 мс и сразу после перестройки читаются
- * нулями. Сигнал 172.31 — noise 8..20, glitch 0..30; шум/помеха —
- * noise 49..60, glitch 70..100. При подтверждении — удержание/звук.
+ * Кандидат подтверждается через 20 мс по noise и glitch BK4819 и должен
+ * оставаться чистым ещё пять окон по 10 мс (20..70 мс): эти регистры
+ * обновляются раз в ~10 мс и сразу после перестройки читаются
+ * нулями/недоселёнными, из-за чего одиночный замер на 20 мс ловил шум как
+ * сигнал. Сигнал 172.3 — noise 8..20, glitch 0..30; шум/помеха — noise
+ * 49..60, glitch 70..100. При подтверждении — удержание/звук.
+ * Подтверждённый канал центрируется по максимуму RSSI (см. refine_center):
+ * без этого тракт, идущий по нечётным каналам, держится за боковой скат
+ * соседнего 172.3125 и сигнал встаёт не на своё место.
  *
- * VHF шаг 12.5 кГц (172.31 попадает на сетку как 172.3125; при 25 кГц
- * промах 10 кГц и шумодав не подтверждает). Фильтр RF — автоматический:
+ * VHF шаг 12.5 кГц (172.3 попадает на сетку ровно; при 25 кГц промах
+ * 10 кГц и шумодав не подтверждает). Фильтр RF — автоматический:
  * 118..470 — F430, 470..760 — F600, 760..1300 — F800 (RX0 выше 118 всегда
  * F430: F150 без калибровки варикапов на 145 даёт провал), отдельно для
  * каждого чипа. */
 
 #define DWELL_US 300u
+/* noise/glitch BK4819 после перестройки выходят на режим ~50–70 мс, а первые
+ * 10–40 мс читаются «чистыми» (n 49–52, g 24–43) даже на шумном канале, где
+ * устоявшийся фон n≥55, g≥80. Поэтому первое подтверждение берём через
+ * 20 мс и требуем 6 чистых окон подряд (20..70 мс): шум отсекается, как
+ * только регистры доселятся, а не после лишних 40 мс — скан не тормозит. */
 #define CONFIRM_MS 20u
+#define CONFIRM_STEP_MS 10u
+#define CONFIRM_NEED 6u
 #define MON_CLOSE_MS 150u
-#define HANG_MS 700u
+#define HANG_MS 1000u
 #define HOLD_MAX_MS 30000u
 #define SCAN_MARGIN 8u
 /* Абсолютные пороги подтверждения. Настоящий сигнал даёт noise 8..44 и
@@ -54,11 +66,15 @@ static uint32_t s_dwell_us = DWELL_US;
 static uint32_t s_confirm_ms = CONFIRM_MS;
 static uint16_t s_margin = SCAN_MARGIN;
 static uint8_t s_noise_margin = NOISE_MAX;
+static uint8_t s_glitch_max = GLITCH_MAX;
+static uint8_t s_confirm_need = CONFIRM_NEED;
 
 uint32_t SCAN_Dwell(void) { return s_dwell_us; }
 uint32_t SCAN_Confirm(void) { return s_confirm_ms; }
 uint16_t SCAN_Margin(void) { return s_margin; }
 uint8_t SCAN_NoiseMargin(void) { return s_noise_margin; }
+uint8_t SCAN_GlitchMax(void) { return s_glitch_max; }
+uint8_t SCAN_ConfirmNeed(void) { return s_confirm_need; }
 void SCAN_SetDwell(uint32_t us) {
   if (us >= 50u && us <= 50000u)
     s_dwell_us = us;
@@ -74,6 +90,14 @@ void SCAN_SetMargin(uint16_t m) {
 void SCAN_SetNoiseMargin(uint8_t m) {
   if (m <= 64u)
     s_noise_margin = m;
+}
+void SCAN_SetGlitchMax(uint8_t m) {
+  if (m <= 128u)
+    s_glitch_max = m;
+}
+void SCAN_SetConfirmNeed(uint8_t n) {
+  if (n >= 1u && n <= 10u)
+    s_confirm_need = n;
 }
 
 #define EDIT_MAX_INT 1300u
@@ -97,8 +121,11 @@ typedef struct {
   uint16_t cps_steps;
   uint16_t cps;
   uint16_t rssi;
+  uint16_t cf_r; /* последний замер подтверждения (для UART-диагностики) */
   uint8_t noise;
   uint8_t glitch;
+  uint8_t cf_n, cf_g;
+  uint8_t cf_hits; /* сколько подряд чистых окон уже видели */
   uint8_t band;   /* позиция в s_run[] */
   uint8_t bucket; /* сегмент диапазона для плавающих порогов */
   uint8_t filter;
@@ -207,6 +234,7 @@ static void rx_load(RxScan *r, uint8_t vfo, uint32_t k) {
   r->filter = RADIO_ScanFilter(vfo, f);
   r->noise = 0;
   r->glitch = 0;
+  r->cf_hits = 0;
   r->hold = false;
   r->pending = false;
   r->hang = false;
@@ -236,7 +264,56 @@ static void rx_apply_filter(RxScan *r, uint8_t vfo) {
  * Пороги абсолютные, но разнесены широко: сигнал 172.31 — n=8..20, g=0..30,
  * шум на пустом канале — n>=49, g>=70. */
 static bool signal_ok(uint8_t noise, uint8_t glitch) {
-  return glitch <= GLITCH_MAX && noise <= s_noise_margin;
+  return glitch <= s_glitch_max && noise <= s_noise_margin;
+}
+
+/* Центр сигнала. При переборе вверх RSSI-регистр BK4819 обновляется с
+ * задержкой, поэтому сигнал, стоящий ровно на 172.300, часто подтверждается
+ * на шаг выше (172.3125) — «инерция». Кроме того, второй тракт ходит по
+ * нечётным каналам (v, v+2...), а сигнал на чётном попадает к нему только
+ * боковым скатом фильтра. Поэтому после подтверждения сравниваем уже
+ * устоявшийся RSSI на ±шаг и переносим удержание в реальный максимум. */
+#define REFINE_SETTLE_US 2500u
+static uint32_t refine_center(uint8_t vfo, RxScan *r, uint16_t base_rssi,
+                              uint8_t base_noise, uint8_t base_glitch,
+                              uint16_t *out_rssi, uint8_t *out_noise,
+                              uint8_t *out_glitch) {
+  uint32_t best_f = r->f;
+  uint16_t best = base_rssi;
+  uint8_t bn = base_noise, bg = base_glitch;
+  int32_t step = (int32_t)r->step;
+  for (int8_t d = -1; d <= 1; d += 2) {
+    int32_t nf = (int32_t)r->f + d * step;
+    if (nf < (int32_t)r->lo || nf > (int32_t)r->hi)
+      continue;
+    RADIO_VfoTune(vfo, (uint32_t)nf);
+    __udelay(REFINE_SETTLE_US);
+    uint16_t rr = 0;
+    uint8_t nn = 0, gg = 0;
+    RADIO_VfoMeasure(vfo, &rr, &nn, &gg);
+    if (signal_ok(nn, gg) && rr > best) {
+      best = rr;
+      best_f = (uint32_t)nf;
+      bn = nn;
+      bg = gg;
+    }
+  }
+  /* Возвращаемся (и даём настройке устояться, чтобы следующий замер
+   * шумодава в rx_hold_tick был валидным). */
+  RADIO_VfoTune(vfo, best_f);
+  __udelay(REFINE_SETTLE_US);
+  *out_rssi = best;
+  *out_noise = bn;
+  *out_glitch = bg;
+  return best_f;
+}
+
+/* Полоса ПЧ: на переборе узкая (7k), иначе шаг сетки 12.5 кГц меньше полосы
+ * 12k и сигнал 172.300 ловится и на соседнем 172.3125 (боковой скат). При
+ * удержании расширяем до 12k — звук и loot уже стоят на центре. */
+static void rx_set_bw(uint8_t vfo, BK4819_FilterBandwidth_t bw) {
+  BK4819_SelectReceiver(vfo);
+  BK4819_SetFilterBandwidth(bw);
 }
 
 static void rx_scan_tick(RxScan *r, uint8_t vfo) {
@@ -256,7 +333,10 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
     return;
   }
 
-  /* 20 мс уже выдержали на частоте — подтверждаем RSSI+noise+glitch. */
+  /* Пауза подтверждения выдержана — проверяем RSSI+noise+glitch. Одно
+   * 10-мс окно на загруженном диапазоне часто оказывается чистым случайно,
+   * поэтому требуем несколько чистых окон подряд (сглаживаем «фронт»
+   * открытия шумодава). */
   if (r->pending) {
     if ((int32_t)(now - r->confirm_at) < 0)
       return;
@@ -266,8 +346,21 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
     r->rssi = rssi;
     r->noise = noise;
     r->glitch = glitch;
+    r->cf_r = rssi;
+    r->cf_n = noise;
+    r->cf_g = glitch;
     if (rssi >= (uint16_t)(s_floor_rssi[vfo][b][bkt] + s_margin) &&
         signal_ok(noise, glitch)) {
+      if (++r->cf_hits < s_confirm_need) {
+        r->confirm_at = now + CONFIRM_STEP_MS;
+        return;
+      }
+      uint32_t bf = refine_center(vfo, r, rssi, noise, glitch, &rssi, &noise,
+                                  &glitch);
+      r->f = bf;
+      r->rssi = rssi;
+      r->noise = noise;
+      r->glitch = glitch;
       r->hold = true;
       r->pending = false;
       r->close_at = 0;
@@ -277,6 +370,7 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
       r->cps_t0 = now;
       s_hits++;
       LOOT_Hit(r->f, rssi, RADIO_MOD_FM, BK4819_FILTER_BW_12k);
+      rx_set_bw(vfo, BK4819_FILTER_BW_12k);
       RADIO_VfoSetAudio(vfo, true);
       s_dirty = true;
       return;
@@ -284,6 +378,7 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
     if (s_floor_rssi[vfo][b][bkt] < HOLD_MAX_F)
       s_floor_rssi[vfo][b][bkt]++;
     r->pending = false;
+    r->cf_hits = 0;
     rx_advance(r, vfo);
     return;
   }
@@ -324,6 +419,7 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
     /* Кандидат: через паузу подтверждения проверим noise/glitch — сразу
        после перестройки эти регистры ещё не обновились (читаются нулями). */
     r->pending = true;
+    r->cf_hits = 0;
     r->confirm_at = now + s_confirm_ms;
     return;
   }
@@ -367,6 +463,7 @@ static void rx_hold_tick(RxScan *r, uint8_t vfo) {
   }
 
   RADIO_VfoSetAudio(vfo, false);
+  rx_set_bw(vfo, BK4819_FILTER_BW_7k);
   LOOT_Close(r->f);
   r->hold = false;
   r->close_at = 0;
@@ -539,6 +636,14 @@ void SCAN_PrintState(void) {
     debug_u32(r->noise);
     debug_print(" g=");
     debug_u32(r->glitch);
+    debug_print(" cf=");
+    debug_u32(r->cf_r);
+    debug_putc('/');
+    debug_u32(r->cf_n);
+    debug_putc('/');
+    debug_u32(r->cf_g);
+    debug_putc('/');
+    debug_u32(r->cf_hits);
     debug_print(" rf=");
     debug_u32(s_floor_rssi[i][r->band][r->bucket]);
     debug_print(" cps=");
@@ -797,6 +902,7 @@ static void skip_current(int8_t dir) {
   r->hang = false;
   if (r->hold) {
     RADIO_VfoSetAudio(v, false);
+    rx_set_bw(v, BK4819_FILTER_BW_7k);
     r->hold = false;
     r->close_at = 0;
   }
@@ -823,6 +929,7 @@ static void side_list(uint8_t v, bool white) {
     LOOT_BlacklistF(r->f);
   if (r->hold) {
     RADIO_VfoSetAudio(v, false);
+    rx_set_bw(v, BK4819_FILTER_BW_7k);
     LOOT_Close(r->f);
     r->hold = false;
     r->close_at = 0;

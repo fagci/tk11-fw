@@ -27,10 +27,14 @@ uint32_t SCAN_Dwell(void);
 uint32_t SCAN_Confirm(void);
 uint16_t SCAN_Margin(void);
 uint8_t SCAN_NoiseMargin(void);
+uint8_t SCAN_GlitchMax(void);
+uint8_t SCAN_ConfirmNeed(void);
 void SCAN_SetDwell(uint32_t us);
 void SCAN_SetConfirm(uint32_t ms);
 void SCAN_SetMargin(uint16_t m);
 void SCAN_SetNoiseMargin(uint8_t m);
+void SCAN_SetGlitchMax(uint8_t m);
+void SCAN_SetConfirmNeed(uint8_t n);
 /* Диагностика состояния сканера в UART (команда `p`). */
 void SCAN_PrintState(void);
 

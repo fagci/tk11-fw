@@ -25,7 +25,17 @@
  * делитель R43/R144 (~1.05 В) вместо прямого 0 В. */
 #define PIN_PTT2 GPIOA24
 
-static const uint32_t scan_pin[5] = {GPIOB9, GPIOB8, GPIOB6, GPIOB5, GPIOB4};
+/* Скан гоняется каждый цикл, чтобы его гармоники ушли выше звука. Но
+ * GpioSet/ClrRegBits перебирают все 32 бита маски — это тормоз. Пишем
+ * строки напрямую через bit-band (один atomic store на пин). */
+#define GPIO_B_OUT_ADDR 0x4000202Cu
+#define BB_OUT(bit)                                                            \
+  (*(volatile uint32_t *)(0x42000000u +                                        \
+                          ((GPIO_B_OUT_ADDR - 0x40000000u) << 5) +             \
+                          ((uint32_t)(bit) << 2)))
+
+/* Порядок как scan_pin: OUT1=B9, OUT2=B8, OUT3=B6, OUT4=B5, OUT5=B4. */
+static const uint8_t scan_bit[5] = {9, 8, 6, 5, 4};
 static const uint32_t read_pin[4] = {GPIOB20, GPIOB21, GPIOB22, GPIOB26};
 
 /* Проверено на железе: OUT1..4 — физические столбцы слева направо,
@@ -81,7 +91,10 @@ static uint16_t g_ptt_raw;
 static key_timing_config_t g_timing;
 
 static inline void scan_settle(void) {
-  for (volatile uint32_t i = 0; i < 256; i++)
+  /* ~2 мкс: подтяжка 70 мкА поднимает линию за ~1 мкс. Раньше был цикл
+   * с volatile-счётчиком (~30 мкс), из-за чего скан шёл всего ~3 кГц и
+   * его гармоника была слышна. */
+  for (uint32_t i = 0; i < 32; i++)
     __asm volatile("nop");
 }
 
@@ -102,7 +115,8 @@ static uint32_t read_stable(void) {
 }
 
 static inline void scan_lines_all_high(void) {
-  GpioSetRegBits(GPIO_B_OUT, PIN_SCAN_MASK);
+  for (uint8_t i = 0; i < 5; i++)
+    BB_OUT(scan_bit[i]) = 1;
 }
 
 static KEY_Code_t scan_matrix(void) {
@@ -116,7 +130,16 @@ static KEY_Code_t scan_matrix(void) {
 
   for (uint8_t row = 0; row < 5; row++) {
     scan_lines_all_high();
-    GpioClrRegBits(GPIO_B_OUT, scan_pin[row]);
+    /* OUT2 = I2C SDA (RDA5807), OUT1 = I2C SCL. Чтобы скан не выдал
+     * START (SDA вниз при высоком SCL), сначала опускаем SCL. Клавиша
+     * столбца OUT1 к этому моменту уже найдена и вернула бы результат. */
+    if (row == 1) {
+      /* SCL (B9) вниз заметно раньше SDA (B8): иначе на быстрых bit-band
+       * записях RDA5807 может увидеть START. */
+      BB_OUT(scan_bit[0]) = 0;
+      scan_settle();
+    }
+    BB_OUT(scan_bit[row]) = 0;
     pressed = read_stable();
 
     for (uint8_t col = 0; col < 4; col++) {
@@ -226,9 +249,11 @@ void keyboard_init(key_event_callback_t callback) {
   GpioSetRegBits(GPIO_A_PU, PIN_PTT2); /* no pull */
   GpioClrRegBits(GPIO_A_PD, PIN_PTT2);
 
-  /* KEY_OUT — выходы, в покое высокий уровень. */
+  /* KEY_OUT — выходы, в покое высокий уровень. 8 мА (OUTDS=0): медленнее
+   * фронты, меньше ВЧ-помех в RF/аудио (B8/B9 делят шину с I2C RDA5807). */
   GpioClrRegBits(GPIO_B_IE, PIN_SCAN_MASK);
   GpioSetRegBits(GPIO_B_OE, PIN_SCAN_MASK);
+  GpioClrRegBits(GPIO_B_OUTDS, PIN_SCAN_MASK);
   scan_lines_all_high();
 
   for (uint8_t i = 0; i < KEY_COUNT; i++) {
@@ -255,7 +280,7 @@ void keyboard_set_timing(const key_timing_config_t *config) {
     g_timing = *config;
 }
 
-void keyboard_tick(uint32_t now_ms) {
+void keyboard_scan(uint32_t now_ms) {
   KEY_Code_t matrix_key = scan_matrix();
 
   for (uint8_t row = 0; row < 5; row++) {
@@ -271,11 +296,18 @@ void keyboard_tick(uint32_t now_ms) {
     if (key != KEY_NONE)
       process_key(key, key == matrix_key, now_ms);
   }
+}
 
+void keyboard_ptt(uint32_t now_ms) {
   bool ptt, ptt2;
   scan_ptt(&ptt, &ptt2);
   process_key(KEY_PTT, ptt, now_ms);
   process_key(KEY_PTT2, ptt2, now_ms);
+}
+
+void keyboard_tick(uint32_t now_ms) {
+  keyboard_scan(now_ms);
+  keyboard_ptt(now_ms);
 }
 
 uint16_t keyboard_ptt_raw(void) { return g_ptt_raw; }

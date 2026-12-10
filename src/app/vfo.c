@@ -315,8 +315,11 @@ static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t small_y) {
   PrintSmallEx(0, small_y, POS_L, C_FILL, "%c%c F%s S:%c", act ? '>' : ' ',
                i ? 'B' : 'A', RADIO_FilterName(v->filter),
                v->sql_open ? 'O' : 'C');
-  PrintSmallEx(LCD_WIDTH - 1, small_y, POS_R, C_FILL, "%d dBm",
-               RADIO_RssiDbmAt(i));
+  if (act && RADIO_IsRda())
+    PrintSmallEx(LCD_WIDTH - 1, small_y, POS_R, C_FILL, "RDA");
+  else
+    PrintSmallEx(LCD_WIDTH - 1, small_y, POS_R, C_FILL, "%d dBm",
+                 RADIO_RssiDbmAt(i));
 }
 
 void VFO_Render(void) {

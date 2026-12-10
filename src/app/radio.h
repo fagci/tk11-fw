@@ -87,5 +87,7 @@ const char *RADIO_BandwidthName(uint8_t bw);
 const char *RADIO_StepName(uint8_t step);
 const char *RADIO_FilterName(uint8_t filter);
 
+/* Активный VFO сейчас обслуживает RDA5807 (FM 76..108 МГц). */
+bool RADIO_IsRda(void);
 
 #endif /* APP_RADIO_H */

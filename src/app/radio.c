@@ -2,6 +2,7 @@
 
 #include "../driver/bk4819.h"
 #include "../driver/debug.h"
+#include "../driver/rda5807.h"
 #include "../helper/measurements.h"
 #include "delay.h"
 #include "misc.h"
@@ -79,6 +80,15 @@ static uint16_t s_rssi_raw[2];
 static uint8_t s_noise_raw[2];
 static uint8_t s_glitch_raw[2];
 static bool s_rssi_updates = true;
+/* Активный VFO в 87..108 МГц FM обслуживает RDA5807 (его пины делятся с
+ * клавиатурой), иначе — BK4819. */
+static bool s_rda_active;
+/* Активный VFO в полосе FM-вещания: AF его BK глушим независимо от того,
+ * удалась ли I2C-инициализация RDA. Иначе при NAK на шине BK подмешивает
+ * свой (кривой) FM-демод к аудио RDA — слышен свист/писк. */
+static bool s_rda_band;
+/* BK-тракт активного VFO погашен на время FM-вещания (REG_30=0). */
+static bool s_bk_off[2];
 
 /* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
  * в единицах 10 Гц; сток инициализирует её значением 0x20A760 (21.4 МГц).
@@ -197,6 +207,21 @@ static ModulationType driver_mod(uint8_t mod) {
 static void apply_rx(uint8_t i) {
   Vfo *v = &gVfo[i];
   BK4819_SelectReceiver(i);
+  /* Активный VFO в FM-вещании обслуживает RDA. Его BK не просто глушим по
+   * AF: гетеродин/LO продолжал бы работать на той же частоте и бить с LO
+   * RDA (свист ~2 кГц на станции). Гасим тракт целиком (REG_30=0), второй
+   * VFO остаётся рабочим. */
+  if (s_rda_band && i == gActiveVfo) {
+    if (!s_bk_off[i]) {
+      BK4819_Idle();
+      s_bk_off[i] = true;
+    }
+    return;
+  }
+  if (s_bk_off[i]) {
+    BK4819_RX_TurnOn();
+    s_bk_off[i] = false;
+  }
   BK4819_SetModulation(driver_mod(v->mod));
   BK4819_SetFilterBandwidth((BK4819_FilterBandwidth_t)v->bw);
   if (!v->sql_open)
@@ -249,10 +274,20 @@ static void radio_apply(void) {
   gVfo[0].filter = RADIO_ScanFilter(0, gVfo[0].f10);
   gVfo[1].filter = RADIO_ScanFilter(1, gVfo[1].f10);
 
+  Vfo *act = &gVfo[gActiveVfo];
+  /* FM-вещание 87..108 МГц принимает RDA5807 (BK4819 при этом глушим). */
+  bool want_rda = act->f10 >= RDA5807_F10_MIN &&
+                  act->f10 <= RDA5807_F10_MAX && act->mod == RADIO_MOD_FM;
+  s_rda_band = want_rda;
+
   if (is_hf_active()) {
+    if (s_rda_active) {
+      RDA5807_Sleep();
+      s_rda_active = false;
+    }
     if (!s_hf_active)
-      debug_hex("[hf] lo_f10", gVfo[gActiveVfo].f10 + s_hf_if_f10);
-    apply_hf(gVfo[gActiveVfo].f10);
+      debug_hex("[hf] lo_f10", act->f10 + s_hf_if_f10);
+    apply_hf(act->f10);
     s_hf_active = true;
   } else {
     if (s_hf_active) {
@@ -262,6 +297,12 @@ static void radio_apply(void) {
       BK4819_RX_TurnOn();
       s_hf_active = false;
     }
+    if (want_rda)
+      s_rda_active = RDA5807_Play(act->f10, !act->sql_open);
+    else if (s_rda_active) {
+      RDA5807_Sleep();
+      s_rda_active = false;
+    }
     apply_frontend();
     apply_rx(0);
     apply_rx(1);
@@ -270,6 +311,11 @@ static void radio_apply(void) {
 }
 
 void RADIO_Init(void) {
+  s_rda_active = false;
+  s_rda_band = false;
+  s_bk_off[0] = s_bk_off[1] = false;
+  RDA5807_Init();
+
   BK4819_InitReceiver(0);
   BK4819_RX_TurnOn();
   BK4819_InitReceiver(1);
@@ -409,6 +455,14 @@ void RADIO_Poll(void) {
     s_noise_raw[1] = BK4819_GetNoise();
     s_glitch_raw[1] = BK4819_GetGlitch();
   }
+  if (s_rda_active) {
+    uint16_t r = RDA5807_Rssi();
+    if (r != 0xFFFFu) {
+      s_rssi_raw[gActiveVfo] = (uint16_t)(r * 2u);
+      s_noise_raw[gActiveVfo] = 0;
+      s_glitch_raw[gActiveVfo] = 0;
+    }
+  }
   BK4819_SelectReceiver(gActiveVfo);
 }
 
@@ -480,6 +534,11 @@ void RADIO_VfoMeasure(uint8_t vfo, uint16_t *rssi, uint8_t *noise,
 }
 
 void RADIO_ScanPrepare(void) {
+  /* Сканеру нужны два независимых BK-тракта: RDA5807 гасим (в т.ч. если он
+   * остался включён прямым тестом из консоли). */
+  RDA5807_Sleep();
+  s_rda_active = false;
+  s_rda_band = false;
   /* Из КВ-режима RX1 мог остаться в TX (гетеродин). Сканеру нужны два
    * независимых приёмника, поэтому принудительно возвращаем RX1 в RX. */
   if (s_hf_active) {
@@ -491,8 +550,13 @@ void RADIO_ScanPrepare(void) {
   apply_frontend();
   for (uint8_t i = 0; i < 2u; i++) {
     BK4819_SelectReceiver(i);
+    /* Активный BK мог быть погашен в FM-вещании — вернуть в RX. */
+    if (s_bk_off[i]) {
+      BK4819_RX_TurnOn();
+      s_bk_off[i] = false;
+    }
     BK4819_SetModulation(MOD_FM);
-    BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
+    BK4819_SetFilterBandwidth(BK4819_FILTER_BW_7k);
     BK4819_SetAGC(true, AUTO_GAIN_INDEX);
     BK4819_SetAF(BK4819_AF_MUTE);
   }
@@ -589,3 +653,5 @@ const char *RADIO_FilterName(uint8_t filter) {
 bool RADIO_SquelchOpen(uint8_t i) {
   return i <= 1u ? gVfo[i].sql_open : false;
 }
+
+bool RADIO_IsRda(void) { return s_rda_active; }
