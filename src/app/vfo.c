@@ -5,6 +5,7 @@
 #include "../helper/measurements.h"
 #include "../misc.h"
 #include "../ui/graphics.h"
+#include "loot.h"
 #include "radio.h"
 #include "scan.h"
 #include "torch.h"
@@ -198,12 +199,11 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
 }
 
 void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
-  /* Долгая 5 — двухприёмниковый сканер; короткое нажатие остаётся цифрой. */
+  /* Долгая 5 — мультидиапазонный сканер по выбранным диапазонам. */
   if (event == KEY_EVENT_HOLD && key == KEY_5) {
     if (s_edit)
       edit_abort();
-    if (!SCAN_Start())
-      set_msg("SCAN 136-470");
+    SCAN_Start();
     return;
   }
 
@@ -255,6 +255,8 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     else if (event == KEY_EVENT_HOLD && key == KEY_VM) {
       RADIO_ToggleRssiUpdates();
       set_msg(RADIO_RssiUpdatesEnabled() ? "RSSI ON" : "RSSI OFF");
+    } else if (event == KEY_EVENT_HOLD && key == KEY_BAND) {
+      RADIO_NextFilter(+1); /* длинное BAND — фильтр активного VFO */
     }
     return;
   }
@@ -264,7 +266,7 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
 
   switch (key) {
   case KEY_BAND:
-    RADIO_NextFilter(+1); /* короткое BAND — фильтр активного VFO */
+    SCAN_OpenSelector(); /* короткое BAND — список диапазонов */
     break;
   case KEY_MENU:
     RADIO_NextMod();
@@ -274,6 +276,9 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     break;
   case KEY_VM:
     RADIO_NextStepSize();
+    break;
+  case KEY_STAR:
+    LOOT_Open();
     break;
   default:
     break;
@@ -301,6 +306,13 @@ static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t small_y) {
     PrintBiggestDigitsEx(LCD_WIDTH - 1, big_y, POS_R, C_FILL, "%u.%05u",
                          v->f10 / MHZ, v->f10 % MHZ);
   }
+
+  /* r/n/g слева от частоты, по строке на параметр (замер раз в 500 мс). */
+  PrintSmallEx(0, (uint8_t)(big_y - 10u), POS_L, C_FILL, "r%u",
+               RADIO_RssiRawAt(i));
+  PrintSmallEx(0, (uint8_t)(big_y - 5u), POS_L, C_FILL, "n%u",
+               RADIO_NoiseAt(i));
+  PrintSmallEx(0, big_y, POS_L, C_FILL, "g%u", RADIO_GlitchAt(i));
 
   PrintSmallEx(0, small_y, POS_L, C_FILL, "%c%c F%s S:%c", act ? '>' : ' ',
                i ? 'B' : 'A', RADIO_FilterName(v->filter),
@@ -331,7 +343,7 @@ void VFO_Render(void) {
     PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz");
   else
     PrintSmallEx(0, 62, POS_L, C_FILL, "%s",
-                 RADIO_RssiUpdatesEnabled() ? "5=SCAN A/B=VFO" : "RSSI OFF");
+                 RADIO_RssiUpdatesEnabled() ? "BAND=BND 5=SCN *=LOOT" : "RSSI OFF");
 
   PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "%s",
                s_edit ? "MENU=OK" : "SIDE=SQL");

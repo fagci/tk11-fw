@@ -3,24 +3,24 @@
 #include "spi.h"
 #include "systick.h"
 
-static uint16_t reg30state = 0xffff;
-static uint16_t gGpioOutState = 0xFF00;
+/* Кэши регистров — отдельные для каждого чипа (индекс = 0/1). */
+static uint16_t gGpioOutState[2] = {0xFF00, 0xFF00};
 
-static uint16_t reg30_cache = 0;
-static bool reg30_cached = false;
+static uint16_t reg30_cache[2];
+static bool reg30_cached[2];
 // ============================================================================
 // State Variables
 // ============================================================================
 
-static uint8_t gSelectedFilter = 255;
-static ModulationType gLastModulation = 255;
-static uint16_t gFreqCacheLow = 0xFFFF;  // invalidated
-static uint16_t gFreqCacheHigh = 0xFFFF; // invalidated
+static uint8_t gSelectedFilter[2] = {255, 255};
+static ModulationType gLastModulation[2] = {255, 255};
+static uint16_t gFreqCacheLow[2] = {0xFFFF, 0xFFFF};
+static uint16_t gFreqCacheHigh[2] = {0xFFFF, 0xFFFF};
 // Write-through cache for frequently RMW registers
-static uint16_t gRegCache_43 = 0xFFFF; // REG_43 filter BW
-static uint16_t gRegCache_47 = 0xFFFF; // REG_47 AF mode
-static uint16_t gRegCache_7E = 0xFFFF; // REG_7E AGC
-static uint16_t gRegCache_73 = 0xFFFF; // REG_73 AFC
+static uint16_t gRegCache_43[2] = {0xFFFF, 0xFFFF}; // REG_43 filter BW
+static uint16_t gRegCache_47[2] = {0xFFFF, 0xFFFF}; // REG_47 AF mode
+static uint16_t gRegCache_7E[2] = {0xFFFF, 0xFFFF}; // REG_7E AGC
+static uint16_t gRegCache_73[2] = {0xFFFF, 0xFFFF}; // REG_73 AFC
 
 /* Активный приёмник. CS низкий = выбор; Deselect после каждой транзакции
    отпускает линию, поэтому Select нужен перед КАЖДОЙ посылкой. */
@@ -39,8 +39,8 @@ static inline void bk_irq_restore(uint32_t p) {
 }
 
 uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
-  if (reg == BK4819_REG_30 && reg30_cached)
-    return reg30_cache;
+  if (reg == BK4819_REG_30 && reg30_cached[gCurrentReceiver])
+    return reg30_cache[gCurrentReceiver];
   uint32_t pm = bk_irq_save();
   SPI_Bk4819Select(gCurrentReceiver);
   SPI_Bk4819Write(reg | 0x80);
@@ -50,17 +50,48 @@ uint16_t BK4819_ReadRegister(BK4819_REGISTER_t reg) {
   return value;
 }
 
-void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
-  if (reg == BK4819_REG_30) {
-    reg30_cache = data;
-    reg30_cached = true;
+static bool _cache_skip(BK4819_REGISTER_t reg, uint16_t data) {
+  uint8_t r = gCurrentReceiver;
+  switch (reg) {
+  case BK4819_REG_30:
+    if (reg30_cached[r] && reg30_cache[r] == data)
+      return true;
+    reg30_cache[r] = data;
+    reg30_cached[r] = true;
+    break;
+  case BK4819_REG_43:
+    if (gRegCache_43[r] != 0xFFFF && gRegCache_43[r] == data)
+      return true;
+    gRegCache_43[r] = data;
+    break;
+  case BK4819_REG_47:
+    if (gRegCache_47[r] != 0xFFFF && gRegCache_47[r] == data)
+      return true;
+    gRegCache_47[r] = data;
+    break;
+  case BK4819_REG_7E:
+    if (gRegCache_7E[r] != 0xFFFF && gRegCache_7E[r] == data)
+      return true;
+    gRegCache_7E[r] = data;
+    break;
+  case BK4819_REG_73:
+    if (gRegCache_73[r] != 0xFFFF && gRegCache_73[r] == data)
+      return true;
+    gRegCache_73[r] = data;
+    break;
+  default:
+    break;
   }
-  __asm volatile("nop\n nop\n");
-  __asm volatile("nop\n nop\n");
-  __asm volatile("nop\n nop\n");
-  __asm volatile("nop\n nop\n");
-  __asm volatile("nop\n nop\n");
-  __asm volatile("nop\n nop\n");
+  return false;
+}
+
+void BK4819_WriteRegister(BK4819_REGISTER_t reg, uint16_t data) {
+  /* Прямая запись REG_47 (SetAF, КВ-LO) меняет и тип модуляции:
+   * сбрасываем кэш SetModulation, чтобы после неё он переприменился. */
+  if (reg == BK4819_REG_47)
+    gLastModulation[gCurrentReceiver] = 255;
+  if (_cache_skip(reg, data))
+    return;
   uint32_t pm = bk_irq_save();
   SPI_Bk4819Select(gCurrentReceiver);
   SPI_Bk4819Write(reg);
@@ -138,16 +169,16 @@ static const AgcConfig AGC_FAST = {0, 32, 50};
 static inline void _UpdateRegCache(BK4819_REGISTER_t reg, uint16_t data) {
   switch (reg) {
   case BK4819_REG_43:
-    gRegCache_43 = data;
+    gRegCache_43[gCurrentReceiver] = data;
     break;
   case BK4819_REG_47:
-    gRegCache_47 = data;
+    gRegCache_47[gCurrentReceiver] = data;
     break;
   case BK4819_REG_7E:
-    gRegCache_7E = data;
+    gRegCache_7E[gCurrentReceiver] = data;
     break;
-  case 0x73:
-    gRegCache_73 = data;
+  case BK4819_REG_73:
+    gRegCache_73[gCurrentReceiver] = data;
     break;
   default:
     break;
@@ -157,20 +188,20 @@ static inline void _UpdateRegCache(BK4819_REGISTER_t reg, uint16_t data) {
 static inline uint16_t _ReadRegCached(BK4819_REGISTER_t reg) {
   switch (reg) {
   case BK4819_REG_43:
-    if (gRegCache_43 != 0xFFFF)
-      return gRegCache_43;
+    if (gRegCache_43[gCurrentReceiver] != 0xFFFF)
+      return gRegCache_43[gCurrentReceiver];
     break;
   case BK4819_REG_47:
-    if (gRegCache_47 != 0xFFFF)
-      return gRegCache_47;
+    if (gRegCache_47[gCurrentReceiver] != 0xFFFF)
+      return gRegCache_47[gCurrentReceiver];
     break;
   case BK4819_REG_7E:
-    if (gRegCache_7E != 0xFFFF)
-      return gRegCache_7E;
+    if (gRegCache_7E[gCurrentReceiver] != 0xFFFF)
+      return gRegCache_7E[gCurrentReceiver];
     break;
-  case 0x73:
-    if (gRegCache_73 != 0xFFFF)
-      return gRegCache_73;
+  case BK4819_REG_73:
+    if (gRegCache_73[gCurrentReceiver] != 0xFFFF)
+      return gRegCache_73[gCurrentReceiver];
     break;
   default:
     break;
@@ -206,13 +237,14 @@ void BK4819_Sleep(void) {
 void BK4819_ToggleGpioOut(BK4819_GPIO_PIN_t pin, bool enable) {
   const uint16_t pin_bit = 0x40U >> pin;
 
+  uint8_t r = gCurrentReceiver;
   if (enable) {
-    gGpioOutState |= pin_bit;
+    gGpioOutState[r] |= pin_bit;
   } else {
-    gGpioOutState &= ~pin_bit;
+    gGpioOutState[r] &= ~pin_bit;
   }
 
-  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
+  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState[r]);
 }
 
 // ============================================================================
@@ -392,15 +424,16 @@ static uint16_t BK4819_BandGpioState(Filter filter) {
 }
 
 inline void BK4819_SelectFilterEx(Filter filter) {
-  if (gSelectedFilter == filter) {
+  uint8_t r = gCurrentReceiver;
+  if (gSelectedFilter[r] == filter) {
     return;
   }
-  gSelectedFilter = filter;
+  gSelectedFilter[r] = filter;
 
   /* Пересобираем целиком: старый 0x9000 включал bit12 (запрет GPIO4),
    * поэтому маскировать только младшие 7 бит нельзя. */
-  gGpioOutState = BK4819_BandGpioState(filter);
-  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
+  gGpioOutState[r] = BK4819_BandGpioState(filter);
+  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState[r]);
 }
 
 inline void BK4819_SelectFilter(uint32_t frequency) {
@@ -417,8 +450,8 @@ void BK4819_SetBandGpio(uint16_t value_bits) {
   if (gCurrentReceiver == 0) {
     reg |= BK_GPIO_DIS(6); /* GPIO6 на первом чипе не используется */
   }
-  gGpioOutState = reg | (value_bits & 0x7Fu);
-  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
+  gGpioOutState[gCurrentReceiver] = reg | (value_bits & 0x7Fu);
+  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState[gCurrentReceiver]);
 }
 
 void BK4819_SetFilterBandwidth(BK4819_FilterBandwidth_t bw) {
@@ -456,14 +489,15 @@ void BK4819_SetFrequency(uint32_t freq) {
   uint16_t low = freq & 0xFFFF;
   uint16_t high = (freq >> 16) & 0xFFFF;
 
-  if (low != gFreqCacheLow) {
+  uint8_t r = gCurrentReceiver;
+  if (low != gFreqCacheLow[r]) {
     BK4819_WriteRegister(BK4819_REG_38, low);
-    gFreqCacheLow = low;
+    gFreqCacheLow[r] = low;
   }
 
-  if (high != gFreqCacheHigh) {
+  if (high != gFreqCacheHigh[r]) {
     BK4819_WriteRegister(BK4819_REG_39, high);
-    gFreqCacheHigh = high;
+    gFreqCacheHigh[r] = high;
   }
 }
 
@@ -526,13 +560,12 @@ void BK4819_SetIfMode(uint8_t mode) {
 }
 
 void BK4819_SetModulation(ModulationType type) {
-  /* if (gLastModulation == type) {
+  if (gLastModulation[gCurrentReceiver] == type)
     return;
-  } */
 
   if (type == MOD_BYP) {
     BK4819_EnterBypass();
-  } else if (gLastModulation == MOD_BYP) {
+  } else if (gLastModulation[gCurrentReceiver] == MOD_BYP) {
     BK4819_ExitBypass();
   }
 
@@ -600,7 +633,7 @@ void BK4819_SetModulation(ModulationType type) {
     BK4819_WriteRegister(0x28, 0x0B40); // восстановить дефолт
     BK4819_WriteRegister(0x2C, 0x1822); // восстановить дефолт
   }
-  gLastModulation = type;
+  gLastModulation[gCurrentReceiver] = type;
 }
 
 // ============================================================================
@@ -1392,15 +1425,17 @@ void BK4819_Init(void) {
   if (isInitialized) {
     return;
   }
-  gSelectedFilter = 255;
-  gLastModulation = 255;
-  gFreqCacheLow = 0xFFFF; // invalidate freq cache
-  gFreqCacheHigh = 0xFFFF;
-  gRegCache_43 = 0xFFFF;
-  gRegCache_47 = 0xFFFF;
-  gRegCache_7E = 0xFFFF;
-  gRegCache_73 = 0xFFFF;
-  reg30_cached = false;
+  uint8_t r = gCurrentReceiver;
+  gSelectedFilter[r] = 255;
+  gLastModulation[r] = 255;
+  gFreqCacheLow[r] = 0xFFFF;
+  gFreqCacheHigh[r] = 0xFFFF;
+  gRegCache_43[r] = 0xFFFF;
+  gRegCache_47[r] = 0xFFFF;
+  gRegCache_7E[r] = 0xFFFF;
+  gRegCache_73[r] = 0xFFFF;
+  reg30_cached[r] = false;
+  gGpioOutState[r] = 0xFF00;
 
   BK4819_WriteRegister(BK4819_REG_00, 0x8000);
   BK4819_WriteRegister(BK4819_REG_00, 0x0000);
@@ -1467,9 +1502,9 @@ void BK4819_Init(void) {
 
   /* Все GPIO-выходы выключены (значение сброса REG_33); ключи диапазонов
      включает BK4819_SelectFilterEx. */
-  gGpioOutState = 0xFF00;
+  gGpioOutState[gCurrentReceiver] = 0xFF00;
 
-  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState);
+  BK4819_WriteRegister(BK4819_REG_33, gGpioOutState[gCurrentReceiver]);
   // BK4819_WriteRegister(BK4819_REG_3F, 0);
 
   BK4819_SetupPowerAmplifier(0, 0);
@@ -1490,17 +1525,10 @@ void BK4819_Init(void) {
 }
 
 void BK4819_SelectReceiver(uint8_t i) {
+  if (i > 1u)
+    return;
   gCurrentReceiver = i;
-  /* У двух чипов независимые регистры — кэши не переносим между ними. */
-  reg30_cached = false;
-  gSelectedFilter = 255;
-  gLastModulation = 255;
-  gFreqCacheLow = 0xFFFF;
-  gFreqCacheHigh = 0xFFFF;
-  gRegCache_43 = 0xFFFF;
-  gRegCache_47 = 0xFFFF;
-  gRegCache_7E = 0xFFFF;
-  gRegCache_73 = 0xFFFF;
+  /* Кэши у каждого чипа свои и сохраняются между переключениями. */
   SPI_Bk4819Deselect();
   SPI_Bk4819Select(i);
 }

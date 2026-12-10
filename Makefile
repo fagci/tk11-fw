@@ -15,7 +15,7 @@ CPU      = -mcpu=cortex-m3 -mthumb
 CFLAGS   = $(CPU) -Os -flto -Wall -Wextra -std=c11
 CFLAGS += -Werror=redundant-decls
 CFLAGS  += -ffunction-sections -fdata-sections
-CFLAGS  += -g
+CFLAGS  += -g -DPRINTF_DISABLE_SUPPORT_FLOAT -DPRINTF_DISABLE_SUPPORT_EXPONENTIAL -DPRINTF_DISABLE_SUPPORT_LONG_LONG -DPRINTF_DISABLE_SUPPORT_PTRDIFF_T
 
 ASFLAGS  = $(CPU) -x assembler-with-cpp
 

@@ -14,54 +14,47 @@
 #define PIN_BK4819_CS0 GPIOA10
 #define PIN_BK4819_CS1 GPIOA11
 
+/* AP8048 GPIO: 0x40002000 + reg*4.  Бит-бенд алиас — один atomic store
+ * вместо GpioSetRegBits/ClrRegBits (те перебирают все 32 бита маски). */
+#define GPIO_B_OUT_ADDR 0x4000202Cu
+#define GPIO_A_OUT_ADDR 0x40002004u
+#define GPIO_B_IN_ADDR 0x40002028u
+#define BB_PERIPH(addr, bit)                                                   \
+  (*(volatile uint32_t *)(0x42000000u + (((addr) - 0x40000000u) << 5) +        \
+                          ((bit) << 2)))
+#define BK_CLK_BB BB_PERIPH(GPIO_B_OUT_ADDR, 5)
+#define BK_SDA_BB BB_PERIPH(GPIO_B_OUT_ADDR, 4)
+#define BK_CS0_BB BB_PERIPH(GPIO_A_OUT_ADDR, 10)
+#define BK_CS1_BB BB_PERIPH(GPIO_A_OUT_ADDR, 11)
+#define LCD_CS_BB BB_PERIPH(GPIO_B_OUT_ADDR, 3)
+
 #define _delay()                                                               \
   __asm volatile("nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n") /* ~1 us */
+
+#define _delay_bit()                                                           \
+  __asm volatile("nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
                  "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n"             \
-                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n")
+                 "nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n") /* ~0.5 us */
 
 /* --- LCD CS --- */
-static inline void lcd_cs_lo(void) { GpioClrRegBits(GPIO_B_OUT, PIN_LCD_CS); }
-static inline void lcd_cs_hi(void) { GpioSetRegBits(GPIO_B_OUT, PIN_LCD_CS); }
+static inline void lcd_cs_lo(void) { LCD_CS_BB = 0; }
+static inline void lcd_cs_hi(void) { LCD_CS_BB = 1; }
 
 /* --- BK4819 CLK/SDA --- */
-static inline void bk_clk(bool high) {
-  if (high)
-    GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_CLK);
-  else
-    GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_CLK);
-}
-static inline void bk_sda(bool high) {
-  if (high)
-    GpioSetRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
-  else
-    GpioClrRegBits(GPIO_B_OUT, PIN_BK4819_SDA);
-}
+static inline void bk_clk(bool high) { BK_CLK_BB = high ? 1u : 0u; }
+static inline void bk_sda(bool high) { BK_SDA_BB = high ? 1u : 0u; }
 static inline uint8_t bk_sda_rd(void) {
-  return (GpioGetReg(GPIO_B_IN) & PIN_BK4819_SDA) ? 1 : 0;
+  return (*(volatile uint32_t *)GPIO_B_IN_ADDR >> 4) & 1u;
 }
 
 /* --- CS0=A10, CS1=A11 --- */
-static inline void bk_cs0(bool high) {
-  if (high)
-    GpioSetRegBits(GPIO_A_OUT, PIN_BK4819_CS0);
-  else
-    GpioClrRegBits(GPIO_A_OUT, PIN_BK4819_CS0);
-}
-static inline void bk_cs1(bool high) {
-  if (high)
-    GpioSetRegBits(GPIO_A_OUT, PIN_BK4819_CS1);
-  else
-    GpioClrRegBits(GPIO_A_OUT, PIN_BK4819_CS1);
-}
+static inline void bk_cs0(bool high) { BK_CS0_BB = high ? 1u : 0u; }
+static inline void bk_cs1(bool high) { BK_CS1_BB = high ? 1u : 0u; }
 
 static uint8_t active_cs = 0;
 
@@ -82,12 +75,12 @@ static void bk4819_spi_init(void) {
 static void spi_write_byte(uint8_t data) {
   for (uint8_t i = 0; i < 8; i++) {
     bk_sda(data & 0x80);
-    _delay();
+    _delay_bit();
     bk_clk(true);
     data <<= 1;
-    _delay();
+    _delay_bit();
     bk_clk(false);
-    _delay();
+    _delay_bit();
   }
 }
 
@@ -110,11 +103,11 @@ static uint16_t spi_read_word(void) {
 
   for (uint8_t i = 0; i < 16; i++) {
     bk_clk(true);
-    _delay();
+    _delay_bit();
     value <<= 1;
     value |= bk_sda_rd(); /* сэмпл после подъёма CLK (как k1-fw/BK4829) */
     bk_clk(false);
-    _delay();
+    _delay_bit();
   }
 
   GpioClrRegBits(GPIO_B_IE, PIN_BK4819_SDA);

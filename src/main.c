@@ -1,3 +1,4 @@
+#include "app/loot.h"
 #include "app/radio.h"
 #include "app/scan.h"
 #include "app/torch.h"
@@ -47,7 +48,9 @@ static void cal_dump(void) {
 }
 
 static void on_key(KEY_Code_t key, KEY_State_t event) {
-  if (SCAN_IsActive())
+  if (LOOT_IsActive())
+    LOOT_HandleKey(key, event);
+  else if (SCAN_UiActive())
     SCAN_HandleKey(key, event);
   else
     VFO_HandleKey(key, event);
@@ -117,27 +120,48 @@ int main(void) {
   g_ui_dirty = true;
   uint32_t next_rssi = systick_ms();
   uint32_t next_scan_draw = 0;
+  uint32_t scan_loops = 0;
 
   for (;;) {
     keyboard_poll();
 
     uint32_t now = systick_ms();
-    if (SCAN_IsActive()) {
-      SCAN_Update();
-      if ((int32_t)(now - next_scan_draw) >= 0) {
-        next_scan_draw = now + 100u;
+    if (LOOT_IsActive()) {
+      if (RADIO_RssiUpdatesEnabled() && (int32_t)(now - next_rssi) >= 0) {
+        next_rssi = now + RSSI_PERIOD_MS;
+        RADIO_Poll();
         g_ui_dirty = true;
+      }
+    } else if (SCAN_UiActive()) {
+      SCAN_Update();
+      bool redraw = SCAN_TakeDirty();
+      now = systick_ms();
+      if ((int32_t)(now - next_scan_draw) >= 0) {
+        next_scan_draw = now + 500u;
+        redraw = true;
+      }
+      /* Страховка, если SysTick почему-то не двигает таймер. */
+      if (++scan_loops >= 256u) {
+        scan_loops = 0u;
+        redraw = true;
+      }
+      if (redraw) {
+        g_ui_dirty = true;
+        ST7565_ForceFullRedraw();
       }
     } else if (RADIO_RssiUpdatesEnabled() &&
                (int32_t)(now - next_rssi) >= 0) {
       next_rssi = now + RSSI_PERIOD_MS;
       RADIO_Poll();
       g_ui_dirty = true;
+      ST7565_ForceFullRedraw();
     }
 
     if (g_ui_dirty) {
       g_ui_dirty = false;
-      if (SCAN_IsActive())
+      if (LOOT_IsActive())
+        LOOT_Render();
+      else if (SCAN_UiActive())
         SCAN_Render();
       else
         VFO_Render();

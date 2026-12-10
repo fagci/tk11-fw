@@ -75,6 +75,8 @@ Vfo gVfo[2];
 uint8_t gActiveVfo;
 
 static uint16_t s_rssi_raw[2];
+static uint8_t s_noise_raw[2];
+static uint8_t s_glitch_raw[2];
 static bool s_rssi_updates = true;
 
 /* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
@@ -367,7 +369,7 @@ void RADIO_ToggleSquelch(uint8_t i) {
 }
 
 bool RADIO_TuneTo(uint32_t f10) {
-  if (f10 < F10_MIN || f10 > F10_MAX)
+  if (f10 > F10_MAX)
     return false;
   int8_t band = band_for_freq(f10);
   if (band < 0)
@@ -389,12 +391,18 @@ bool RADIO_RssiUpdatesEnabled(void) { return s_rssi_updates; }
 void RADIO_Poll(void) {
   BK4819_SelectReceiver(0);
   s_rssi_raw[0] = BK4819_GetRSSI();
+  s_noise_raw[0] = BK4819_GetNoise();
+  s_glitch_raw[0] = BK4819_GetGlitch();
   if (s_hf_active) {
-    /* RX1 в КВ-режиме передаёт (LO), RSSI у него нет — показываем ПЧ. */
+    /* RX1 в КВ-режиме передаёт (LO), своих RSSI/noise/glitch нет. */
     s_rssi_raw[1] = s_rssi_raw[0];
+    s_noise_raw[1] = s_noise_raw[0];
+    s_glitch_raw[1] = s_glitch_raw[0];
   } else {
     BK4819_SelectReceiver(1);
     s_rssi_raw[1] = BK4819_GetRSSI();
+    s_noise_raw[1] = BK4819_GetNoise();
+    s_glitch_raw[1] = BK4819_GetGlitch();
   }
   BK4819_SelectReceiver(gActiveVfo);
 }
@@ -424,6 +432,16 @@ void RADIO_VfoSetAudio(uint8_t vfo, bool on) {
   }
 }
 
+void RADIO_VfoSetFilter(uint8_t vfo, uint8_t filter) {
+  if (vfo > 1u || filter >= RF_COUNT || gVfo[vfo].filter == filter)
+    return;
+  gVfo[vfo].filter = filter;
+  /* REG_33 общий для обоих чипов (питание RXV и PIN-диоды): переписываем оба,
+   * а затем возвращаемся на нужный тракт. Частоты не трогаем. */
+  apply_frontend();
+  BK4819_SelectReceiver(vfo);
+}
+
 uint16_t RADIO_VfoRssi(uint8_t vfo) {
   if (vfo > 1u)
     return 0;
@@ -432,21 +450,79 @@ uint16_t RADIO_VfoRssi(uint8_t vfo) {
   return s_rssi_raw[vfo];
 }
 
-bool RADIO_ScanRange(uint32_t f10, uint32_t *start, uint32_t *end,
-                     uint8_t *step_idx, uint8_t *filter) {
+void RADIO_VfoMeasure(uint8_t vfo, uint16_t *rssi, uint8_t *noise,
+                      uint8_t *glitch) {
+  if (vfo > 1u) {
+    if (rssi)
+      *rssi = 0;
+    if (noise)
+      *noise = 0;
+    if (glitch)
+      *glitch = 0;
+    return;
+  }
+  BK4819_SelectReceiver(vfo);
+  s_rssi_raw[vfo] = BK4819_GetRSSI();
+  if (rssi)
+    *rssi = s_rssi_raw[vfo];
+  if (noise)
+    *noise = BK4819_GetNoise();
+  if (glitch)
+    *glitch = BK4819_GetGlitch();
+}
+
+void RADIO_ScanPrepare(void) {
+  /* Из КВ-режима RX1 мог остаться в TX (гетеродин). Сканеру нужны два
+   * независимых приёмника, поэтому принудительно возвращаем RX1 в RX. */
+  if (s_hf_active) {
+    BK4819_SelectReceiver(1);
+    BK4819_WriteRegister(BK4819_REG_36, 0x0000);
+    BK4819_RX_TurnOn();
+    s_hf_active = false;
+  }
+  apply_frontend();
+  for (uint8_t i = 0; i < 2u; i++) {
+    BK4819_SelectReceiver(i);
+    BK4819_SetModulation(MOD_FM);
+    BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
+    BK4819_SetAGC(true, AUTO_GAIN_INDEX);
+    BK4819_SetAF(BK4819_AF_MUTE);
+  }
+  BK4819_SelectReceiver(0);
+}
+
+void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx, uint8_t filter) {
+  if (f10 > F10_MAX)
+    return;
   int8_t b = band_for_freq(f10);
-  /* RX0 умеет только 150/430, поэтому сканируем диапазоны, где оба
-     приёмника работают с одним фильтром: 136-174 и 174-470 МГц. */
-  if (b < 5 || b > 8)
-    return false;
-  *start = BANDS[b].start;
-  *end = BANDS[b].end;
-  *step_idx = BANDS[b].step;
-  *filter = (b == 5) ? RF_150 : RF_430;
-  return true;
+  Vfo *v = &gVfo[gActiveVfo];
+  v->f10 = f10;
+  v->step = step_idx < STEP_COUNT ? step_idx : BANDS[b >= 0 ? b : 0].step;
+  v->filter = filter < RF_COUNT ? filter : RF_430;
+  v->mod = b >= 0 ? BANDS[b].mod : RADIO_MOD_FM;
+  v->bw = b >= 0 ? BANDS[b].bw : BK4819_FILTER_BW_12k;
+  v->sql_open = true;
+  radio_apply();
+}
+
+uint8_t RADIO_ScanFilter(uint8_t vfo, uint32_t f10) {
+  /* Всё выше 118 МГц — только через F430 (широкий ФНЧ). */
+  if (f10 > 118u * MHZ)
+    return RF_430;
+  if (vfo == 0u)
+    return RF_150;
+  if (f10 < 1800u * KHZ)
+    return RF_SW_MW;
+  if (f10 < 32u * MHZ)
+    return RF_30;
+  return RF_50;
 }
 
 uint16_t RADIO_RssiRawAt(uint8_t i) { return i <= 1u ? s_rssi_raw[i] : 0; }
+
+uint8_t RADIO_NoiseAt(uint8_t i) { return i <= 1u ? s_noise_raw[i] : 0; }
+
+uint8_t RADIO_GlitchAt(uint8_t i) { return i <= 1u ? s_glitch_raw[i] : 0; }
 
 int16_t RADIO_RssiDbmAt(uint8_t i) { return Rssi2DBm(s_rssi_raw[i]); }
 

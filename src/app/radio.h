@@ -57,15 +57,24 @@ void RADIO_Poll(void);
 void RADIO_ToggleRssiUpdates(void);
 bool RADIO_RssiUpdatesEnabled(void);
 uint16_t RADIO_RssiRawAt(uint8_t vfo);
+uint8_t RADIO_NoiseAt(uint8_t vfo);
+uint8_t RADIO_GlitchAt(uint8_t vfo);
 int16_t RADIO_RssiDbmAt(uint8_t vfo);
 
 /* Сканер: управление отдельным трактом без полного RADIO_Apply(). */
 void RADIO_VfoTune(uint8_t vfo, uint32_t f10);
 void RADIO_VfoSetAudio(uint8_t vfo, bool on);
+void RADIO_VfoSetFilter(uint8_t vfo, uint8_t filter);
 uint16_t RADIO_VfoRssi(uint8_t vfo);
-/* Границы/шаг/фильтр текущего диапазона для сканирования (только 136-470 МГц). */
-bool RADIO_ScanRange(uint32_t f10, uint32_t *start, uint32_t *end,
-                     uint8_t *step_idx, uint8_t *filter);
+void RADIO_VfoMeasure(uint8_t vfo, uint16_t *rssi, uint8_t *noise,
+                      uint8_t *glitch);
+
+/* Мультидиапазонный скан: подготовить оба тракта (выход из КВ-режима,
+ * FM/12k, mute) и применить выбранный в VFO диапазон. */
+void RADIO_ScanPrepare(void);
+void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx, uint8_t filter);
+/* Лучший RF-фильтр для частоты на конкретном приёмнике. */
+uint8_t RADIO_ScanFilter(uint8_t vfo, uint32_t f10);
 
 uint32_t RADIO_Freq(void);
 uint32_t RADIO_StepF10(void);

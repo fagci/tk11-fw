@@ -4,65 +4,75 @@
 #include "../driver/st7565.h"
 #include "../driver/systick.h"
 #include "../ui/graphics.h"
+#include "bands.h"
+#include "loot.h"
 #include "delay.h"
 #include "misc.h"
 #include "radio.h"
 
-/* Сканер в духе s0v4/rt860, но на двух приёмниках (вариант 1):
- *   A / RX0 — непрерывно сканирует диапазон и ищет сигнал по RSSI;
- *   B / RX1 — звучит на последней находке, пока noise <= 46.
- * Пока B слушает, A сканирует дальше и запоминает новую находку; B
- * переходит на неё после падения уровня (белый список — не перебиваем).
- * Стрелки — пропуск текущей находки, SIDE1/SIDE2 — чёрный/белый списки. */
+/* Мультидиапазонный сканер на двух приёмниках. Каждый тракт сканирует свой
+ * набор диапазонов (нечётные — RX0/A, чётные — RX1/B). Если выбран один
+ * диапазон, он делится пополам. Базовый скан быстрый по RSSI с плавающим
+ * порогом. При превышении — пауза 55 мс на частоте и проверка noise/glitch
+ * BK4819 (noise <= 46, glitch <= 65); затем удержание/прослушивание.
+ * Фильтр RF: всё выше 118 МГц — F430, отдельно для каждого чипа. */
 
-#define SCAN_VFO 0u
-#define MON_VFO 1u
-
-#define DWELL_DEFAULT_US 1800u
-#define CONFIRM_DWELL_US 2500u
-
+#define DWELL_US 800u
+#define CONFIRM_MS 55u
 #define MON_CLOSE_MS 150u
-#define MON_POLL_MS 40u
-#define PENDING_MS 2000u
-#define MON_SETTLE_US 1500u
-#define MON_DROP 60u /* A-B RSSI: ниже — находка только на A (спур) */
-#define MON_HYST 16u
-
-#define SCAN_MARGIN 10u /* ~5 дБ над шумом (RSSI: 2 ед. = 1 дБ) */
+#define HANG_MS 1000u
+#define HOLD_MAX_MS 30000u
+#define SCAN_MARGIN 4u
 #define WARM_STEPS 16u
+#define HOLD_MAX_F 0xFFF0u
+#define NOISE_SQ 46u
+#define DEFAULT_STEP_IDX 11u
 
-#define LIST_MAX 24u
-#define EDIT_MAX_INT 470u
+#define EDIT_MAX_INT 1300u
 #define EDIT_MAX_FRAC 5u
 
+#define SEL_ROWS 7u
+#define SEL_Y0 13u
+#define SEL_DY 6u
+
+typedef struct {
+  uint32_t f;
+  uint32_t lo;
+  uint32_t hi;
+  uint32_t step;
+  uint32_t close_at;
+  uint32_t hold_at;
+  uint32_t confirm_at;
+  uint32_t hang_at;
+  uint32_t cps_t0;
+  uint16_t floor;
+  uint16_t cps_steps;
+  uint16_t cps;
+  uint16_t rssi;
+  uint8_t noise;
+  uint8_t glitch;
+  uint8_t pos;
+  uint8_t filter;
+  uint8_t step_idx;
+  uint8_t warm;
+  bool hold;
+  bool pending;
+  bool hang;
+} RxScan;
+
+static RxScan s_rx[2];
+
 static bool s_active;
-static bool s_mon_open;
-static bool s_pending;
+static bool s_sel;
+static uint8_t s_sel_idx;
+static uint8_t s_sel_top;
+static uint8_t s_run[BAND_LIST_MAX];
+static uint8_t s_run_n;
+static bool s_split;
+static bool s_dirty;
+static uint16_t s_hits;
 
-static uint32_t s_lo;
-static uint32_t s_hi;
-static uint32_t s_step;
-static uint32_t s_cur;
-static uint32_t s_mon_f;
-static uint32_t s_pending_f;
-static uint32_t s_next_mon;
-static uint32_t s_mon_close_at;
-static uint32_t s_pending_at;
-
-static uint8_t s_step_idx;
-static uint8_t s_filter;
-static uint8_t s_warm;
-static uint16_t s_scan_rssi;
-static uint16_t s_mon_rssi;
-static uint16_t s_mon_thr;
-static uint16_t s_pending_rssi;
-
-static uint32_t s_band_lo;
-static uint32_t s_band_hi;
-static uint32_t s_custom_lo;
-static uint32_t s_custom_hi;
 static uint32_t s_new_lo;
-static bool s_custom_valid;
 static bool s_edit;
 static bool s_edit_hi;
 static char s_ebuf[10];
@@ -70,76 +80,353 @@ static uint8_t s_elen;
 static uint8_t s_efrac;
 static bool s_edot;
 
-static uint16_t s_dwell_us = DWELL_DEFAULT_US;
-static uint16_t s_floor;
-static uint16_t s_hits;
-
-static uint32_t s_black[LIST_MAX];
-static uint32_t s_white[LIST_MAX];
-static uint8_t s_black_n;
-static uint8_t s_white_n;
-
 static Vfo s_saved[2];
 static uint8_t s_saved_active;
 
-static bool is_garbage(uint32_t f);
-
-static bool freq_near(uint32_t a, uint32_t b) {
-  uint32_t tol = s_step ? s_step / 2u : 500u;
-  return (a > b ? a - b : b - a) <= tol;
+static uint32_t band_step(uint8_t idx, uint8_t *step_idx) {
+  uint8_t s = BANDS_Get(idx)->step;
+  if (s >= RADIO_StepCount())
+    s = DEFAULT_STEP_IDX;
+  uint32_t step = RADIO_StepF10At(s);
+  if (!step) {
+    s = DEFAULT_STEP_IDX;
+    step = RADIO_StepF10At(s);
+  }
+  *step_idx = s;
+  return step;
 }
 
-static bool list_has(const uint32_t *list, uint8_t n, uint32_t f) {
-  for (uint8_t i = 0; i < n; i++)
-    if (freq_near(list[i], f))
-      return true;
-  return false;
-}
-
-static void list_remove(uint32_t *list, uint8_t *n, uint32_t f) {
-  for (uint8_t i = 0; i < *n; i++) {
-    if (!freq_near(list[i], f))
-      continue;
-    for (uint8_t j = i; j + 1u < *n; j++)
-      list[j] = list[j + 1u];
-    (*n)--;
-    return;
+static void cps_tick(RxScan *r) {
+  uint32_t now = systick_ms();
+  r->cps_steps++;
+  uint32_t dt = now - r->cps_t0;
+  if (dt >= 500u) {
+    r->cps = (uint16_t)((uint32_t)r->cps_steps * 1000u / dt);
+    r->cps_steps = 0;
+    r->cps_t0 = now;
   }
 }
 
-static void list_add(uint32_t *list, uint8_t *n, uint32_t f) {
-  if (list_has(list, *n, f))
-    return;
-  if (*n >= LIST_MAX) {
-    for (uint8_t i = 1u; i < LIST_MAX; i++)
-      list[i - 1u] = list[i];
-    (*n)--;
+static void rx_load(RxScan *r, uint8_t vfo) {
+  uint8_t idx = s_split ? s_run[0] : s_run[r->pos];
+  ScanBand *b = BANDS_Get(idx);
+  uint32_t lo = b->start;
+  uint32_t hi = b->end;
+  uint32_t st = band_step(idx, &r->step_idx);
+
+  if (lo > hi)
+    hi = lo;
+  if (s_split) {
+    uint32_t mid = lo + ((hi - lo) / 2u / st) * st;
+    if (mid > lo && mid <= hi) {
+      if (vfo == 0u)
+        hi = mid - st;
+      else
+        lo = mid;
+    }
   }
-  list[(*n)++] = f;
+  if (hi < lo)
+    hi = lo;
+
+  r->lo = lo;
+  r->hi = hi;
+  r->step = st;
+  r->f = lo;
+  r->noise = 0;
+  r->glitch = 0;
+  r->floor = 0;
+  r->warm = WARM_STEPS;
+  r->hold = false;
+  r->pending = false;
+  r->hang = false;
+  r->close_at = 0;
 }
 
-static bool bl_has(uint32_t f) { return list_has(s_black, s_black_n, f); }
-static bool wl_has(uint32_t f) { return list_has(s_white, s_white_n, f); }
+static void rx_advance(RxScan *r, uint8_t vfo) {
+  r->pending = false;
+  r->hang = false;
+  if (r->step <= r->hi - r->f) {
+    r->f += r->step;
+    return;
+  }
+  if (s_run_n > 1u) {
+    r->pos = (uint8_t)(r->pos + 2u);
+    if (r->pos >= s_run_n)
+      r->pos = vfo;
+    rx_load(r, vfo);
+  } else {
+    r->f = r->lo;
+  }
+}
 
-static bool freq_allowed(uint32_t f) {
-  if (bl_has(f))
-    return false;
-  if (is_garbage(f) && !wl_has(f))
-    return false;
+static void rx_apply_filter(RxScan *r, uint8_t vfo) {
+  uint8_t f = RADIO_ScanFilter(vfo, r->f);
+  if (f != r->filter) {
+    r->filter = f;
+    RADIO_VfoSetFilter(vfo, f);
+  }
+}
+
+static bool sq_open(uint8_t noise) { return noise <= NOISE_SQ; }
+
+static void rx_scan_tick(RxScan *r, uint8_t vfo) {
+  /* После закрытия шумодава 1 с стоим на частоте, потом едем дальше. */
+  if (r->hang) {
+    if ((int32_t)(systick_ms() - r->hang_at) < 0)
+      return;
+    r->hang = false;
+    r->cps = 0;
+    r->cps_steps = 0;
+    r->cps_t0 = systick_ms();
+    rx_advance(r, vfo);
+    return;
+  }
+
+  /* 55 мс уже выдержали на частоте — теперь проверяем noise. */
+  if (r->pending) {
+    if ((int32_t)(systick_ms() - r->confirm_at) < 0)
+      return;
+    uint16_t rssi = 0;
+    uint8_t noise = 0, glitch = 0;
+    RADIO_VfoMeasure(vfo, &rssi, &noise, &glitch);
+    r->rssi = rssi;
+    r->noise = noise;
+    r->glitch = glitch;
+    if (sq_open(noise)) {
+      r->hold = true;
+      r->pending = false;
+      r->close_at = 0;
+      r->hold_at = systick_ms();
+      r->cps = 0;
+      r->cps_steps = 0;
+      r->cps_t0 = r->hold_at;
+      s_hits++;
+      LOOT_Hit(r->f, rssi, RADIO_MOD_FM, BK4819_FILTER_BW_12k);
+      RADIO_VfoSetAudio(vfo, true);
+      s_dirty = true;
+      return;
+    }
+    if (r->floor < HOLD_MAX_F)
+      r->floor++;
+    r->pending = false;
+    rx_advance(r, vfo);
+    return;
+  }
+
+  uint32_t tol = r->step > 1u ? r->step / 2u : 500u;
+  if (LOOT_IsSkipped(r->f, tol, false)) {
+    rx_advance(r, vfo);
+    return;
+  }
+  rx_apply_filter(r, vfo);
+  RADIO_VfoTune(vfo, r->f);
+  __udelay(DWELL_US);
+
+  uint16_t rssi = RADIO_VfoRssi(vfo);
+  r->rssi = rssi;
+  cps_tick(r);
+
+  if (r->warm) {
+    r->warm--;
+    r->floor = r->floor ? (uint16_t)(((uint32_t)r->floor * 3u + rssi + 2u) / 4u)
+                        : rssi;
+    rx_advance(r, vfo);
+    return;
+  }
+
+  if (!r->floor)
+    r->floor = rssi;
+  if (rssi >= (uint16_t)(r->floor + SCAN_MARGIN)) {
+    /* Кандидат: остаёмся на частоте, через 55 мс проверим noise/glitch. */
+    r->pending = true;
+    r->confirm_at = systick_ms() + CONFIRM_MS;
+    return;
+  }
+
+  r->floor = (uint16_t)(((uint32_t)r->floor * 15u + rssi + 8u) / 16u);
+  rx_advance(r, vfo);
+}
+
+static void rx_hold_tick(RxScan *r, uint8_t vfo) {
+  uint16_t rssi = 0;
+  uint8_t noise = 0, glitch = 0;
+  RADIO_VfoMeasure(vfo, &rssi, &noise, &glitch);
+  uint32_t now = systick_ms();
+  r->rssi = rssi;
+  r->noise = noise;
+  r->glitch = glitch;
+
+  if (sq_open(noise)) {
+    if ((uint32_t)(now - r->hold_at) < HOLD_MAX_MS) {
+      LOOT_Hit(r->f, rssi, RADIO_MOD_FM, BK4819_FILTER_BW_12k);
+      r->close_at = 0;
+      return;
+    }
+  } else {
+    if (!r->close_at) {
+      r->close_at = now ? now : 1u;
+      return;
+    }
+    if ((uint32_t)(now - r->close_at) < MON_CLOSE_MS)
+      return;
+  }
+
+  RADIO_VfoSetAudio(vfo, false);
+  LOOT_Close(r->f);
+  r->hold = false;
+  r->close_at = 0;
+  r->hang = true;
+  r->hang_at = systick_ms() + HANG_MS;
+  s_dirty = true;
+  r->cps = 0;
+  r->cps_steps = 0;
+  r->cps_t0 = r->hang_at;
+}
+
+static bool scan_start_impl(int8_t only) {
+  if (s_active)
+    return true;
+
+  uint8_t n = 0;
+  if (only >= 0) {
+    s_run[0] = (uint8_t)only;
+    n = 1;
+  } else {
+    n = BANDS_CollectScan(s_run, BAND_LIST_MAX);
+    if (!n) {
+      int8_t idx = BANDS_FindByFreq(gVfo[gActiveVfo].f10);
+      if (idx < 0)
+        idx = 0;
+      s_run[0] = (uint8_t)idx;
+      n = 1;
+    }
+  }
+
+  s_run_n = n;
+  s_split = (n == 1u);
+  s_saved[0] = gVfo[0];
+  s_saved[1] = gVfo[1];
+  s_saved_active = gActiveVfo;
+
+  s_rx[0].pos = 0;
+  s_rx[1].pos = s_split ? 0u : 1u;
+  rx_load(&s_rx[0], 0);
+  rx_load(&s_rx[1], 1);
+  for (uint8_t i = 0; i < 2u; i++) {
+    s_rx[i].cps = 0;
+    s_rx[i].cps_steps = 0;
+    s_rx[i].cps_t0 = systick_ms();
+  }
+
+  for (uint8_t i = 0; i < 2u; i++) {
+    gVfo[i].f10 = s_rx[i].f;
+    gVfo[i].step = s_rx[i].step_idx;
+    gVfo[i].filter = RADIO_ScanFilter(i, s_rx[i].f);
+    gVfo[i].mod = RADIO_MOD_FM;
+    gVfo[i].bw = BK4819_FILTER_BW_12k;
+    gVfo[i].sql_open = false;
+    s_rx[i].filter = gVfo[i].filter;
+    s_rx[i].rssi = 0;
+  }
+  gActiveVfo = 0;
+  RADIO_ScanPrepare();
+
+  s_hits = 0;
+  s_active = true;
+  s_sel = false;
+  s_dirty = true;
   return true;
 }
 
-static uint32_t target_freq(void) {
-  if (s_mon_open)
-    return s_mon_f;
-  if (s_pending)
-    return s_pending_f;
-  return s_cur;
+bool SCAN_Start(void) { return scan_start_impl(-1); }
+
+void SCAN_Stop(void) {
+  if (!s_active) {
+    s_sel = false;
+    s_edit = false;
+    return;
+  }
+  RADIO_VfoSetAudio(0, false);
+  RADIO_VfoSetAudio(1, false);
+  if (s_rx[0].hold)
+    LOOT_Close(s_rx[0].f);
+  if (s_rx[1].hold)
+    LOOT_Close(s_rx[1].f);
+  s_active = false;
+  s_sel = false;
+  s_edit = false;
+  s_dirty = false;
+  s_rx[0].hold = false;
+  s_rx[1].hold = false;
+  s_rx[0].pending = false;
+  s_rx[1].pending = false;
+  s_rx[0].hang = false;
+  s_rx[1].hang = false;
+
+  gVfo[0] = s_saved[0];
+  gVfo[1] = s_saved[1];
+  gActiveVfo = s_saved_active;
+  RADIO_Apply();
 }
 
-static bool is_garbage(uint32_t f) {
-  /* Гармоники ПЧ 13 МГц и сетка 65 кГц — как в rt860/s0v4. */
-  return (f % 1300000u) == 0u || (f % 6500u) == 0u;
+void SCAN_Capture(void) {
+  if (!s_active)
+    return;
+  uint8_t v = s_rx[0].hold ? 0u : (s_rx[1].hold ? 1u : 0u);
+  uint32_t f = s_rx[v].f;
+  SCAN_Stop();
+  RADIO_TuneTo(f);
+}
+
+bool SCAN_IsActive(void) { return s_active; }
+
+bool SCAN_UiActive(void) { return s_active || s_sel; }
+
+bool SCAN_TakeDirty(void) {
+  bool d = s_dirty;
+  s_dirty = false;
+  return d;
+}
+
+void SCAN_Update(void) {
+  if (!s_active || s_sel)
+    return;
+
+  uint32_t start = systick_ms();
+  for (uint8_t i = 0; i < 3u && s_active && !s_sel; i++) {
+    for (uint8_t v = 0; v < 2u; v++) {
+      if (s_rx[v].hold)
+        rx_hold_tick(&s_rx[v], v);
+      else
+        rx_scan_tick(&s_rx[v], v);
+    }
+    if ((uint32_t)(systick_ms() - start) >= 12u)
+      break;
+  }
+}
+
+/* --- Выбор диапазонов --------------------------------------------------- */
+
+static void sel_move(int8_t dir) {
+  uint8_t n = BANDS_Count();
+  if (!n)
+    return;
+  if (dir > 0)
+    s_sel_idx = (uint8_t)((s_sel_idx + 1u) % n);
+  else
+    s_sel_idx = (uint8_t)((s_sel_idx + n - 1u) % n);
+  if (s_sel_idx < s_sel_top)
+    s_sel_top = s_sel_idx;
+  else if (s_sel_idx >= s_sel_top + SEL_ROWS)
+    s_sel_top = (uint8_t)(s_sel_idx - SEL_ROWS + 1u);
+}
+
+static void sel_step(int8_t dir) {
+  ScanBand *b = BANDS_Get(s_sel_idx);
+  uint8_t n = RADIO_StepCount();
+  if (!n)
+    return;
+  b->step = (uint8_t)((b->step + n + (dir > 0 ? 1u : n - 1u)) % n);
 }
 
 static uint32_t num_int_part(void) {
@@ -164,8 +451,7 @@ static void num_add(uint8_t d) {
     return;
   if (s_edot && s_efrac >= EDIT_MAX_FRAC)
     return;
-  if (!s_edot && s_elen > 0u &&
-      num_int_part() * 10u + d > EDIT_MAX_INT) {
+  if (!s_edot && s_elen > 0u && num_int_part() * 10u + d > EDIT_MAX_INT) {
     s_ebuf[s_elen++] = '.';
     s_ebuf[s_elen] = 0;
     s_edot = true;
@@ -226,47 +512,29 @@ static uint32_t num_value(void) {
   return v + fr * mul;
 }
 
-static void scan_edit_begin(void) {
-  if (!s_active || s_edit)
-    return;
-  RADIO_VfoSetAudio(MON_VFO, false);
-  s_mon_open = false;
-  s_pending = false;
-  s_new_lo = s_lo;
-  s_edit = true;
-  s_edit_hi = false;
-  num_reset();
-}
-
-static void scan_edit_confirm(void) {
+static void sel_edit_confirm(void) {
   if (!s_elen) {
     s_edit = false;
     return;
   }
   uint32_t f = num_value();
+  if (f > EDIT_MAX_INT * MHZ)
+    return;
   if (!s_edit_hi) {
-    if (f < s_band_lo || f >= s_band_hi)
-      return;
     s_new_lo = f;
     s_edit_hi = true;
     num_reset();
     return;
   }
-  if (f <= s_new_lo || f > s_band_hi || f < s_new_lo + s_step)
+  if (f <= s_new_lo)
     return;
-  s_custom_lo = s_new_lo;
-  s_custom_hi = f;
-  s_custom_valid = true;
-  s_lo = s_custom_lo;
-  s_hi = s_custom_hi;
-  s_cur = s_lo;
-  s_floor = 0u;
-  s_warm = WARM_STEPS;
-  s_hits = 0u;
+  ScanBand *b = BANDS_Get(s_sel_idx);
+  b->start = s_new_lo;
+  b->end = f;
   s_edit = false;
 }
 
-static void scan_edit_key(KEY_Code_t key, KEY_State_t event) {
+static void sel_edit_key(KEY_Code_t key, KEY_State_t event) {
   if (event == KEY_EVENT_PRESS && key >= KEY_0 && key <= KEY_9) {
     num_add((uint8_t)(key - KEY_0));
     return;
@@ -283,7 +551,7 @@ static void scan_edit_key(KEY_Code_t key, KEY_State_t event) {
   case KEY_MENU:
   case KEY_PTT:
   case KEY_PTT2:
-    scan_edit_confirm();
+    sel_edit_confirm();
     break;
   case KEY_EXIT:
     s_edit = false;
@@ -293,351 +561,159 @@ static void scan_edit_key(KEY_Code_t key, KEY_State_t event) {
   }
 }
 
-static bool monitor_tune(uint32_t f, uint16_t a_rssi) {
-  RADIO_VfoTune(MON_VFO, f);
-  __udelay(MON_SETTLE_US);
-  uint16_t b = RADIO_VfoRssi(MON_VFO);
-  s_mon_rssi = b;
-
-  /* Подтверждение по уровню: B должен сам увидеть сигнал. Иначе это спур
-     только на A, и открываться/зависать на нём не нужно. */
-  uint16_t floor_thr = (uint16_t)(s_floor + SCAN_MARGIN / 2u);
-  if (b < floor_thr || b + MON_DROP < a_rssi) {
-    RADIO_VfoSetAudio(MON_VFO, false);
-    s_mon_open = false;
-    return false;
+static void sel_apply(void) {
+  s_edit = false;
+  if (s_active) {
+    uint8_t tmp[BAND_LIST_MAX];
+    uint8_t n = BANDS_CollectScan(tmp, BAND_LIST_MAX);
+    int8_t only = n ? -1 : (int8_t)s_sel_idx;
+    SCAN_Stop();
+    scan_start_impl(only);
+    return;
   }
-
-  s_mon_thr = b > MON_HYST ? (uint16_t)(b - MON_HYST) : 0u;
-  s_mon_f = f;
-  s_mon_open = true;
-  s_mon_close_at = 0u;
-  RADIO_VfoSetAudio(MON_VFO, true);
-  return true;
+  ScanBand *b = BANDS_Get(s_sel_idx);
+  RADIO_ApplyBand(b->start, b->step, RADIO_ScanFilter(gActiveVfo, b->start));
+  s_sel = false;
 }
 
-static void monitor_hit(uint32_t f, uint16_t a_rssi) {
-  if (!s_mon_open) {
-    if (monitor_tune(f, a_rssi))
-      s_pending = false;
+void SCAN_OpenSelector(void) {
+  if (s_sel)
     return;
-  }
-  if (freq_near(f, s_mon_f))
-    return;
-
-  /* B слушает, A продолжает скан. Новую находку запоминаем и отдадим B
-     после закрытия текущей (белый список — вообще не перебиваем). */
-  if (wl_has(s_mon_f))
-    return;
-  s_pending_f = f;
-  s_pending_rssi = a_rssi;
-  s_pending_at = systick_ms();
-  s_pending = true;
-}
-
-static void monitor_poll(uint32_t now) {
-  s_mon_rssi = RADIO_VfoRssi(MON_VFO);
-
-  if (!s_mon_open) {
-    if (s_pending && (uint32_t)(now - s_pending_at) > PENDING_MS)
-      s_pending = false;
-    return;
-  }
-
-  /* Прослушивание по уровню (как скан в s0v4): пока B видит сигнал выше
-     порога находки с гистерезисом — держим звук. */
-  if (s_mon_rssi >= s_mon_thr) {
-    s_mon_close_at = 0u;
-    return;
-  }
-
-  if (!s_mon_close_at) {
-    s_mon_close_at = now ? now : 1u;
-    return;
-  }
-  if ((uint32_t)(now - s_mon_close_at) < MON_CLOSE_MS)
-    return;
-
-  RADIO_VfoSetAudio(MON_VFO, false);
-  s_mon_open = false;
-  s_mon_close_at = 0u;
-
-  if (s_pending && (uint32_t)(now - s_pending_at) <= PENDING_MS) {
-    monitor_tune(s_pending_f, s_pending_rssi);
-    s_pending = false;
-  }
-}
-
-static void scan_advance(void) {
-  if (s_cur + s_step >= s_hi) {
-    s_cur = s_lo;
-    s_warm = WARM_STEPS;
-  } else {
-    s_cur += s_step;
-  }
-}
-
-static void scan_step(void) {
-  if (!freq_allowed(s_cur)) {
-    scan_advance();
-    return;
-  }
-
-  RADIO_VfoTune(SCAN_VFO, s_cur);
-  __udelay(s_dwell_us);
-  uint16_t rssi = RADIO_VfoRssi(SCAN_VFO);
-  s_scan_rssi = rssi;
-
-  /* После смены диапазона/шага первые замеры занижены — только калибровка. */
-  if (s_warm) {
-    s_warm--;
-    s_floor = s_floor ? (uint16_t)(((uint32_t)s_floor * 3u + rssi + 2u) / 4u)
-                      : rssi;
-    scan_advance();
-    return;
-  }
-
-  if (!s_floor)
-    s_floor = rssi;
-
-  uint16_t thr = (uint16_t)(s_floor + SCAN_MARGIN);
-  bool open = rssi >= thr;
-
-  if (open) {
-    /* Подтверждение: сигнал не должен пропасть за длинную выдержку. */
-    __udelay(CONFIRM_DWELL_US);
-    uint16_t again = RADIO_VfoRssi(SCAN_VFO);
-    s_scan_rssi = again;
-    open = again >= thr;
-    if (!open && s_floor < 0xFFF0u)
-      s_floor++;
-  }
-
-  if (!open) {
-    /* Шумовой пол учим только по закрытым замерам. */
-    s_floor = (uint16_t)(((uint32_t)s_floor * 15u + rssi + 8u) / 16u);
-    scan_advance();
-    return;
-  }
-
-  s_hits++;
-  monitor_hit(s_cur, s_scan_rssi);
-  scan_advance();
-}
-
-static void scan_step_adjust(int dir) {
-  uint8_t n = RADIO_StepCount();
-  if (!n)
-    return;
-  if (dir > 0)
-    s_step_idx = (uint8_t)((s_step_idx + 1u) % n);
-  else
-    s_step_idx = (uint8_t)((s_step_idx + n - 1u) % n);
-
-  uint32_t step = RADIO_StepF10At(s_step_idx);
-  if (!step)
-    return;
-  s_step = step;
-  s_floor = 0u;
-  s_warm = WARM_STEPS;
-}
-
-static void skip_from(uint32_t f, int dir) {
-  if (s_mon_open || s_pending) {
-    RADIO_VfoSetAudio(MON_VFO, false);
-    s_mon_open = false;
-    s_pending = false;
-    s_mon_close_at = 0u;
-  }
-
-  if (dir > 0) {
-    s_cur = (f + s_step >= s_hi) ? s_lo : f + s_step;
-  } else {
-    s_cur = (f < s_lo + s_step) ? (s_hi - s_step) : (f - s_step);
-  }
-  s_floor = 0u;
-  s_warm = WARM_STEPS;
-}
-
-static void skip_current(int dir) { skip_from(target_freq(), dir); }
-
-static void target_blacklist(void) {
-  uint32_t f = target_freq();
-  if (bl_has(f)) {
-    list_remove(s_black, &s_black_n, f);
-    return;
-  }
-  list_remove(s_white, &s_white_n, f);
-  list_add(s_black, &s_black_n, f);
-  skip_from(f, +1);
-}
-
-static void target_whitelist(void) {
-  uint32_t f = target_freq();
-  if (wl_has(f)) {
-    list_remove(s_white, &s_white_n, f);
-    return;
-  }
-  list_remove(s_black, &s_black_n, f);
-  list_add(s_white, &s_white_n, f);
-}
-
-bool SCAN_Start(void) {
-  if (s_active)
-    return true;
-
-  uint32_t lo, hi;
-  uint8_t step_idx, filter;
-  if (!RADIO_ScanRange(gVfo[gActiveVfo].f10, &lo, &hi, &step_idx, &filter))
-    return false;
-
-  s_saved[0] = gVfo[0];
-  s_saved[1] = gVfo[1];
-  s_saved_active = gActiveVfo;
-
-  s_step_idx = step_idx;
-  s_step = RADIO_StepF10At(step_idx);
-  if (!s_step) {
-    s_step_idx = 11u;
-    s_step = RADIO_StepF10At(s_step_idx);
-  }
-  s_band_lo = lo;
-  s_band_hi = hi;
-  if (s_custom_valid && s_custom_lo >= lo && s_custom_hi <= hi &&
-      s_custom_hi >= s_custom_lo + s_step) {
-    s_lo = s_custom_lo;
-    s_hi = s_custom_hi;
-  } else {
-    s_lo = lo;
-    s_hi = hi;
-  }
-  s_cur = s_lo;
-  s_filter = filter;
-
-  /* Оба тракта — на тот же диапазон/фильтр; звук закрыт. */
-  for (uint8_t i = 0; i < 2u; i++) {
-    gVfo[i].f10 = s_lo;
-    gVfo[i].filter = filter;
-    gVfo[i].mod = RADIO_MOD_FM;
-    gVfo[i].bw = BK4819_FILTER_BW_12k;
-    gVfo[i].step = s_step_idx;
-    gVfo[i].sql_open = false;
-  }
-  RADIO_Apply();
-
-  s_mon_f = s_lo;
-  s_scan_rssi = 0u;
-  s_mon_rssi = 0u;
-  s_mon_thr = 0u;
-  s_mon_open = false;
-  s_mon_close_at = 0u;
-  s_pending = false;
-  s_pending_f = s_lo;
-  s_pending_rssi = 0u;
-  s_pending_at = 0u;
-  s_next_mon = systick_ms();
-  s_floor = 0u;
-  s_warm = WARM_STEPS;
-  s_hits = 0u;
-  s_active = true;
-
-  RADIO_VfoSetAudio(SCAN_VFO, false);
-  RADIO_VfoSetAudio(MON_VFO, false);
-
-  return true;
-}
-
-void SCAN_Stop(void) {
-  if (!s_active)
-    return;
-  s_active = false;
-  s_pending = false;
-  s_mon_open = false;
-
-  gVfo[0] = s_saved[0];
-  gVfo[1] = s_saved[1];
-  gActiveVfo = s_saved_active;
-  RADIO_Apply();
-}
-
-void SCAN_Capture(void) {
-  if (!s_active)
-    return;
-  uint32_t f = s_mon_open ? s_mon_f : s_cur;
-  SCAN_Stop();
-  RADIO_TuneTo(f);
-}
-
-bool SCAN_IsActive(void) { return s_active; }
-
-void SCAN_Update(void) {
-  if (!s_active || s_edit)
-    return;
-
-  uint32_t now = systick_ms();
-  if ((int32_t)(now - s_next_mon) >= 0) {
-    s_next_mon = now + MON_POLL_MS;
-    monitor_poll(now);
-  }
-
-  uint32_t start = now;
-  for (uint8_t i = 0u; i < 4u && s_active; i++) {
-    scan_step();
-    now = systick_ms();
-    if ((int32_t)(now - s_next_mon) >= 0) {
-      s_next_mon = now + MON_POLL_MS;
-      monitor_poll(now);
+  if (s_active) {
+    for (uint8_t v = 0; v < 2u; v++) {
+      if (s_rx[v].hold) {
+        RADIO_VfoSetAudio(v, false);
+        s_rx[v].hold = false;
+        s_rx[v].close_at = 0;
+      }
     }
-    if ((uint32_t)(now - start) >= 12u)
-      break;
+  }
+  int8_t idx = BANDS_FindByFreq(gVfo[gActiveVfo].f10);
+  s_sel_idx = idx >= 0 ? (uint8_t)idx : 0u;
+  s_sel_top = s_sel_idx > 2u ? (uint8_t)(s_sel_idx - 2u) : 0u;
+  s_edit = false;
+  s_sel = true;
+}
+
+static void sel_key(KEY_Code_t key, KEY_State_t event) {
+  if (s_edit) {
+    sel_edit_key(key, event);
+    return;
+  }
+  if (event != KEY_EVENT_RELEASE)
+    return;
+
+  switch (key) {
+  case KEY_LEFT:
+    sel_move(-1);
+    break;
+  case KEY_RIGHT:
+    sel_move(+1);
+    break;
+  case KEY_MENU:
+    BANDS_ToggleScan(s_sel_idx);
+    break;
+  case KEY_5:
+    s_edit = true;
+    s_edit_hi = false;
+    s_new_lo = 0;
+    num_reset();
+    break;
+  case KEY_BAND:
+    sel_step(+1);
+    break;
+  case KEY_VM:
+    sel_step(-1);
+    break;
+  case KEY_PTT:
+  case KEY_PTT2:
+    sel_apply();
+    break;
+  case KEY_EXIT:
+    s_sel = false;
+    s_edit = false;
+    break;
+  default:
+    break;
   }
 }
+
+/* --- Клавиши сканера ---------------------------------------------------- */
+
+static uint8_t target_rx(void) {
+  if (s_rx[0].hold)
+    return 0;
+  if (s_rx[1].hold)
+    return 1;
+  return 0;
+}
+
+static void skip_current(int8_t dir) {
+  uint8_t v = target_rx();
+  RxScan *r = &s_rx[v];
+  r->pending = false;
+  r->hang = false;
+  if (r->hold) {
+    RADIO_VfoSetAudio(v, false);
+    r->hold = false;
+    r->close_at = 0;
+  }
+  if (dir > 0) {
+    rx_advance(r, v);
+  } else if (r->f >= r->lo + r->step) {
+    r->f -= r->step;
+  } else {
+    r->f = r->lo + ((r->hi - r->lo) / r->step) * r->step;
+  }
+}
+
+static void side_list(uint8_t v, bool white) {
+  RxScan *r = &s_rx[v];
+  if (white)
+    LOOT_WhitelistF(r->f);
+  else
+    LOOT_BlacklistF(r->f);
+  if (r->hold) {
+    RADIO_VfoSetAudio(v, false);
+    LOOT_Close(r->f);
+    r->hold = false;
+    r->close_at = 0;
+  }
+  r->pending = false;
+  r->hang = false;
+  rx_advance(r, v);
+}
+
+static void side_blacklist(uint8_t v) { side_list(v, false); }
+static void side_whitelist(uint8_t v) { side_list(v, true); }
 
 void SCAN_HandleKey(KEY_Code_t key, KEY_State_t event) {
+  if (s_sel) {
+    sel_key(key, event);
+    return;
+  }
   if (!s_active)
     return;
-  if (s_edit) {
-    scan_edit_key(key, event);
-    return;
-  }
 
-  if (event == KEY_EVENT_HOLD && key == KEY_5) {
-    SCAN_Stop();
-    return;
-  }
-
-  /* Долгое нажатие: шаг/очистка списков. */
   if (event == KEY_EVENT_HOLD) {
     switch (key) {
-    case KEY_LEFT:
-      scan_step_adjust(-1);
-      return;
-    case KEY_RIGHT:
-      scan_step_adjust(+1);
+    case KEY_5:
+      SCAN_Stop();
       return;
     case KEY_SIDE1:
-      s_black_n = 0u;
+      side_whitelist(0);
       return;
     case KEY_SIDE2:
-      s_white_n = 0u;
+      side_whitelist(1);
       return;
     default:
       break;
     }
   }
 
-  if (event == KEY_EVENT_REPEAT) {
-    if (key == KEY_LEFT)
-      scan_step_adjust(-1);
-    else if (key == KEY_RIGHT)
-      scan_step_adjust(+1);
-    return;
-  }
-
   if (event != KEY_EVENT_RELEASE)
     return;
 
-  /* Короткое нажатие: пропуск находки, чёрный список, шаг, выход. */
   switch (key) {
   case KEY_LEFT:
     skip_current(-1);
@@ -646,16 +722,17 @@ void SCAN_HandleKey(KEY_Code_t key, KEY_State_t event) {
     skip_current(+1);
     break;
   case KEY_SIDE1:
-    target_blacklist();
+    side_blacklist(0);
     break;
   case KEY_SIDE2:
-    target_whitelist();
+    side_blacklist(1);
     break;
-  case KEY_VM:
-    scan_step_adjust(+1);
+  case KEY_BAND:
+    SCAN_OpenSelector();
     break;
-  case KEY_5:
-    scan_edit_begin();
+  case KEY_STAR:
+    SCAN_Stop();
+    LOOT_Open();
     break;
   case KEY_MENU:
   case KEY_PTT:
@@ -669,60 +746,138 @@ void SCAN_HandleKey(KEY_Code_t key, KEY_State_t event) {
   }
 }
 
-static void scan_render_edit(void) {
+/* --- Отрисовка ---------------------------------------------------------- */
+
+static uint8_t step_decimals(uint32_t step) {
+  uint8_t tz = 0u;
+  if (!step)
+    return 3u;
+  while ((step % 10u) == 0u) {
+    step /= 10u;
+    tz++;
+  }
+  uint8_t dp = tz >= 5u ? 0u : (uint8_t)(5u - tz);
+  if (dp == 4u)
+    dp = 5u;
+  return dp;
+}
+
+static void fmt_mhz(uint32_t f10, uint32_t step, char *out) {
+  static const uint32_t pw[] = {1u, 10u, 100u, 1000u, 10000u, 100000u};
+  uint8_t dp = step_decimals(step);
+  uint32_t ip = f10 / MHZ;
+  char tmp[8];
+  uint8_t n = 0u;
+  do {
+    tmp[n++] = (char)('0' + (ip % 10u));
+    ip /= 10u;
+  } while (ip);
+  char *p = out;
+  while (n)
+    *p++ = tmp[--n];
+  if (dp) {
+    *p++ = '.';
+    uint32_t frac = (f10 % MHZ) / pw[5u - dp];
+    for (uint8_t i = dp; i > 0u; i--)
+      *p++ = (char)('0' + (frac / pw[i - 1u]) % 10u);
+  }
+  *p = 0;
+}
+
+static void render_sel(void) {
   UI_ClearStatus();
   UI_ClearScreen();
 
-  PrintSmallEx(0, 6, POS_L, C_FILL, "SCAN %s", s_edit_hi ? "HI" : "LO");
-  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s %s",
-               RADIO_FilterName(s_filter), RADIO_StepName(s_step_idx));
+  PrintSmallEx(0, 6, POS_L, C_FILL, "%s", s_active ? "SCAN BANDS" : "BANDS");
+  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%u/%u", s_sel_idx + 1u,
+               BANDS_Count());
 
-  uint32_t f = s_elen ? num_value() : (s_edit_hi ? s_new_lo : s_lo);
-  PrintBiggestDigitsEx(LCD_WIDTH - 1, 21, POS_R, C_FILL, "%u.%05u", f / MHZ,
+  for (uint8_t r = 0; r < SEL_ROWS; r++) {
+    uint8_t i = (uint8_t)(s_sel_top + r);
+    if (i >= BANDS_Count())
+      break;
+    ScanBand *b = BANDS_Get(i);
+    uint8_t y = (uint8_t)(SEL_Y0 + r * SEL_DY);
+    PrintSmallEx(0, y, POS_L, C_FILL, "%c%c%s", i == s_sel_idx ? '>' : ' ',
+                 b->scan ? '*' : ' ', b->name);
+    PrintSmallEx(34, y, POS_L, C_FILL, "%u.%03u-%u.%03u", b->start / MHZ,
+                 (b->start % MHZ) / 100u, b->end / MHZ,
+                 (b->end % MHZ) / 100u);
+    PrintSmallEx(LCD_WIDTH - 1, y, POS_R, C_FILL, "%s",
+                 RADIO_StepName(b->step));
+  }
+
+  PrintSmallEx(0, 56, POS_L, C_FILL, "MENU=SEL 5=EDIT");
+  PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=STEP PTT=GO");
+  ST7565_Blit();
+}
+
+static void render_edit(void) {
+  ScanBand *b = BANDS_Get(s_sel_idx);
+
+  UI_ClearStatus();
+  UI_ClearScreen();
+
+  PrintSmallEx(0, 6, POS_L, C_FILL, "EDIT %s", b->name);
+  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s", s_edit_hi ? "END" : "START");
+
+  uint32_t f = s_elen ? num_value() : (s_edit_hi ? s_new_lo : b->start);
+  PrintBiggestDigitsEx(LCD_WIDTH - 1, 20, POS_R, C_FILL, "%u.%05u", f / MHZ,
                        f % MHZ);
-
-  PrintSmallEx(0, 26, POS_L, C_FILL, "%s_", s_ebuf);
-  PrintSmallEx(0, 33, POS_L, C_FILL, "BAND %u.%03u-%u.%03u", s_band_lo / MHZ,
-               (s_band_lo % MHZ) / 1000u, s_band_hi / MHZ,
-               (s_band_hi % MHZ) / 1000u);
+  PrintSmallEx(0, 36, POS_L, C_FILL, "%s_", s_ebuf);
   if (s_edit_hi)
-    PrintSmallEx(0, 41, POS_L, C_FILL, "START %u.%05u", s_new_lo / MHZ,
+    PrintSmallEx(0, 44, POS_L, C_FILL, "START %u.%05u", s_new_lo / MHZ,
                  s_new_lo % MHZ);
+  PrintSmallEx(0, 56, POS_L, C_FILL, "MENU=OK EXIT=CANCEL");
+  ST7565_Blit();
+}
 
-  PrintSmallEx(0, 62, POS_L, C_FILL, "MENU=OK EXIT=CANCEL");
+static void render_scan(void) {
+  UI_ClearStatus();
+  UI_ClearScreen();
+
+  bool hold = s_rx[0].hold || s_rx[1].hold;
+  PrintSmallEx(0, 6, POS_L, C_FILL, "SCAN %s", hold ? "HOLD" : "RUN");
+  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "A%s B%s",
+               RADIO_FilterName(s_rx[0].filter),
+               RADIO_FilterName(s_rx[1].filter));
+
+  for (uint8_t i = 0; i < 2u; i++) {
+    RxScan *r = &s_rx[i];
+    uint8_t fy = i == 0u ? 18u : 37u;
+    uint8_t ry = i == 0u ? 25u : 44u;
+    char fb[12], lo[12], hi[12];
+
+    fmt_mhz(r->f, r->step, fb);
+    if (r->hold)
+      PrintMediumEx(0, fy, POS_L, C_FILL, ">");
+    PrintMediumEx(LCD_WIDTH - 1, fy, POS_R, C_FILL, "%s", fb);
+
+    fmt_mhz(r->lo, r->step, lo);
+    fmt_mhz(r->hi, r->step, hi);
+    PrintSmallEx(0, ry, POS_L, C_FILL, "%c %s-%s", i ? 'B' : 'A', lo, hi);
+    PrintSmallEx(104, ry, POS_R, C_FILL, "%u/s", r->cps);
+    PrintSmallEx(LCD_WIDTH - 1, ry, POS_R, C_FILL, "%s",
+                 RADIO_StepName(r->step_idx));
+  }
+
+  PrintSmallEx(0, 52, POS_L, C_FILL, "N%u/%u G%u/%u H%u", s_rx[0].noise,
+               s_rx[1].noise, s_rx[0].glitch, s_rx[1].glitch, s_hits);
+  PrintSmallEx(0, 57, POS_L, C_FILL, "R%u/%u T%u/%u", s_rx[0].rssi,
+               s_rx[1].rssi, (unsigned)(s_rx[0].floor + SCAN_MARGIN),
+               (unsigned)(s_rx[1].floor + SCAN_MARGIN));
+  PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=BND *=LOOT 5=STOP");
   ST7565_Blit();
 }
 
 void SCAN_Render(void) {
-  if (s_edit) {
-    scan_render_edit();
+  if (s_sel) {
+    if (s_edit)
+      render_edit();
+    else
+      render_sel();
     return;
   }
-
-  UI_ClearStatus();
-  UI_ClearScreen();
-
-  PrintSmallEx(0, 6, POS_L, C_FILL, "SCAN %s", s_mon_open ? "HOLD" : "RUN");
-  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s %s",
-               RADIO_FilterName(s_filter), RADIO_StepName(s_step_idx));
-
-  /* Крупно всегда частота сканирования A — видно, что эфир движется. */
-  PrintBiggestDigitsEx(LCD_WIDTH - 1, 21, POS_R, C_FILL, "%u.%05u",
-                       s_cur / MHZ, s_cur % MHZ);
-
-  PrintSmallEx(0, 26, POS_L, C_FILL, "B %u.%05u %c", s_mon_f / MHZ,
-               s_mon_f % MHZ,
-               s_mon_open ? (wl_has(s_mon_f) ? 'W' : 'O') : 'C');
-  PrintSmallEx(LCD_WIDTH - 1, 26, POS_R, C_FILL, "M%u", s_mon_rssi);
-
-  PrintSmallEx(0, 33, POS_L, C_FILL, "%u.%03u-%u.%03u", s_lo / MHZ,
-               (s_lo % MHZ) / 1000u, s_hi / MHZ, (s_hi % MHZ) / 1000u);
-  PrintSmallEx(0, 41, POS_L, C_FILL, "R%u H%u B%u W%u", s_scan_rssi, s_hits,
-               s_black_n, s_white_n);
-  PrintSmallEx(LCD_WIDTH - 1, 41, POS_R, C_FILL, "%u.%ums",
-               s_dwell_us / 1000u, (s_dwell_us % 1000u) / 100u);
-
-  PrintSmallEx(0, 62, POS_L, C_FILL, "5=SET S1=BL S2=WL");
-
-  ST7565_Blit();
+  if (s_active)
+    render_scan();
 }
