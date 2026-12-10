@@ -392,6 +392,7 @@ void LOOT_Render(void) {
                n ? (unsigned)(s_sel + 1u) : 0u, (unsigned)n);
   PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s%s", SORT_NAMES[s_sort],
                s_rev ? "R" : "");
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
   for (uint8_t r = 0; r < ROWS; r++) {
     uint16_t i = (uint16_t)(s_top + r);
@@ -399,21 +400,23 @@ void LOOT_Render(void) {
       break;
     Loot *it = LOOT_Item(i);
     char flag = it->blacklist ? '-' : it->whitelist ? '+' : it->open ? '*' : ' ';
-    uint8_t y = (uint8_t)(ROW_Y + r * ROW_H);
-    PrintSmallEx(0, y, POS_L, C_FILL, "%c%c%u.%05u %us", i == s_sel ? '>' : ' ',
-                 flag, it->f / MHZ, it->f % MHZ, it->duration);
+    uint8_t y = (uint8_t)(ROW_Y + 1u + r * ROW_H);
+    PrintSmallEx(0, y, POS_L, C_FILL, "%c%c", i == s_sel ? '>' : ' ', flag);
+    PrintSmallEx(8, y, POS_L, C_FILL, "%u.%05u", it->f / MHZ, it->f % MHZ);
+    PrintSmallEx(LCD_WIDTH - 1, y, POS_R, C_FILL, "%us", it->duration);
   }
 
   if (n) {
     Loot *it = LOOT_Item(s_sel);
-    PrintSmallEx(0, 50, POS_L, C_FILL, "%s %s %ddBm %us",
+    PrintSmallEx(0, 51, POS_L, C_FILL, "%s %s %ddBm %us h%u",
                  RADIO_ModName(it->modulation), RADIO_BandwidthName(it->bw),
-                 (int)RADIO_RssiDbmAt(gActiveVfo), it->duration);
+                 (int)it->peak - 160, it->duration, it->hits);
   } else {
-    PrintSmallEx(0, 50, POS_L, C_FILL, "EMPTY");
+    PrintSmallEx(0, 51, POS_L, C_FILL, "EMPTY");
   }
 
   PrintSmallEx(0, 57, POS_L, C_FILL, "S1=BL S2=WL 0=DEL");
   PrintSmallEx(0, 62, POS_L, C_FILL, "1-4=SORT MENU=VFO");
+  PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "EXIT");
   ST7565_Blit();
 }

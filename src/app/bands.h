@@ -4,7 +4,7 @@
 #include "type.h"
 
 #define BAND_NAME_LEN 8
-#define BAND_LIST_MAX 8
+#define BAND_LIST_MAX 36
 
 /* Редактируемый список диапазонов (пока в RAM). step — индекс в таблице
  * RADIO_StepF10/RADIO_StepName; scan — участие в мультидиапазонном скане. */

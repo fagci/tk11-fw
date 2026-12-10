@@ -1046,16 +1046,17 @@ static void render_sel(void) {
   PrintSmallEx(0, 6, POS_L, C_FILL, "%s", s_active ? "SCAN BANDS" : "BANDS");
   PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%u/%u", s_sel_idx + 1u,
                BANDS_Count());
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
   for (uint8_t r = 0; r < SEL_ROWS; r++) {
     uint8_t i = (uint8_t)(s_sel_top + r);
     if (i >= BANDS_Count())
       break;
     ScanBand *b = BANDS_Get(i);
-    uint8_t y = (uint8_t)(SEL_Y0 + r * SEL_DY);
+    uint8_t y = (uint8_t)(SEL_Y0 + 1u + r * SEL_DY);
     PrintSmallEx(0, y, POS_L, C_FILL, "%c%c%s", i == s_sel_idx ? '>' : ' ',
                  b->scan ? '*' : ' ', b->name);
-    PrintSmallEx(34, y, POS_L, C_FILL, "%u.%03u-%u.%03u", b->start / MHZ,
+    PrintSmallEx(40, y, POS_L, C_FILL, "%u.%03u-%u.%03u", b->start / MHZ,
                  (b->start % MHZ) / 100u, b->end / MHZ,
                  (b->end % MHZ) / 100u);
     PrintSmallEx(LCD_WIDTH - 1, y, POS_R, C_FILL, "%s",
@@ -1074,17 +1075,26 @@ static void render_edit(void) {
   UI_ClearScreen();
 
   PrintSmallEx(0, 6, POS_L, C_FILL, "EDIT %s", b->name);
-  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s", s_edit_hi ? "END" : "START");
+  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "STEP %s",
+               RADIO_StepName(b->step));
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
   uint32_t f = s_elen ? num_value() : (s_edit_hi ? s_new_lo : b->start);
-  PrintBiggestDigitsEx(LCD_WIDTH - 1, 20, POS_R, C_FILL, "%u.%05u", f / MHZ,
+  PrintBiggestDigitsEx(LCD_WIDTH - 1, 26, POS_R, C_FILL, "%u.%05u", f / MHZ,
                        f % MHZ);
-  PrintSmallEx(0, 36, POS_L, C_FILL, "%s_", s_ebuf);
+  PrintSmallEx(0, 26, POS_L, C_FILL, "%s", s_edit_hi ? "END" : "START");
+
+  PrintSmallEx(0, 36, POS_L, C_FILL, "> %s_", s_ebuf);
   if (s_edit_hi)
     PrintSmallEx(0, 44, POS_L, C_FILL, "START %u.%05u", s_new_lo / MHZ,
                  s_new_lo % MHZ);
   PrintSmallEx(0, 56, POS_L, C_FILL, "MENU=OK EXIT=CANCEL");
+  PrintSmallEx(0, 62, POS_L, C_FILL, "0-9 *=. #=DEL");
   ST7565_Blit();
+}
+
+static const char *rx_state(const RxScan *r) {
+  return r->hold ? "HOLD" : r->pending ? "PEND" : r->hang ? "HANG" : "RUN";
 }
 
 static void render_scan(void) {
@@ -1096,35 +1106,34 @@ static void render_scan(void) {
   PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "A%s B%s",
                RADIO_FilterName(s_rx[0].filter),
                RADIO_FilterName(s_rx[1].filter));
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
   for (uint8_t i = 0; i < 2u; i++) {
     RxScan *r = &s_rx[i];
-    uint8_t fy = i == 0u ? 18u : 37u;
-    uint8_t ry = i == 0u ? 25u : 44u;
+    uint8_t fy = i == 0u ? 20u : 43u;
+    uint8_t ry = i == 0u ? 27u : 50u;
+    uint8_t dy = i == 0u ? 33u : 56u;
     char fb[12], lo[12], hi[12];
 
     fmt_mhz(r->f, r->step, fb);
-    if (r->hold)
-      PrintMediumEx(0, fy, POS_L, C_FILL, ">");
+    PrintMediumEx(0, fy, POS_L, C_FILL, "%c%c", r->hold ? '>' : ' ',
+                  i ? 'B' : 'A');
     PrintMediumEx(LCD_WIDTH - 1, fy, POS_R, C_FILL, "%s", fb);
 
     fmt_mhz(r->lo, r->step, lo);
     fmt_mhz(r->hi, r->step, hi);
-    PrintSmallEx(0, ry, POS_L, C_FILL, "%c %s-%s", i ? 'B' : 'A', lo, hi);
-    PrintSmallEx(104, ry, POS_R, C_FILL, "%u/s", r->cps);
-    PrintSmallEx(LCD_WIDTH - 1, ry, POS_R, C_FILL, "%s",
+    PrintSmallEx(0, ry, POS_L, C_FILL, "%s-%s", lo, hi);
+    PrintSmallEx(LCD_WIDTH - 1, ry, POS_R, C_FILL, "%u/s %s", r->cps,
                  RADIO_StepName(r->step_idx));
+
+    PrintSmallEx(0, dy, POS_L, C_FILL, "r%u n%u g%u t%u", r->rssi, r->noise,
+                 r->glitch,
+                 (unsigned)(s_floor_rssi[i][r->band][r->bucket] + s_margin));
+    PrintSmallEx(LCD_WIDTH - 1, dy, POS_R, C_FILL, "%s", rx_state(r));
   }
 
-  PrintSmallEx(0, 52, POS_L, C_FILL, "N%u/%u G%u/%u H%u", s_rx[0].noise,
-               s_rx[1].noise, s_rx[0].glitch, s_rx[1].glitch, s_hits);
-  PrintSmallEx(0, 57, POS_L, C_FILL, "R%u/%u T%u/%u", s_rx[0].rssi,
-               s_rx[1].rssi,
-               (unsigned)(s_floor_rssi[0][s_rx[0].band][s_rx[0].bucket] +
-                          s_margin),
-               (unsigned)(s_floor_rssi[1][s_rx[1].band][s_rx[1].bucket] +
-                          s_margin));
-  PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=BND *=LOOT 5=STOP");
+  PrintSmallEx(0, 62, POS_L, C_FILL, "BAND=LIST *=LOOT 5=STOP");
+  PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "H%u", s_hits);
   ST7565_Blit();
 }
 

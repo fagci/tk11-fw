@@ -48,6 +48,8 @@ typedef struct {
 
 void UI_ClearStatus();
 void UI_ClearScreen();
+/* Запросить перерисовку активного экрана в основном цикле. */
+void UI_RequestRedraw(void);
 
 void PutPixel(uint8_t x, uint8_t y, uint8_t fill);
 bool GetPixel(uint8_t x, uint8_t y);

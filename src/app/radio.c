@@ -234,21 +234,26 @@ static bool is_hf_active(void) {
   return b == 0 || b == 1;
 }
 
-/* КВ-тракт: RX0 = приёмник ПЧ (AM), RX1 = гетеродин в TX (f + ПЧ).
+/* КВ-тракт: RX0 = приёмник ПЧ, RX1 = гетеродин в TX (f + ПЧ).
  * Последовательность REG_30/36/37/47/52/7E повторяет стоковую (0xB7FE/0xBA2A). */
 static void apply_hf(uint32_t hf_f10) {
   uint32_t lo_f10 = hf_f10 + s_hf_if_f10;
   bool open = gVfo[gActiveVfo].sql_open;
+  ModulationType mod = driver_mod(gVfo[gActiveVfo].mod);
 
-  /* RX0: ПЧ, AM. Аудио открыто при открытом шумодаве активного VFO.
+  /* RX0: ПЧ. Аудио открыто при открытом шумодаве активного VFO.
    * REG_33 = RF_5VC+5R_EN: RF_5VC питает RXV→50RXV/30RXV (ключи ANT1). */
   BK4819_SelectReceiver(0);
+  /* Переход из FM-вещания (RDA) гасит активный BK целиком; без возврата
+   * в RX (REG_30=0) КВ-тракт остаётся немым. */
+  if (s_bk_off[0])
+    BK4819_RX_TurnOn();
   BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(0x8000u | HF_RX0_BITS));
-  /* Порядок как в стоке: tune → фильтр ПЧ → AM (C6C6). */
+  /* Порядок как в стоке: tune → фильтр ПЧ → модуляция (C6C6). */
   BK4819_TuneTo(s_hf_if_f10, false);
-  BK4819_SetModulation(MOD_AM);
+  BK4819_SetModulation(mod);
   /* AM-AGC (как k1-fw: SetAGC(mod!=AM, gain)) — иначе перегруз/свист. */
-  BK4819_SetAGC(false, AUTO_GAIN_INDEX);
+  BK4819_SetAGC(mod != MOD_AM, AUTO_GAIN_INDEX);
   /* ПЧ-фильтр как в стоке: B672(chip0, index=2) → REG_43=0x205C. */
   BK4819_WriteRegister(BK4819_REG_43, 0x205C);
   if (!open)
@@ -266,6 +271,10 @@ static void apply_hf(uint32_t hf_f10) {
   BK4819_WriteRegister(BK4819_REG_30, 0x0000);
   BK4819_WriteRegister(BK4819_REG_30, 0xC1FA); /* TX/LO + PA */
   BK4819_WriteRegister(BK4819_REG_36, 0xFFBF); /* PA bias/gain max */
+
+  /* Оба тракта уже перенастроены: признак «BK погашен под RDA» больше не
+   * соответствует железу. */
+  s_bk_off[0] = s_bk_off[1] = false;
 }
 
 /* Полная настройка обоих трактов с учётом КВ-режима. */

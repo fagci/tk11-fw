@@ -2,14 +2,18 @@
 
 #include "../driver/debug.h"
 #include "../driver/rda5807.h"
+#include "../driver/st7565.h"
 #include "../driver/systick.h"
+#include "../ui/graphics.h"
 #include "gpio.h"
+#include "fc.h"
 #include "loot.h"
 #include "irqs.h"
 #include "misc.h"
 #include "radio.h"
 #include "scan.h"
 #include "test.h"
+#include "vfo.h"
 
 /* Бутлоадер входит в режим обновления, когда на старте видит зажатый PTT.
  * Программно эмулируем: прижимаем PTT-выводы (B24 — узел делителя, A24 —
@@ -116,8 +120,43 @@ static void help(void) {
   debug_println("d us c ms g n  tune scan");
   debug_println("gl max w need  confirm limits");
   debug_println("scan p  start/stop, state");
+  debug_println("fc  frequency counter on/off, state");
   debug_println("rda [MHz|off]  RDA5807 test");
+  debug_println("shot  dump LCD framebuffer (ASCII)");
+  debug_println("bands loot  open screens");
   debug_println("r rpt  flash  reset");
+}
+
+/* Отрисовать активный экран, чтобы консольные команды и `shot` работали
+ * с текущим состоянием, а не с кадром от прошлого цикла. */
+static void render_active(void) {
+  if (TEST_Active())
+    TEST_Render();
+  else if (LOOT_IsActive())
+    LOOT_Render();
+  else if (FC_IsActive())
+    FC_Render();
+  else if (SCAN_UiActive())
+    SCAN_Render();
+  else
+    VFO_Render();
+}
+
+/* Дамп видимого кадра в UART: 64 строки по 128 символов ('#' — пиксель
+ * включён). Нужен, чтобы смотреть экраны без фотографий. */
+static void screen_dump(void) {
+  static char row[LCD_WIDTH + 1];
+  render_active();
+  debug_println("[scr] BEGIN 128x64");
+  for (uint8_t y = 0; y < LCD_HEIGHT; y++) {
+    uint8_t page = (uint8_t)(y >> 3);
+    uint8_t bit = (uint8_t)(1u << (y & 7));
+    for (uint8_t x = 0; x < LCD_WIDTH; x++)
+      row[x] = (gFrameBuffer[page][x] & bit) ? '#' : '.';
+    row[LCD_WIDTH] = 0;
+    debug_println(row);
+  }
+  debug_println("[scr] END");
 }
 
 static void pin_low(uint8_t ie, uint8_t oe, uint8_t outds, uint8_t out,
@@ -169,6 +208,7 @@ static void exec(char *line) {
       TEST_Exit();
     else
       t_setup(false);
+    UI_RequestRedraw();
   } else if (eq(c, "m")) {
     t_setup(true);
   } else if (eq(c, "k")) {
@@ -299,8 +339,35 @@ static void exec(char *line) {
     else
       SCAN_Start();
     debug_println(SCAN_IsActive() ? "[scan] on" : "[scan] off");
+    UI_RequestRedraw();
   } else if (eq(c, "p")) {
     SCAN_PrintState();
+  } else if (eq(c, "fc")) {
+    char *a = next_tok(&p);
+    if (eq(a, "off"))
+      FC_Stop();
+    else if (FC_IsActive())
+      FC_PrintState();
+    else
+      FC_Start();
+    debug_println(FC_IsActive() ? "[fc] on" : "[fc] off");
+    UI_RequestRedraw();
+  } else if (eq(c, "fcm")) {
+    if (!FC_IsActive())
+      FC_Start();
+    FC_SetMode((uint8_t)parse_u32(next_tok(&p)));
+  } else if (eq(c, "fclo")) {
+    if (!FC_IsActive())
+      FC_Start();
+    FC_SetLo(parse_f10(next_tok(&p)));
+  } else if (eq(c, "fcf")) {
+    if (!FC_IsActive())
+      FC_Start();
+    FC_SetFilter((uint8_t)parse_u32(next_tok(&p)));
+  } else if (eq(c, "fch")) {
+    if (!FC_IsActive())
+      FC_Start();
+    FC_SetHz((uint16_t)parse_u32(next_tok(&p)));
   } else if (eq(c, "rda")) {
     char *a = next_tok(&p);
     if (!a) {
@@ -331,6 +398,36 @@ static void exec(char *line) {
         debug_println(RDA5807_Play(f, false) ? "[rda] ok" : "[rda] no answer");
       }
     }
+  } else if (eq(c, "shot")) {
+    screen_dump();
+  } else if (eq(c, "esc")) {
+    if (TEST_Active())
+      TEST_Exit();
+    else if (LOOT_IsActive())
+      LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    else if (FC_IsActive())
+      FC_Stop();
+    else if (SCAN_UiActive())
+      SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    UI_RequestRedraw();
+  } else if (eq(c, "bands")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (FC_IsActive())
+      FC_Stop();
+    if (LOOT_IsActive())
+      LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    SCAN_OpenSelector();
+    UI_RequestRedraw();
+  } else if (eq(c, "loot")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (FC_IsActive())
+      FC_Stop();
+    if (SCAN_UiActive())
+      SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    LOOT_Open();
+    UI_RequestRedraw();
   } else if (eq(c, "r")) {
     TEST_SetReport(!TEST_Report());
   } else if (eq(c, "flash")) {

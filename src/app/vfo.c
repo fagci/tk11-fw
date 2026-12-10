@@ -5,6 +5,7 @@
 #include "../helper/measurements.h"
 #include "../misc.h"
 #include "../ui/graphics.h"
+#include "fc.h"
 #include "loot.h"
 #include "radio.h"
 #include "scan.h"
@@ -40,7 +41,7 @@ static void set_msg(const char *m) {
 }
 
 static bool msg_active(void) {
-  return (int32_t)(s_msg_until - systick_ms()) > 0;
+  return s_msg[0] && (int32_t)(s_msg_until - systick_ms()) > 0;
 }
 
 static void edit_start(void) {
@@ -199,6 +200,14 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
 }
 
 void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
+  /* Долгая 4 — частотомер FC на двух приёмниках. */
+  if (event == KEY_EVENT_HOLD && key == KEY_4) {
+    if (s_edit)
+      edit_abort();
+    FC_Start();
+    return;
+  }
+
   /* Долгая 5 — мультидиапазонный сканер по выбранным диапазонам. */
   if (event == KEY_EVENT_HOLD && key == KEY_5) {
     if (s_edit)
@@ -283,17 +292,18 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
   }
 }
 
-static void draw_rssi_bar(uint8_t vfo) {
-  const uint8_t y = 49;
+/* Полоса RSSI: рамка 3 px, заполнение по уровню. */
+static void draw_rssi_strip(uint8_t vfo, uint8_t y) {
   uint16_t raw = RADIO_RssiRawAt(vfo);
   uint8_t w = (uint8_t)ConvertDomain(raw, RSSI_MIN, RSSI_MAX, 0, LCD_WIDTH);
 
   DrawHLine(0, y, LCD_WIDTH, C_FILL);
-  FillRect(0, y + 1, w, 3, C_FILL);
-  DrawHLine(0, y + 4, LCD_WIDTH, C_FILL);
+  if (w)
+    FillRect(0, (int16_t)(y + 1), w, 1, C_FILL);
+  DrawHLine(0, (int16_t)(y + 2), LCD_WIDTH, C_FILL);
 }
 
-static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t small_y) {
+static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t meta_y) {
   Vfo *v = &gVfo[i];
   bool act = (i == gActiveVfo);
 
@@ -305,21 +315,19 @@ static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t small_y) {
                          v->f10 / MHZ, v->f10 % MHZ);
   }
 
-  /* r/n/g слева от частоты, по строке на параметр (замер раз в 500 мс). */
-  PrintSmallEx(0, (uint8_t)(big_y - 10u), POS_L, C_FILL, "r%u",
-               RADIO_RssiRawAt(i));
-  PrintSmallEx(0, (uint8_t)(big_y - 5u), POS_L, C_FILL, "n%u",
-               RADIO_NoiseAt(i));
-  PrintSmallEx(0, big_y, POS_L, C_FILL, "g%u", RADIO_GlitchAt(i));
+  /* Буква тракта слева; активный помечен '>'. */
+  PrintMediumEx(0, big_y, POS_L, C_FILL, "%c%c", act ? '>' : ' ', i ? 'B' : 'A');
 
-  PrintSmallEx(0, small_y, POS_L, C_FILL, "%c%c F%s S:%c", act ? '>' : ' ',
-               i ? 'B' : 'A', RADIO_FilterName(v->filter),
-               v->sql_open ? 'O' : 'C');
   if (act && RADIO_IsRda())
-    PrintSmallEx(LCD_WIDTH - 1, small_y, POS_R, C_FILL, "RDA");
+    PrintSmallEx(0, meta_y, POS_L, C_FILL, "%s %s RDA",
+                 RADIO_FilterName(v->filter), RADIO_ModName(v->mod));
   else
-    PrintSmallEx(LCD_WIDTH - 1, small_y, POS_R, C_FILL, "%d dBm",
-                 RADIO_RssiDbmAt(i));
+    PrintSmallEx(0, meta_y, POS_L, C_FILL, "%s %s %ddBm %c",
+                 RADIO_FilterName(v->filter), RADIO_ModName(v->mod),
+                 RADIO_RssiDbmAt(i), v->sql_open ? 'O' : 'C');
+
+  PrintSmallEx(LCD_WIDTH - 1, meta_y, POS_R, C_FILL, "r%u n%u",
+               RADIO_RssiRawAt(i), RADIO_NoiseAt(i));
 }
 
 void VFO_Render(void) {
@@ -332,19 +340,20 @@ void VFO_Render(void) {
   PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s %s %s",
                RADIO_ModName(a->mod), RADIO_BandwidthName(a->bw),
                RADIO_StepName(a->step));
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
-  draw_vfo_block(0, 21, 26);
-  draw_vfo_block(1, 41, 46);
-  draw_rssi_bar(gActiveVfo);
+  draw_vfo_block(0, 22, 28);
+  draw_rssi_strip(0, 29);
+  draw_vfo_block(1, 46, 52);
+  draw_rssi_strip(1, 53);
 
-  bool msg = msg_active();
-  if (msg)
+  if (msg_active())
     PrintSmallEx(0, 62, POS_L, C_FILL, "%s", s_msg);
   else if (s_edit)
-    PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz");
+    PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz *=. #=DEL");
   else
     PrintSmallEx(0, 62, POS_L, C_FILL, "%s",
-                 RADIO_RssiUpdatesEnabled() ? "BAND=BND 5=SCN *=LOOT" : "RSSI OFF");
+                 RADIO_RssiUpdatesEnabled() ? "BAND 5=SCAN *=LOOT" : "RSSI OFF");
 
   PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "%s",
                s_edit ? "MENU=OK" : "SIDE=SQL");

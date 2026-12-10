@@ -269,20 +269,28 @@ void TEST_Render(void) {
   UI_ClearStatus();
   UI_ClearScreen();
 
-  PrintSmallEx(0, 6, POS_L, C_FILL, "TESTING d%u g%u", s_dwell, s_margin);
-  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "rpt %s",
-               s_report ? "ON" : "off");
+  PrintSmallEx(0, 6, POS_L, C_FILL, "TESTING");
+  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "d%u g%u", s_dwell,
+               s_margin);
+  DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
   for (uint8_t i = 0; i < 2u; i++) {
-    uint8_t y = i ? 30u : 14u;
-    PrintSmallEx(0, y, POS_L, C_FILL, "%c%c %u.%05u %s", i ? 'B' : 'A',
-                 s_vfo == i ? '>' : ' ', gVfo[i].f10 / MHZ, gVfo[i].f10 % MHZ,
-                 RADIO_FilterName(s_filter[i]));
-    PrintSmallEx(0, (uint8_t)(y + 8u), POS_L, C_FILL, "r%u n%u g%u",
-                 s_rssi[i], s_noise[i], s_glitch[i]);
+    uint8_t fy = i ? 41u : 20u;
+    uint8_t my = i ? 48u : 27u;
+    PrintMediumEx(0, fy, POS_L, C_FILL, "%c%c", s_vfo == i ? '>' : ' ',
+                  i ? 'B' : 'A');
+    PrintMediumEx(LCD_WIDTH - 1, fy, POS_R, C_FILL, "%u.%05u",
+                  gVfo[i].f10 / MHZ, gVfo[i].f10 % MHZ);
+    PrintSmallEx(0, my, POS_L, C_FILL, "F%s %s r%u n%u g%u %c",
+                 RADIO_FilterName(s_filter[i]), RADIO_ModName(gVfo[i].mod),
+                 s_rssi[i], s_noise[i], s_glitch[i],
+                 gVfo[i].sql_open ? 'O' : 'C');
   }
 
-  PrintSmallEx(0, 48, POS_L, C_FILL, "UART ?  t=off");
-  PrintSmallEx(0, 56, POS_L, C_FILL, "m ta tb s d c g");
+  PrintSmallEx(0, 56, POS_L, C_FILL, "UART ? t=exit");
+  PrintSmallEx(LCD_WIDTH - 1, 56, POS_R, C_FILL, "S1/S2=A/B");
+  PrintSmallEx(0, 62, POS_L, C_FILL, "m ta tb s d c g");
+  PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "rpt %s",
+               s_report ? "ON" : "off");
   ST7565_Blit();
 }

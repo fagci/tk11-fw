@@ -1,4 +1,5 @@
 #include "app/console.h"
+#include "app/fc.h"
 #include "app/loot.h"
 #include "app/radio.h"
 #include "app/scan.h"
@@ -17,6 +18,7 @@
 #include "spi_flash.h"
 #include "type.h"
 #include "uart.h"
+#include "ui/graphics.h"
 #include "watchdog.h"
 
 #define RSSI_PERIOD_MS 500
@@ -25,6 +27,8 @@
 
 static bool g_ui_dirty;
 static uint32_t g_last_keyboard_ms;
+
+void UI_RequestRedraw(void) { g_ui_dirty = true; }
 
 /* Дамп калибровки (0x090000..0x0A0FFF) сырым потоком в отладочный UART.
  * Запуск: удерживать `*` при включении. Принимать: stty -F /dev/ttyUSB0
@@ -54,6 +58,8 @@ static void on_key(KEY_Code_t key, KEY_State_t event) {
     TEST_HandleKey(key, event);
   else if (LOOT_IsActive())
     LOOT_HandleKey(key, event);
+  else if (FC_IsActive())
+    FC_HandleKey(key, event);
   else if (SCAN_UiActive())
     SCAN_HandleKey(key, event);
   else
@@ -147,6 +153,12 @@ int main(void) {
         RADIO_Poll();
         g_ui_dirty = true;
       }
+    } else if (FC_IsActive()) {
+      FC_Update();
+      if (FC_TakeDirty()) {
+        g_ui_dirty = true;
+        ST7565_ForceFullRedraw();
+      }
     } else if (SCAN_UiActive()) {
       SCAN_Update();
       bool redraw = SCAN_TakeDirty();
@@ -173,6 +185,8 @@ int main(void) {
         TEST_Render();
       else if (LOOT_IsActive())
         LOOT_Render();
+      else if (FC_IsActive())
+        FC_Render();
       else if (SCAN_UiActive())
         SCAN_Render();
       else
