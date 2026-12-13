@@ -60,6 +60,9 @@ uint16_t RADIO_RssiRawAt(uint8_t vfo);
 uint8_t RADIO_NoiseAt(uint8_t vfo);
 uint8_t RADIO_GlitchAt(uint8_t vfo);
 int16_t RADIO_RssiDbmAt(uint8_t vfo);
+/* Открытие шумодава по флагу RX чипа (BK4819 REG_0C bit1) — как k1-fw
+ * RADIO_CheckSquelch (аппаратный порог чипа, а не UI-флаг sql_open). */
+bool RADIO_SquelchOpen(uint8_t i);
 
 /* Сканер: управление отдельным трактом без полного RADIO_Apply(). */
 void RADIO_VfoTune(uint8_t vfo, uint32_t f10);
@@ -89,5 +92,13 @@ const char *RADIO_FilterName(uint8_t filter);
 
 /* Активный VFO сейчас обслуживает RDA5807 (FM 76..108 МГц). */
 bool RADIO_IsRda(void);
+/* Активный VFO в КВ-режиме: RX1 занят гетеродином (TX), сканировать нельзя. */
+bool RADIO_HfActive(void);
+
+/* Multiwatch: выключен — по AF слушаем только активный VFO (неактивный
+ * глушится, его sql_open не трогается); включён — оба тракта по своим
+ * шумодавам. Переключение долгим MENU в VFO. */
+bool RADIO_MultiwatchOn(void);
+void RADIO_SetMultiwatch(bool on);
 
 #endif /* APP_RADIO_H */

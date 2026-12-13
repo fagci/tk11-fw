@@ -25,7 +25,10 @@ static const Band BANDS[] = {
     {"1.8-18M", 1800u * KHZ, 18000u * KHZ, 5, RADIO_MOD_AM,
      BK4819_FILTER_BW_6k},
     {"18-32M", 18u * MHZ, 32u * MHZ, 5, RADIO_MOD_AM, BK4819_FILTER_BW_6k},
-    {"32-108M", 32u * MHZ, 108u * MHZ, 11, RADIO_MOD_FM,
+    {"32-76M", 32u * MHZ, 76u * MHZ, 11, RADIO_MOD_FM,
+     BK4819_FILTER_BW_12k},
+    /* FM-вещание: 100 кГц — ровно шаг сетки RDA5807 (band 0). */
+    {"76-108M", 76u * MHZ, 108u * MHZ, 13, RADIO_MOD_FM,
      BK4819_FILTER_BW_12k},
     {"108-136M", 108u * MHZ, 136u * MHZ, 11, RADIO_MOD_AM,
      BK4819_FILTER_BW_12k},
@@ -80,6 +83,20 @@ static uint16_t s_rssi_raw[2];
 static uint8_t s_noise_raw[2];
 static uint8_t s_glitch_raw[2];
 static bool s_rssi_updates = true;
+/* Флаги открытия шумодава по RX (аппаратный флаг BK4819 REG_0C bit1),
+ * как k1-fw RADIO_CheckSquelch — оттуда же читаются в статусной строке.
+ * s_sql_rx[2] заполняется в RADIO_Poll после чтения RSSI каждого тракта. */
+static bool s_sql_rx[2];
+/* Аудио по шумодаву (как k1-fw RADIO_UpdateSquelch): AF тракта открыт, только
+ * когда UI-шумодав включён (sql_open) И аппаратный флаг BK4819 открыт.
+ * s_af_valid — последнее применённое состояние, чтобы не дёргать SPI каждый
+ * опрос; сбрасывается в radio_apply. */
+static bool s_af_valid[2];
+static bool s_af_open[2];
+/* Multiwatch: false — слушаем только активный VFO (неактивный глушим по AF,
+ * флаг sql_open неактивного не трогаем); true — оба тракта по своим
+ * шумодавам. Долгое MENU в VFO. */
+static bool s_mw = false;
 /* Активный VFO в 87..108 МГц FM обслуживает RDA5807 (его пины делятся с
  * клавиатурой), иначе — BK4819. */
 static bool s_rda_active;
@@ -227,6 +244,12 @@ static void apply_rx(uint8_t i) {
   if (!v->sql_open)
     BK4819_SetAF(BK4819_AF_MUTE);
   BK4819_TuneTo(v->f10, false);
+  /* Аппаратный шумодав чипа BK4819 полностью как в k1-fw: тип
+   * RSSI+noise+glitch (SQ_TYPE_NAMES[0]="RNG"), порог sql.value=4,
+   * open/close delay 1. Флаг REG_0C bit1 читается в RADIO_Poll → открытие
+   * (RADIO_SquelchOpen), по нему же открывается AF (squelch_update_af). */
+  BK4819_SquelchType(SQUELCH_RSSI_NOISE_GLITCH);
+  BK4819_Squelch(4u, v->f10, 1u, 1u);
 }
 
 static bool is_hf_active(void) {
@@ -277,6 +300,35 @@ static void apply_hf(uint32_t hf_f10) {
   s_bk_off[0] = s_bk_off[1] = false;
 }
 
+/* Открытие аудио по шумодаву (аналог k1-fw RADIO_UpdateSquelch): AF тракта
+ * (активного, либо обоих при multiwatch) открыт, только когда UI-шумодав
+ * включён (sql_open) и аппаратный флаг BK4819 открыт (s_sql_rx, REG_0C bit1).
+ * В КВ/вещании RDA не вмешиваемся — там AF своим путём. */
+static void squelch_update_af(void) {
+  if (s_rda_active || s_hf_active)
+    return;
+  uint8_t n = s_mw ? 2u : 1u;
+  bool changed = false;
+  for (uint8_t k = 0; k < n; k++) {
+    uint8_t i = s_mw ? k : gActiveVfo;
+    bool open = gVfo[i].sql_open && s_sql_rx[i];
+    if (s_af_valid[i] && s_af_open[i] == open)
+      continue;
+    s_af_valid[i] = true;
+    s_af_open[i] = open;
+    BK4819_SelectReceiver(i);
+    if (open) {
+      BK4819_ToggleAFDAC(true);
+      BK4819_SetAF(BK4819_AF_FM);
+    } else {
+      BK4819_SetAF(BK4819_AF_MUTE);
+    }
+    changed = true;
+  }
+  if (changed)
+    BK4819_SelectReceiver(gActiveVfo);
+}
+
 /* Полная настройка обоих трактов с учётом КВ-режима. */
 static void radio_apply(void) {
   /* Ручной выбор RF-фильтра убран: фильтр всегда по частоте. */
@@ -316,6 +368,18 @@ static void radio_apply(void) {
     apply_rx(0);
     apply_rx(1);
   }
+  BK4819_SelectReceiver(gActiveVfo);
+
+  /* AF по шумодаву (как k1-fw): открыт только при sql_open и аппаратном
+   * открытии. Без multiwatch неактивный тракт глушим. Валидность сбрасываем
+   * и применяем сейчас; дальше RADIO_Poll пересинхронизирует по свежему
+   * флагу REG_0C. */
+  s_af_valid[0] = s_af_valid[1] = false;
+  if (!s_mw) {
+    BK4819_SelectReceiver(gActiveVfo ^ 1u);
+    BK4819_SetAF(BK4819_AF_MUTE);
+  }
+  squelch_update_af();
   BK4819_SelectReceiver(gActiveVfo);
 }
 
@@ -358,6 +422,7 @@ void RADIO_Retune(void) { radio_apply(); }
 
 void RADIO_NextStep(int8_t dir) {
   Vfo *v = &gVfo[gActiveVfo];
+  int8_t old_band = band_for_freq(v->f10);
   uint32_t step = STEP_F10[v->step];
 
   if (dir > 0) {
@@ -371,6 +436,13 @@ void RADIO_NextStep(int8_t dir) {
     else
       v->f10 -= step;
   }
+
+  /* Переход в другой диапазон — подхватываем его шаг по умолчанию
+   * (внутри диапазона шаг остаётся выбранным через V/M). */
+  int8_t new_band = band_for_freq(v->f10);
+  if (new_band >= 0 && new_band != old_band)
+    v->step = BANDS[new_band].step;
+
   radio_apply();
 }
 
@@ -448,11 +520,21 @@ void RADIO_ToggleRssiUpdates(void) { s_rssi_updates = !s_rssi_updates; }
 
 bool RADIO_RssiUpdatesEnabled(void) { return s_rssi_updates; }
 
+bool RADIO_MultiwatchOn(void) { return s_mw; }
+
+void RADIO_SetMultiwatch(bool on) {
+  if (s_mw == on)
+    return;
+  s_mw = on;
+  radio_apply();
+}
+
 void RADIO_Poll(void) {
   BK4819_SelectReceiver(0);
   s_rssi_raw[0] = BK4819_GetRSSI();
   s_noise_raw[0] = BK4819_GetNoise();
   s_glitch_raw[0] = BK4819_GetGlitch();
+  s_sql_rx[0] = BK4819_IsSquelchOpen();
   if (s_hf_active) {
     /* RX1 в КВ-режиме передаёт (LO), своих RSSI/noise/glitch нет. */
     s_rssi_raw[1] = s_rssi_raw[0];
@@ -463,6 +545,7 @@ void RADIO_Poll(void) {
     s_rssi_raw[1] = BK4819_GetRSSI();
     s_noise_raw[1] = BK4819_GetNoise();
     s_glitch_raw[1] = BK4819_GetGlitch();
+    s_sql_rx[1] = BK4819_IsSquelchOpen();
   }
   if (s_rda_active) {
     uint16_t r = RDA5807_Rssi();
@@ -473,6 +556,8 @@ void RADIO_Poll(void) {
     }
   }
   BK4819_SelectReceiver(gActiveVfo);
+  /* Открытие AF по свежему флагу шумодава (k1-fw-логика). */
+  squelch_update_af();
 }
 
 /* --- Сканер: быстрые операции с отдельным трактом ----------------------- */
@@ -659,8 +744,8 @@ const char *RADIO_FilterName(uint8_t filter) {
   return filter < RF_COUNT ? FILTER_NAMES[filter] : "?";
 }
 
-bool RADIO_SquelchOpen(uint8_t i) {
-  return i <= 1u ? gVfo[i].sql_open : false;
-}
+bool RADIO_SquelchOpen(uint8_t i) { return i <= 1u ? s_sql_rx[i] : false; }
 
 bool RADIO_IsRda(void) { return s_rda_active; }
+
+bool RADIO_HfActive(void) { return s_hf_active; }

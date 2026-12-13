@@ -7,6 +7,7 @@
 #include "../ui/graphics.h"
 #include "fc.h"
 #include "loot.h"
+#include "panorama.h"
 #include "radio.h"
 #include "scan.h"
 #include "torch.h"
@@ -22,6 +23,7 @@ static const uint32_t POW10[] = {1, 10, 100, 1000, 10000, 100000};
 
 static bool s_edit;
 static bool s_side2_pending;
+static bool s_band_hold;
 static char s_buf[12];
 static uint8_t s_len;
 static uint8_t s_frac;
@@ -192,7 +194,7 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
     edit_confirm();
     break;
   case KEY_EXIT:
-    edit_abort();
+    edit_backspace();
     break;
   default:
     break;
@@ -200,10 +202,28 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
 }
 
 void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
+  /* Панорама: EXIT (вне ввода частоты) или долгая BAND — выход. */
+  if (!s_edit && PANORAMA_Active() && event == KEY_EVENT_RELEASE &&
+      key == KEY_EXIT) {
+    PANORAMA_Stop();
+    return;
+  }
+  if (event == KEY_EVENT_HOLD && key == KEY_BAND) {
+    if (s_edit)
+      edit_abort();
+    s_band_hold = true;
+    if (PANORAMA_Active())
+      PANORAMA_Stop();
+    else if (!PANORAMA_Start())
+      set_msg("HF NO SPEC");
+    return;
+  }
+
   /* Долгая 4 — частотомер FC на двух приёмниках. */
   if (event == KEY_EVENT_HOLD && key == KEY_4) {
     if (s_edit)
       edit_abort();
+    PANORAMA_Stop();
     FC_Start();
     return;
   }
@@ -212,6 +232,7 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
   if (event == KEY_EVENT_HOLD && key == KEY_5) {
     if (s_edit)
       edit_abort();
+    PANORAMA_Stop();
     SCAN_Start();
     return;
   }
@@ -255,11 +276,30 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
 
   if (event == KEY_EVENT_PRESS || event == KEY_EVENT_HOLD ||
       event == KEY_EVENT_REPEAT) {
-    if (key == KEY_RIGHT)
-      RADIO_NextStep(+1);
-    else if (key == KEY_LEFT)
-      RADIO_NextStep(-1);
-    else if (event == KEY_EVENT_HOLD && key == KEY_AB)
+    /* Долгое MENU — multiwatch: слушаем оба тракта (по их шумодавам);
+     * выключен — слушаем только активный (неактивный глушится по AF). */
+    if (event == KEY_EVENT_HOLD && key == KEY_MENU) {
+      if (s_edit)
+        edit_abort();
+      bool on = !RADIO_MultiwatchOn();
+      RADIO_SetMultiwatch(on);
+      set_msg(on ? "MW ON" : "MW OFF");
+      UI_RequestRedraw();
+      return;
+    }
+    if (key == KEY_RIGHT) {
+      if (PANORAMA_Active() && PANORAMA_ArrowMode())
+        PANORAMA_MoveArrow(+1);
+      else {
+        RADIO_NextStep(+1);
+      }
+    } else if (key == KEY_LEFT) {
+      if (PANORAMA_Active() && PANORAMA_ArrowMode())
+        PANORAMA_MoveArrow(-1);
+      else {
+        RADIO_NextStep(-1);
+      }
+    } else if (event == KEY_EVENT_HOLD && key == KEY_AB)
       RADIO_NextBandwidth(); /* длинное A/B — полоса ПЧ */
     else if (event == KEY_EVENT_HOLD && key == KEY_VM) {
       RADIO_ToggleRssiUpdates();
@@ -273,18 +313,29 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
 
   switch (key) {
   case KEY_BAND:
+    if (s_band_hold) {
+      s_band_hold = false;
+      break;
+    }
+    if (PANORAMA_Active()) {
+      PANORAMA_ToggleArrow(); /* короткое BAND в панораме — стрелка/спектр */
+      break;
+    }
+    PANORAMA_Stop();
     SCAN_OpenSelector(); /* короткое BAND — список диапазонов */
     break;
   case KEY_MENU:
     RADIO_NextMod();
     break;
   case KEY_AB:
+    PANORAMA_Stop();
     RADIO_NextReceiver(); /* короткое A/B — приёмник/VFO */
     break;
   case KEY_VM:
     RADIO_NextStepSize();
     break;
   case KEY_STAR:
+    PANORAMA_Stop();
     LOOT_Open();
     break;
   default:
@@ -292,71 +343,190 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
   }
 }
 
-/* Полоса RSSI: рамка 3 px, заполнение по уровню. */
-static void draw_rssi_strip(uint8_t vfo, uint8_t y) {
-  uint16_t raw = RADIO_RssiRawAt(vfo);
-  uint8_t w = (uint8_t)ConvertDomain(raw, RSSI_MIN, RSSI_MAX, 0, LCD_WIDTH);
+/* Полоса RSSI (вид k1-fw UI_RSSIBar: заполнение по уровню, деления через
+ * 10 дБ с крупными через 50, dBm справа). Компактная — 6 px, чтобы два бара
+ * влезли под два блока VFO. */
+static void draw_rssi_bar(uint8_t vfo, uint8_t y) {
+  uint16_t rssi = RADIO_RssiRawAt(vfo);
+  if (rssi == 0)
+    return;
 
-  DrawHLine(0, y, LCD_WIDTH, C_FILL);
-  if (w)
-    FillRect(0, (int16_t)(y + 1), w, 1, C_FILL);
-  DrawHLine(0, (int16_t)(y + 2), LCD_WIDTH, C_FILL);
+  const uint8_t H = 6;
+  const uint8_t BAR_WIDTH = LCD_WIDTH - 22;
+  const uint8_t BAR_BASE = y + H - 1;
+
+  FillRect(0, y, LCD_WIDTH, H, C_CLEAR);
+
+  uint8_t rssi_w =
+      (uint8_t)ConvertDomain(rssi, RSSI_MIN, RSSI_MAX, 0, BAR_WIDTH);
+
+  FillRect(0, y + 1, rssi_w, 3, C_FILL);
+  DrawHLine(0, y + 4, BAR_WIDTH, C_FILL);
+
+  const int16_t dbm_min = Rssi2DBm(RSSI_MIN);
+  const int16_t dbm_max = Rssi2DBm(RSSI_MAX);
+  for (int16_t r = dbm_min; r < dbm_max; r++) {
+    if (r % 10 == 0) {
+      FillRect((uint8_t)ConvertDomain(r, dbm_min, dbm_max, 0, BAR_WIDTH),
+               (uint8_t)(y + 4 - (r % 50 == 0 ? 2 : 1)), 1,
+               r % 50 == 0 ? 2 : 1, C_INVERT);
+    }
+  }
+
+  PrintSmallEx(LCD_WIDTH - 1, BAR_BASE, POS_R, C_FILL, "%d",
+               RADIO_RssiDbmAt(vfo));
 }
 
-static void draw_vfo_block(uint8_t i, uint8_t big_y, uint8_t meta_y) {
+/* Блок одного VFO в духе s0v4 (renderChannelName + UI_BigFrequency):
+ * слева заливка «VFO A/B» (активный — инверсно), справа друг над другом
+ * вид модуляции (верх) и десятки Герц (низ), крупная частота как k1-fw
+ * (dig_14 "%4u.%03u"), под ней через 1 px RSSI-бар.
+ * top — верх блока; два блока: A 7..28, B 31..52 (2 px между блоками). */
+static void draw_vfo_block(uint8_t i, uint8_t top) {
   Vfo *v = &gVfo[i];
   bool act = (i == gActiveVfo);
 
+  uint32_t f = v->f10;
+  uint16_t fp1 = f / MHZ;
+  uint16_t fp2 = f / 100 % 1000;
+  uint8_t fp3 = f % 100;
+
+  uint8_t freq_y = (uint8_t)(top + 14);
+
+  /* Заливка VFO A/B слева (на 1 px ниже, чем в прошлом варианте). */
+  if (act)
+    FillRect(0, top, 27, 9, C_FILL);
+  PrintMediumEx(1, (uint8_t)(top + 7), POS_L, act ? C_INVERT : C_FILL,
+                "VFO %c", i ? 'B' : 'A');
+
   if (s_edit && act) {
-    PrintBiggestDigitsEx(LCD_WIDTH - 1, big_y, POS_R, C_FILL, "%s",
+    /* Ввод частоты: сам буфер как строка большим шрифтом (иначе ввод не
+     * видно). */
+    PrintBiggestDigitsEx(LCD_WIDTH - 1, freq_y, POS_R, C_FILL, "%s",
                          s_len ? s_buf : "0");
   } else {
-    PrintBiggestDigitsEx(LCD_WIDTH - 1, big_y, POS_R, C_FILL, "%u.%05u",
-                         v->f10 / MHZ, v->f10 % MHZ);
+    /* Частота как UI_BigFrequency в k1-fw: dig_14 "%4u.%03u" + десятки Герц
+     * средним шрифтом снизу справа. */
+    PrintBiggestDigitsEx(LCD_WIDTH - 22, freq_y, POS_R, C_FILL, "%4u.%03u",
+                         fp1, fp2);
+    PrintMediumEx(LCD_WIDTH - 1, freq_y, POS_R, C_FILL, "%02u", fp3);
+    /* Вид модуляции — мелким шрифтом справа, над десятками Герц (на 2 px
+     * выше десятков). */
+    PrintSmallEx(LCD_WIDTH - 1, (uint8_t)(top + 5), POS_R, C_FILL, "%s",
+                 RADIO_ModName(v->mod));
   }
 
-  /* Буква тракта слева; активный помечен '>'. */
-  PrintMediumEx(0, big_y, POS_L, C_FILL, "%c%c", act ? '>' : ' ', i ? 'B' : 'A');
-
-  if (act && RADIO_IsRda())
-    PrintSmallEx(0, meta_y, POS_L, C_FILL, "%s %s RDA",
-                 RADIO_FilterName(v->filter), RADIO_ModName(v->mod));
-  else
-    PrintSmallEx(0, meta_y, POS_L, C_FILL, "%s %s %ddBm %c",
-                 RADIO_FilterName(v->filter), RADIO_ModName(v->mod),
-                 RADIO_RssiDbmAt(i), v->sql_open ? 'O' : 'C');
-
-  PrintSmallEx(LCD_WIDTH - 1, meta_y, POS_R, C_FILL, "r%u n%u",
-               RADIO_RssiRawAt(i), RADIO_NoiseAt(i));
+  /* RSSI-бар через 1 px под частотой, только при открытом шумодаве (как
+   * k1-fw: vfo->is_open). */
+  if (RADIO_SquelchOpen(i))
+    draw_rssi_bar(i, (uint8_t)(top + 16));
 }
 
-void VFO_Render(void) {
+/* Верх блоков A и B: A 7..28, B на 2 px ниже RSSI-бара A (31..52). */
+#define VFO_A_TOP 7u
+#define VFO_B_TOP 31u
+
+/* Панорама: 64 точки неактивного тракта вокруг частоты активного VFO.
+ * Активный VFO продолжает принимать, его частота — центр обзора (стрелка). */
+#define PAN_GRAPH_TOP 34
+#define PAN_GRAPH_BASE 57
+/* Минимальная шкала 20 дБ; 2 единицы raw RSSI = 1 дБ. */
+#define PAN_GRAPH_MIN_SPAN 40u
+
+static void draw_panorama(void) {
   UI_ClearStatus();
   UI_ClearScreen();
 
   Vfo *a = &gVfo[gActiveVfo];
+  uint32_t half = PANORAMA_HalfSpan();
 
-  PrintSmallEx(0, 6, POS_L, C_FILL, "VFO %c", gActiveVfo ? 'B' : 'A');
-  PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "%s %s %s",
-               RADIO_ModName(a->mod), RADIO_BandwidthName(a->bw),
-               RADIO_StepName(a->step));
+  PrintSmallEx(0, 6, POS_L, C_FILL, "%s %c",
+               PANORAMA_ArrowMode() ? "ARROW" : "SPEC",
+               gActiveVfo ? 'B' : 'A');
+  if (half >= MHZ)
+    PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "+/-%u.%01uM", half / MHZ,
+                 (half % MHZ) / (MHZ / 10u));
+  else
+    PrintSmallEx(LCD_WIDTH - 1, 6, POS_R, C_FILL, "+/-%uk", half / KHZ);
   DrawHLine(0, 8, LCD_WIDTH, C_FILL);
 
-  draw_vfo_block(0, 22, 28);
-  draw_rssi_strip(0, 29);
-  draw_vfo_block(1, 46, 52);
-  draw_rssi_strip(1, 53);
-
-  if (msg_active())
-    PrintSmallEx(0, 62, POS_L, C_FILL, "%s", s_msg);
-  else if (s_edit)
-    PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz *=. #=DEL");
+  if (s_edit)
+    PrintBiggestDigitsEx(LCD_WIDTH - 1, 22, POS_R, C_FILL, "%s",
+                         s_len ? s_buf : "0");
   else
-    PrintSmallEx(0, 62, POS_L, C_FILL, "%s",
-                 RADIO_RssiUpdatesEnabled() ? "BAND 5=SCAN *=LOOT" : "RSSI OFF");
+    PrintBiggestDigitsEx(LCD_WIDTH - 1, 22, POS_R, C_FILL, "%u.%05u",
+                         a->f10 / MHZ, a->f10 % MHZ);
+  PrintMediumEx(0, 22, POS_L, C_FILL, ">%c", gActiveVfo ? 'B' : 'A');
+  PrintSmallEx(0, 28, POS_L, C_FILL, "%s %s %ddBm",
+               RADIO_FilterName(a->filter), RADIO_ModName(a->mod),
+               RADIO_RssiDbmAt(gActiveVfo));
 
-  PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "%s",
-               s_edit ? "MENU=OK" : "SIDE=SQL");
+  DrawRect(0, PAN_GRAPH_TOP, LCD_WIDTH, PAN_GRAPH_BASE - PAN_GRAPH_TOP + 1,
+           C_FILL);
+
+  const uint8_t inner_h = (uint8_t)(PAN_GRAPH_BASE - PAN_GRAPH_TOP - 1);
+  /* Нижняя граница — шумовая полка (минимум за проход), верхняя — пик, но
+   * не уже 20 дБ. Нули — ещё не измеренные/вне диапазона точки. */
+  uint16_t lo = 0xFFFFu;
+  uint16_t hi = 0;
+  for (uint8_t i = 0; i < PANORAMA_POINTS; i++) {
+    uint16_t r = PANORAMA_Point(i);
+    if (!r)
+      continue;
+    if (r < lo)
+      lo = r;
+    if (r > hi)
+      hi = r;
+  }
+  if (lo > hi) {
+    lo = RSSI_MIN;
+    hi = RSSI_MAX;
+  } else if (hi < lo + PAN_GRAPH_MIN_SPAN) {
+    hi = (uint16_t)(lo + PAN_GRAPH_MIN_SPAN);
+  }
+
+  for (uint8_t i = 0; i < PANORAMA_POINTS; i++) {
+    uint8_t h =
+        (uint8_t)ConvertDomain(PANORAMA_Point(i), lo, hi, 0, inner_h);
+    if (h)
+      FillRect((int16_t)(i * 2u), (int16_t)(PAN_GRAPH_BASE - h), 2, h,
+               C_FILL);
+  }
+
+  /* Стрелка: центр окна (ведомый спектр) или выбранная точка (режим стрелки). */
+  int16_t ax = (int16_t)((uint16_t)PANORAMA_Cursor() * 2u);
+  FillRect((int16_t)(ax - 3), PAN_GRAPH_TOP - 5, 7, 1, C_FILL);
+  FillRect((int16_t)(ax - 2), PAN_GRAPH_TOP - 4, 5, 1, C_FILL);
+  FillRect((int16_t)(ax - 1), PAN_GRAPH_TOP - 3, 3, 1, C_FILL);
+  PutPixel((uint8_t)ax, (uint8_t)(PAN_GRAPH_TOP - 2), C_FILL);
+
+  if (s_edit) {
+    PrintSmallEx(0, 62, POS_L, C_FILL, "ENTRY MHz *=. #=DEL");
+    PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "MENU=OK");
+  } else if (msg_active()) {
+    PrintSmallEx(0, 62, POS_L, C_FILL, "%s", s_msg);
+    PrintSmallEx(LCD_WIDTH - 1, 62, POS_R, C_FILL, "EXIT=stop");
+  } else {
+    PrintSmallEx(0, 62, POS_L, C_FILL, "EXIT=stop");
+  }
+}
+
+void VFO_Render(void) {
+  if (PANORAMA_Active()) {
+    draw_panorama();
+    ST7565_Blit();
+    return;
+  }
+
+  UI_ClearStatus();
+  UI_ClearScreen();
+
+  /* Линия статусбара (сам статус пока пуст, как в s0v4/k1-fw: базовая Y=4,
+   * линия на y=6). Под ней оба VFO крупно друг под другом, без разделителя:
+   * A сверху (7..34), B снизу (35..62), у каждого свой RSSI-бар. */
+  DrawHLine(0, 6, LCD_WIDTH, C_FILL);
+  draw_vfo_block(0, VFO_A_TOP);
+  draw_vfo_block(1, VFO_B_TOP);
 
   ST7565_Blit();
 }

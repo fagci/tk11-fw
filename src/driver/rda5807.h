@@ -19,6 +19,8 @@ void RDA5807_Sleep(void);
 bool RDA5807_ReadStatus(uint16_t *reg0a, uint16_t *reg0b);
 /* Диагностика: прочитать произвольный регистр (для UART-консоли). */
 bool RDA5807_ReadReg(uint8_t reg, uint16_t *value);
+/* Диагностика: записать произвольный регистр (для UART-консоли). */
+bool RDA5807_WriteReg(uint8_t reg, uint16_t value);
 /* RSSI 0..127 или 0xFFFF, если чип не ответил. */
 uint16_t RDA5807_Rssi(void);
 

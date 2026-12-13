@@ -1,6 +1,7 @@
 #include "app/console.h"
 #include "app/fc.h"
 #include "app/loot.h"
+#include "app/panorama.h"
 #include "app/radio.h"
 #include "app/scan.h"
 #include "app/test.h"
@@ -136,7 +137,9 @@ int main(void) {
 
   g_ui_dirty = true;
   uint32_t next_rssi = systick_ms();
-  uint32_t next_scan_draw = 0;
+  /* Не 0: абсолютный ноль не гарантирован (ms_ticks — uint32), а сравнение
+   * по (int32_t) разности при большом значении даёт «ещё не время». */
+  uint32_t next_scan_draw = systick_ms();
 
   for (;;) {
     keyboard_poll();
@@ -171,12 +174,15 @@ int main(void) {
         g_ui_dirty = true;
         ST7565_ForceFullRedraw();
       }
-    } else if (RADIO_RssiUpdatesEnabled() &&
-               (int32_t)(now - next_rssi) >= 0) {
-      next_rssi = now + RSSI_PERIOD_MS;
-      RADIO_Poll();
-      g_ui_dirty = true;
-      ST7565_ForceFullRedraw();
+    } else {
+      if (PANORAMA_Active())
+        PANORAMA_Update();
+      if (RADIO_RssiUpdatesEnabled() && (int32_t)(now - next_rssi) >= 0) {
+        next_rssi = now + RSSI_PERIOD_MS;
+        RADIO_Poll();
+        g_ui_dirty = true;
+        ST7565_ForceFullRedraw();
+      }
     }
 
     if (g_ui_dirty) {

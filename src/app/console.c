@@ -63,6 +63,26 @@ static uint32_t parse_u32(const char *s) {
   return v;
 }
 
+static uint32_t parse_hex32(const char *s) {
+  uint32_t v = 0;
+  if (!s)
+    return 0;
+  for (;; s++) {
+    char c = *s;
+    uint8_t d;
+    if (c >= '0' && c <= '9')
+      d = (uint8_t)(c - '0');
+    else if (c >= 'a' && c <= 'f')
+      d = (uint8_t)(c - 'a' + 10);
+    else if (c >= 'A' && c <= 'F')
+      d = (uint8_t)(c - 'A' + 10);
+    else
+      break;
+    v = (v << 4) | d;
+  }
+  return v;
+}
+
 /* "433.5" (МГц) → единицы 10 Гц. */
 static uint32_t parse_f10(const char *s) {
   uint32_t ip = 0, fr = 0;
@@ -114,40 +134,18 @@ static int8_t parse_filter(const char *s) {
 }
 
 static void help(void) {
-  debug_println("? t m ta tb k v md f s d c g n r");
-  debug_println("ta 433.5 / tb 145.5 tune");
-  debug_println("s lo hi stepkHz  sweep");
-  debug_println("d us c ms g n  tune scan");
-  debug_println("gl max w need  confirm limits");
-  debug_println("scan p  start/stop, state");
-  debug_println("fc  frequency counter on/off, state");
-  debug_println("rda [MHz|off]  RDA5807 test");
-  debug_println("shot  dump LCD framebuffer (ASCII)");
-  debug_println("bands loot  open screens");
-  debug_println("r rpt  flash  reset");
+  debug_println("? t m ta tb k v md f s d c g n r scan fc rda");
+  debug_println("s lo hi stepkHz | d us | c ms | g n | gl max | w need");
+  debug_println("bands loot | r rpt | shot | flash | reset");
 }
 
-/* Отрисовать активный экран, чтобы консольные команды и `shot` работали
- * с текущим состоянием, а не с кадром от прошлого цикла. */
-static void render_active(void) {
-  if (TEST_Active())
-    TEST_Render();
-  else if (LOOT_IsActive())
-    LOOT_Render();
-  else if (FC_IsActive())
-    FC_Render();
-  else if (SCAN_UiActive())
-    SCAN_Render();
-  else
-    VFO_Render();
-}
-
-/* Дамп видимого кадра в UART: 64 строки по 128 символов ('#' — пиксель
- * включён). Нужен, чтобы смотреть экраны без фотографий. */
+/* Дамп последнего отрисованного кадра (без повторной отрисовки): 64 строки
+ * по 128 символов. Показывает именно то, что уйдёт/ушло в LCD. */
 static void screen_dump(void) {
   static char row[LCD_WIDTH + 1];
-  render_active();
-  debug_println("[scr] BEGIN 128x64");
+  debug_print("[scr] BEGIN t=");
+  debug_u32(systick_ms());
+  debug_println("");
   for (uint8_t y = 0; y < LCD_HEIGHT; y++) {
     uint8_t page = (uint8_t)(y >> 3);
     uint8_t bit = (uint8_t)(1u << (y & 7));
@@ -241,8 +239,12 @@ static void exec(char *line) {
       debug_u32(RADIO_NoiseAt(i));
       debug_print(" g=");
       debug_u32(RADIO_GlitchAt(i));
+      debug_print(" s=");
+      debug_print(RADIO_StepName(gVfo[i].step));
       debug_println("");
     }
+    debug_print("band=");
+    debug_println(RADIO_BandName());
   } else if (eq(c, "md")) {
     char *a = next_tok(&p);
     uint8_t m = RADIO_MOD_FM;
@@ -371,14 +373,20 @@ static void exec(char *line) {
   } else if (eq(c, "rda")) {
     char *a = next_tok(&p);
     if (!a) {
-      uint16_t r2 = 0, r3 = 0, ra, rb;
+      uint16_t r2 = 0, r3 = 0, r4 = 0, r7 = 0, ra, rb;
       RDA5807_ReadReg(0x02u, &r2);
       RDA5807_ReadReg(0x03u, &r3);
+      RDA5807_ReadReg(0x04u, &r4);
+      RDA5807_ReadReg(0x07u, &r7);
       if (RDA5807_ReadStatus(&ra, &rb)) {
         debug_print("rda r2=");
         debug_u32(r2);
         debug_print(" r3=");
         debug_u32(r3);
+        debug_print(" r4=");
+        debug_u32(r4);
+        debug_print(" r7=");
+        debug_u32(r7);
         debug_print(" a=");
         debug_u32(ra);
         debug_print(" b=");
@@ -398,6 +406,14 @@ static void exec(char *line) {
         debug_println(RDA5807_Play(f, false) ? "[rda] ok" : "[rda] no answer");
       }
     }
+  } else if (eq(c, "rdaw")) {
+    /* rdaw <reg> <hex16> — прямая запись регистра RDA (отладка softmute/blend). */
+    uint32_t reg = parse_hex32(next_tok(&p));
+    uint32_t val = parse_hex32(next_tok(&p));
+    bool ok = RDA5807_WriteReg((uint8_t)reg, (uint16_t)val);
+    debug_print("[rdaw] ");
+    debug_print(ok ? "ok" : "no answer");
+    debug_println("");
   } else if (eq(c, "shot")) {
     screen_dump();
   } else if (eq(c, "esc")) {

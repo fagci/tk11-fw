@@ -269,7 +269,7 @@ key_timing_config_t keyboard_get_default_timing(void) {
   key_timing_config_t config = {
       .debounce_ms = 20,
       .hold_delay_ms = 500,
-      .repeat_delay_ms = 100,
+      .repeat_delay_ms = 60,
       .repeat_enabled = true,
   };
   return config;

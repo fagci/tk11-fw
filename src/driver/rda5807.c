@@ -52,6 +52,10 @@ static const uint16_t rda_init_n[] = {
 };
 
 static bool s_powered;
+/* Последний выставленный канал: TUNE (REG_03) шлём только при смене канала.
+ * Иначе каждый radio_apply() (шумодав/фильтр/смена VFO) заново лочит PLL —
+ * слышно приглушение и AGC-рампу на той же частоте. */
+static uint16_t s_last_ch = 0xFFFFu;
 
 static void i2c_delay(void) {
   /* ~2 us при 48 МГц: ~250 кГц, с запасом для 10К подтяжек. */
@@ -171,6 +175,7 @@ bool RDA5807_Init(void) {
   bus_release();
 
   s_powered = false;
+  s_last_ch = 0xFFFFu;
   /* После сброса МК чип мог остаться включённым — гасим. */
   return rda_write(RDA_REG_CTRL, 0x0000u);
 }
@@ -180,6 +185,7 @@ void RDA5807_Sleep(void) {
    * теста из UART-консоли. */
   rda_write(RDA_REG_CTRL, 0x0000u);
   s_powered = false;
+  s_last_ch = 0xFFFFu;
   bus_release();
 }
 
@@ -208,8 +214,11 @@ bool RDA5807_Play(uint32_t f10, bool mute) {
   }
 
   uint16_t ch = rda_channel(f10);
-  if (!rda_write(RDA_REG_TUNE, (uint16_t)((ch << 6) | 0x10u)))
-    return false;
+  if (ch != s_last_ch) {
+    s_last_ch = ch;
+    if (!rda_write(RDA_REG_TUNE, (uint16_t)((ch << 6) | 0x10u)))
+      return false;
+  }
 
   /* Громкость не трогаем (volume 0 → HiZ); глушим битом DMUTE.
    * Моно форсируем всегда — иначе на станции свистит поднесущая. */
@@ -252,6 +261,10 @@ bool RDA5807_ReadStatus(uint16_t *reg0a, uint16_t *reg0b) {
 
 bool RDA5807_ReadReg(uint8_t reg, uint16_t *value) {
   return s_powered && rda_read_reg(reg, value);
+}
+
+bool RDA5807_WriteReg(uint8_t reg, uint16_t value) {
+  return s_powered && rda_write(reg, value);
 }
 
 uint16_t RDA5807_Rssi(void) {
