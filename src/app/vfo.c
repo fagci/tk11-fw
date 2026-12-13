@@ -2,9 +2,11 @@
 
 #include "../driver/st7565.h"
 #include "../driver/systick.h"
+#include "../driver/battery.h"
 #include "../helper/measurements.h"
 #include "../misc.h"
 #include "../ui/graphics.h"
+#include "analyser.h"
 #include "fc.h"
 #include "loot.h"
 #include "panorama.h"
@@ -268,6 +270,14 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     return;
   }
 
+  /* Долгая * — анализатор спектра (короткая открывает loot). */
+  if (event == KEY_EVENT_HOLD && key == KEY_STAR) {
+    PANORAMA_Stop();
+    if (!ANALYSER_Start())
+      set_msg("HF NO SPEC");
+    return;
+  }
+
   /* Цифра сразу открывает ввод (как в rt860). */
   if (event == KEY_EVENT_PRESS && key >= KEY_0 && key <= KEY_9) {
     edit_start();
@@ -417,6 +427,14 @@ static void draw_vfo_block(uint8_t i, uint8_t top) {
 
   uint8_t freq_y = (uint8_t)(top + 14);
 
+  /* Правая колонка (вид модуляции сверху, десятки Герц снизу) прижата к
+   * правому краю; её ширину задаёт самая длинная из этих строк. Крупная частота
+   * и ввод частоты выравниваются правым краем по этой колонке с зазором 1 px. */
+  uint16_t w_mod = TextWidthSmall("%s", RADIO_ModName(v->mod));
+  uint16_t w_tens = TextWidthMedium("%02u", fp3);
+  uint8_t freq_x =
+      (uint8_t)(LCD_WIDTH - 2u - (w_mod > w_tens ? w_mod : w_tens));
+
   /* Заливка VFO A/B слева (на 1 px ниже, чем в прошлом варианте). */
   if (act)
     FillRect(0, top, 27, 9, C_FILL);
@@ -425,14 +443,13 @@ static void draw_vfo_block(uint8_t i, uint8_t top) {
 
   if (s_edit && act) {
     /* Ввод частоты: сам буфер как строка большим шрифтом (иначе ввод не
-     * видно). */
-    PrintBiggestDigitsEx(LCD_WIDTH - 1, freq_y, POS_R, C_FILL, "%s",
+     * видно); правый край — по границе правой колонки. */
+    PrintBiggestDigitsEx(freq_x, freq_y, POS_R, C_FILL, "%s",
                          s_len ? s_buf : "0");
   } else {
     /* Частота как UI_BigFrequency в k1-fw: dig_14 "%4u.%03u" + десятки Герц
      * средним шрифтом снизу справа. */
-    PrintBiggestDigitsEx(LCD_WIDTH - 22, freq_y, POS_R, C_FILL, "%4u.%03u",
-                         fp1, fp2);
+    PrintBiggestDigitsEx(freq_x, freq_y, POS_R, C_FILL, "%4u.%03u", fp1, fp2);
     PrintMediumEx(LCD_WIDTH - 1, freq_y, POS_R, C_FILL, "%02u", fp3);
     /* Вид модуляции — мелким шрифтом справа, над десятками Герц (на 2 px
      * выше десятков). */
@@ -441,8 +458,10 @@ static void draw_vfo_block(uint8_t i, uint8_t top) {
   }
 
   /* RSSI-бар через 1 px под частотой, только при открытом шумодаве (как
-   * k1-fw: vfo->is_open). */
-  if (RADIO_SquelchOpen(i))
+   * k1-fw: vfo->is_open). Без multiwatch шумодав неактивного тракта не
+   * слушаем — его бар не показываем (в КВ RX1 вообще гетеродин в TX). */
+  if (RADIO_SquelchOpen(i) &&
+      (act || (RADIO_MultiwatchOn() && !RADIO_HfActive())))
     draw_rssi_bar(i, (uint8_t)(top + 16));
 }
 
@@ -535,6 +554,26 @@ static void draw_panorama(void) {
   }
 }
 
+/* Батарея в строке статуса (0..4, как k1-fw): иконка справа, вольтаж
+ * слева от неё. Иконка повторяет UI_Battery из k1-fw (12x5 + «носик»). */
+static void draw_status_battery(void) {
+  /* 10 сегментов 0..100 %: округляем к ближайшему, иначе 1..9 % дают пустую
+   * иконку (например 7.09 В ≈ 9 %). */
+  uint8_t level = (uint8_t)((gBatteryPercent + 5u) / 10u);
+  const uint8_t x = LCD_WIDTH - 13;
+
+  DrawRect(x, 0, 12, 5, C_FILL);
+  if (level > 10u)
+    level = 10u;
+  if (level)
+    FillRect(x + 1, 1, level, 3, C_FILL);
+  DrawVLine(LCD_WIDTH - 1, 1, 3, C_FILL);
+
+  /* Вольтаж слева от иконки (по умолчанию), 2 знака: 7.40V. */
+  PrintSmallEx(LCD_WIDTH - 15, 4, POS_R, C_FILL, "%u.%02uV",
+               gBatteryVoltage / 100, gBatteryVoltage % 100);
+}
+
 void VFO_Render(void) {
   /* Главное меню занимает весь экран. */
   if (SETTINGS_Active()) {
@@ -558,6 +597,7 @@ void VFO_Render(void) {
    * линия на y=6). Под ней оба VFO крупно друг под другом, без разделителя:
    * A сверху (7..34), B снизу (35..62), у каждого свой RSSI-бар. */
   DrawHLine(0, 6, LCD_WIDTH, C_FILL);
+  draw_status_battery();
   draw_vfo_block(0, VFO_A_TOP);
   draw_vfo_block(1, VFO_B_TOP);
 

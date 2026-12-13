@@ -5,6 +5,7 @@
 #include "../ui/graphics.h"
 #include "../misc.h"
 #include "radio.h"
+#include "save.h"
 
 #define ROWS 6u
 #define ROW_Y 13u
@@ -272,6 +273,8 @@ static void loot_close(bool keep) {
     gVfo[1] = s_saved[1];
     gActiveVfo = s_saved_active;
     RADIO_Apply();
+  } else {
+    SAVE_MarkDirty();
   }
   s_open = false;
 }

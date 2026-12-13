@@ -8,6 +8,7 @@
  * Значения хранятся в профильных модулях (radio/scan/torch/st7565), само
  * меню только читает и меняет их. */
 void SETTINGS_Init(void);
+uint8_t SETTINGS_Contrast(void);
 
 void SETTINGS_Open(void);
 void SETTINGS_Close(void);

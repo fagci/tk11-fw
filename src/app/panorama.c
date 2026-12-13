@@ -5,6 +5,7 @@
 #include "delay.h"
 #include "misc.h"
 #include "radio.h"
+#include "save.h"
 
 /* Центральная точка в массиве (нулевой сдвиг). 64 точки -> 2 px на точку
  * при ширине экрана 128. */
@@ -66,6 +67,8 @@ bool PANORAMA_Start(void) {
   gVfo[s_inactive].mod = RADIO_MOD_FM;
   gVfo[s_inactive].bw = BK4819_FILTER_BW_12k;
   gVfo[s_inactive].sql_open = false;
+  /* При выключенном multiwatch неактивный тракт иначе погашен. */
+  RADIO_ForceReceiver(s_inactive, true);
   RADIO_Apply();
   /* AF DAC сканирующего тракта гасим целиком: AF mute (REG_47) остаётся,
    * но полный сброс REG_30 на каждой точке иначе заново включает DAC и его
@@ -86,12 +89,16 @@ void PANORAMA_Stop(void) {
   s_arrow = false;
   /* Вернуть неактивный тракт к тому состоянию, что было до панорамы. */
   gVfo[s_inactive] = s_saved;
+  RADIO_ForceReceiver(s_inactive, false);
   RADIO_Apply();
   /* AF DAC выключали на время обзора — вернуть, иначе после выхода у
-   * неактивного VFO пропадёт звук. */
-  BK4819_SelectReceiver(s_inactive);
-  BK4819_ToggleAFDAC(true);
-  BK4819_SelectReceiver(gActiveVfo);
+   * неактивного VFO пропадёт звук. Если тракт теперь погашен (multiwatch
+   * выключен и монитора нет), REG_30 трогать нельзя — это снова его включит. */
+  if (RADIO_ReceiverOn(s_inactive)) {
+    BK4819_SelectReceiver(s_inactive);
+    BK4819_ToggleAFDAC(true);
+    BK4819_SelectReceiver(gActiveVfo);
+  }
   UI_RequestRedraw();
 }
 
@@ -155,6 +162,7 @@ bool PANORAMA_MoveArrow(int8_t dir) {
   /* Шаг стрелки — ровно шаг активного VFO: двигаем на одну точку окна. */
   gVfo[gActiveVfo].f10 = (uint32_t)f;
   RADIO_Apply();
+  SAVE_MarkDirty();
   RADIO_VfoSetFilter(s_inactive, RADIO_ScanFilter(s_inactive, s_center));
   UI_RequestRedraw();
   return true;

@@ -1,17 +1,21 @@
 #include "console.h"
 
 #include "../driver/debug.h"
+#include "../driver/battery.h"
 #include "../driver/rda5807.h"
 #include "../driver/st7565.h"
 #include "../driver/systick.h"
 #include "../ui/graphics.h"
 #include "gpio.h"
+#include "analyser.h"
 #include "fc.h"
+#include "backlight.h"
 #include "loot.h"
 #include "irqs.h"
 #include "misc.h"
 #include "panorama.h"
 #include "radio.h"
+#include "save.h"
 #include "scan.h"
 #include "settings.h"
 #include "test.h"
@@ -137,9 +141,12 @@ static int8_t parse_filter(const char *s) {
 }
 
 static void help(void) {
-  debug_println("? t m ta tb k v md f s d c g n r scan fc rda");
+  debug_println("? t m ta tb k v md f s d c g n r scan an fc rda");
   debug_println("s lo hi stepkHz | d us | c ms | g n | gl max | w need");
   debug_println("bands loot | menu radio | r rpt | shot | flash | reset");
+  debug_println("flinfo fltest cfg save | bl [m|n|t|q val] | mw [on|off] | mon a|b");
+  debug_println("pwr - REG_30 обоих BK (0 = тракт погашен)");
+  debug_println("bat [cal mV] - батарея B25 (мВ/вольты/проценты)");
 }
 
 /* Дамп последнего отрисованного кадра (без повторной отрисовки): 64 строки
@@ -204,6 +211,92 @@ static void exec(char *line) {
 
   if (eq(c, "?") || eq(c, "help")) {
     help();
+  } else if (eq(c, "flinfo")) {
+    SAVE_Info();
+  } else if (eq(c, "fltest")) {
+    SAVE_Test();
+  } else if (eq(c, "cfg")) {
+    SAVE_Print();
+  } else if (eq(c, "save")) {
+    SAVE_Now();
+  } else if (eq(c, "mw")) {
+    char *a = next_tok(&p);
+    if (!a) {
+      debug_println(RADIO_MultiwatchOn() ? "[mw] on" : "[mw] off");
+    } else {
+      RADIO_SetMultiwatch(eq(a, "on") || eq(a, "1"));
+      debug_println(RADIO_MultiwatchOn() ? "[mw] on" : "[mw] off");
+    }
+  } else if (eq(c, "pwr")) {
+    debug_hex(RADIO_ReceiverOn(0) ? "[pwr] A ON" : "[pwr] A OFF",
+              RADIO_ReceiverReg30(0));
+    debug_hex(RADIO_ReceiverOn(1) ? "[pwr] B ON" : "[pwr] B OFF",
+              RADIO_ReceiverReg30(1));
+  } else if (eq(c, "mon")) {
+    char *a = next_tok(&p);
+    if (!a) {
+      debug_println("[!] mon a|b");
+    } else {
+      uint8_t i = (eq(a, "b") || eq(a, "1")) ? 1u : 0u;
+      RADIO_ToggleSquelch(i);
+      debug_println(RADIO_SquelchOpen(i) ? "[mon] open" : "[mon] closed");
+      UI_RequestRedraw();
+    }
+  } else if (eq(c, "bl")) {
+    char *m = next_tok(&p);
+    if (!m) {
+      BL_Print();
+    } else if (eq(m, "m")) {
+      BL_SetMax((uint8_t)parse_u32(next_tok(&p)));
+      SAVE_MarkDirty();
+      BL_Activity();
+    } else if (eq(m, "n")) {
+      BL_SetMin((uint8_t)parse_u32(next_tok(&p)));
+      SAVE_MarkDirty();
+      BL_TurnOff();
+    } else if (eq(m, "t")) {
+      BL_SetTime((uint8_t)parse_u32(next_tok(&p)));
+      SAVE_MarkDirty();
+      BL_Activity();
+    } else if (eq(m, "q")) {
+      BL_SetSqlMode((uint8_t)parse_u32(next_tok(&p)));
+      SAVE_MarkDirty();
+    } else {
+      debug_println("[!] bl m|n|t|q <val>");
+    }
+  } else if (eq(c, "bat")) {
+    char *a = next_tok(&p);
+    if (!a) {
+      BATTERY_Update();
+      debug_print("[bat] pin=");
+      debug_u32(BATTERY_RawMv());
+      debug_print("mV V=");
+      debug_u32(gBatteryVoltage / 100);
+      debug_putc('.');
+      if (gBatteryVoltage % 100 < 10)
+        debug_putc('0');
+      debug_u32(gBatteryVoltage % 100);
+      debug_print(" pct=");
+      debug_u32(gBatteryPercent);
+      debug_print(" cal=");
+      debug_u32(BATTERY_Calibration());
+      debug_println("");
+    } else if (eq(a, "cal")) {
+      uint32_t mv = parse_u32(next_tok(&p));
+      BATTERY_Calibrate(mv);
+      debug_print("[bat] cal=");
+      debug_u32(BATTERY_Calibration());
+      debug_print(" V=");
+      debug_u32(gBatteryVoltage / 100);
+      debug_putc('.');
+      if (gBatteryVoltage % 100 < 10)
+        debug_putc('0');
+      debug_u32(gBatteryVoltage % 100);
+      debug_println("V");
+      UI_RequestRedraw();
+    } else {
+      debug_println("[!] bat | bat cal <mV>");
+    }
   } else if (eq(c, "t")) {
     if (TEST_Active())
       TEST_Exit();
@@ -265,6 +358,7 @@ static void exec(char *line) {
       TEST_Exit();
     gVfo[gActiveVfo].mod = m;
     RADIO_Apply();
+    SAVE_MarkDirty();
     debug_print("[md] ");
     debug_println(RADIO_ModName(m));
   } else if (eq(c, "ta") || eq(c, "tb")) {
@@ -336,6 +430,17 @@ static void exec(char *line) {
     debug_print("[t] confirm need ");
     debug_u32(SCAN_ConfirmNeed());
     debug_println("");
+  } else if (eq(c, "an")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (SCAN_IsActive())
+      SCAN_Stop();
+    if (ANALYSER_IsActive())
+      ANALYSER_Stop();
+    else
+      ANALYSER_Start();
+    debug_println(ANALYSER_IsActive() ? "[an] on" : "[an] off");
+    UI_RequestRedraw();
   } else if (eq(c, "scan")) {
     if (TEST_Active())
       TEST_Exit();
@@ -430,6 +535,8 @@ static void exec(char *line) {
       LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
     else if (FC_IsActive())
       FC_Stop();
+    else if (ANALYSER_IsActive())
+      ANALYSER_Stop();
     else if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
     UI_RequestRedraw();

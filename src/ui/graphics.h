@@ -75,4 +75,8 @@ void PrintSymbolsEx(uint8_t x, uint8_t y, TextPos posLCR, Color color,
                     const char *pattern, ...);
 void FSmall(uint8_t x, uint8_t y, TextPos align, uint32_t frequency);
 
+/* Ширина текста в пикселях (та же, что использует POS_R-выравнивание). */
+uint16_t TextWidthSmall(const char *pattern, ...);
+uint16_t TextWidthMedium(const char *pattern, ...);
+
 #endif /* end of include guard: GRAPHICS_H */

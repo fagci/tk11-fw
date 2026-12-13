@@ -40,6 +40,9 @@ extern Vfo gVfo[2];
 extern uint8_t gActiveVfo;
 
 void RADIO_Init(void);
+/* Восстановление сохранённых VFO (после RADIO_Init): проверяет значения и
+ * применяет оба тракта. */
+void RADIO_Restore(const Vfo *a, const Vfo *b, uint8_t active);
 /* Полная настройка обоих трактов. */
 void RADIO_Apply(void);
 /* Перестройка только активного тракта (шаг, ввод частоты). */
@@ -112,5 +115,13 @@ bool RADIO_HfActive(void);
  * шумодавам. Переключение долгим MENU в VFO. */
 bool RADIO_MultiwatchOn(void);
 void RADIO_SetMultiwatch(bool on);
+
+/* Неактивный BK-тракт гасится (REG_30=0), если не участвует в VFO.
+ * RADIO_ForceReceiver держит тракт включённым для панорамы; RADIO_ReceiverOn —
+ * программный признак питания, RADIO_ReceiverReg30 — реальное значение
+ * регистра для диагностики по UART. */
+void RADIO_ForceReceiver(uint8_t i, bool on);
+bool RADIO_ReceiverOn(uint8_t i);
+uint16_t RADIO_ReceiverReg30(uint8_t i);
 
 #endif /* APP_RADIO_H */

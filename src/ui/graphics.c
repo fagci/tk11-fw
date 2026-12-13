@@ -406,6 +406,26 @@ static void printStr(const GFXfont *f, uint8_t x, uint8_t y, Color col,
 
 P(Small, 0)  PX(Small, 0)
 P(Medium, 1) PX(Medium, 1)
+
+static uint16_t fmtWidth(const GFXfont *f, const char *fmt, va_list args) {
+  char buf[64];
+  vsnprintf(buf, 64, fmt, args);
+  int16_t x1, y1;
+  uint16_t w, h;
+  getTextBounds(buf, 0, 0, &x1, &y1, &w, &h, f);
+  return w;
+}
+
+#define TW(n, i)                                                               \
+  uint16_t TextWidth##n(const char *f, ...) {                                  \
+    va_list a;                                                                 \
+    va_start(a, f);                                                            \
+    uint16_t w = fmtWidth(fonts[i], f, a);                                     \
+    va_end(a);                                                                 \
+    return w;                                                                  \
+  }
+
+TW(Small, 0) TW(Medium, 1)
 P(BigDigits, 3) PX(BigDigits, 3)
 P(BiggestDigits, 2) PX(BiggestDigits, 2)
 

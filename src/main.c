@@ -1,9 +1,12 @@
+#include "app/analyser.h"
 #include "app/console.h"
+#include "app/backlight.h"
 #include "app/fc.h"
 #include "app/loot.h"
 #include "app/panorama.h"
 #include "app/radio.h"
 #include "app/rxled.h"
+#include "app/save.h"
 #include "app/scan.h"
 #include "app/settings.h"
 #include "app/test.h"
@@ -11,6 +14,7 @@
 #include "app/vfo.h"
 #include "cache.h"
 #include "clk.h"
+#include "driver/battery.h"
 #include "driver/debug.h"
 #include "driver/keyboard.h"
 #include "driver/spi.h"
@@ -57,12 +61,16 @@ static void cal_dump(void) {
 }
 
 static void on_key(KEY_Code_t key, KEY_State_t event) {
+  if (event == KEY_EVENT_PRESS)
+    BL_Activity();
   if (TEST_Active())
     TEST_HandleKey(key, event);
   else if (LOOT_IsActive())
     LOOT_HandleKey(key, event);
   else if (FC_IsActive())
     FC_HandleKey(key, event);
+  else if (ANALYSER_IsActive())
+    ANALYSER_HandleKey(key, event);
   else if (SCAN_UiActive())
     SCAN_HandleKey(key, event);
   else
@@ -101,8 +109,9 @@ int main(void) {
   ST7565_Init();
   debug_println("[tk11] lcd init ok");
 
-  ST7565_Backlight(true);
-  debug_println("[tk11] backlight on");
+  /* Подсветка (A12) с ШИМ: звать после ST7565_Init (пинмукс SPIM). */
+  BL_Init();
+  debug_println("[tk11] backlight init");
 
   /* Фонарь (GPIOC14) по умолчанию погашен. */
   TORCH_Init();
@@ -110,9 +119,6 @@ int main(void) {
 
   /* Зелёный RX_LED (GPIOC13) — индикатор открытого шумодава. */
   RXLED_Init();
-
-  /* Настройки дисплея/меню (контраст по умолчанию). */
-  SETTINGS_Init();
 
   /* AUDIO_PA_EN: GPIO_C11 (pin 48) — включает аудио-усилитель. */
   GpioClrRegBits(GPIO_C_IE, GPIOC11);
@@ -140,11 +146,19 @@ int main(void) {
   CONSOLE_Init();
 
   RADIO_Init();
+  /* Настройки и VFO из SPI NOR (A/B-сектора в конце flash). */
+  SAVE_Init();
+  SETTINGS_Init();
+  /* Батарея: калибровка SAR ADC и чтение B25 (после flash-инициализации). */
+  BATTERY_Init();
+  /* Ярко на старте, затем притухание по BL time (k1-fw). */
+  BL_Activity();
   RADIO_Poll();
   debug_println("[tk11] vfo ready");
 
   g_ui_dirty = true;
   uint32_t next_rssi = systick_ms();
+  uint32_t next_batt = systick_ms();
   /* Не 0: абсолютный ноль не гарантирован (ms_ticks — uint32), а сравнение
    * по (int32_t) разности при большом значении даёт «ещё не время». */
   uint32_t next_scan_draw = systick_ms();
@@ -154,6 +168,16 @@ int main(void) {
     CONSOLE_Poll();
 
     uint32_t now = systick_ms();
+    SAVE_Poll(now);
+    BL_Poll(now);
+    /* Батарея (B25): раз в 1 с, перерисовка только при изменении. */
+    if ((int32_t)(now - next_batt) >= 0) {
+      next_batt = now + 1000u;
+      uint16_t prev = gBatteryVoltage;
+      BATTERY_Update();
+      if (gBatteryVoltage != prev)
+        g_ui_dirty = true;
+    }
     if (TEST_Active()) {
       TEST_Update();
       if (TEST_TakeDirty())
@@ -170,6 +194,8 @@ int main(void) {
         g_ui_dirty = true;
         ST7565_ForceFullRedraw();
       }
+    } else if (ANALYSER_IsActive()) {
+      ANALYSER_Update();
     } else if (SCAN_UiActive()) {
       SCAN_Update();
       bool redraw = SCAN_TakeDirty();
@@ -201,6 +227,8 @@ int main(void) {
         LOOT_Render();
       else if (FC_IsActive())
         FC_Render();
+      else if (ANALYSER_IsActive())
+        ANALYSER_Render();
       else if (SCAN_UiActive())
         SCAN_Render();
       else

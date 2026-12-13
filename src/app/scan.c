@@ -10,6 +10,7 @@
 #include "delay.h"
 #include "misc.h"
 #include "radio.h"
+#include "save.h"
 
 /* Мультидиапазонный сканер на двух приёмниках. Каналы всех выбранных
  * диапазонов раскладываются в общий список, приёмник v берёт каналы
@@ -76,28 +77,40 @@ uint8_t SCAN_NoiseMargin(void) { return s_noise_margin; }
 uint8_t SCAN_GlitchMax(void) { return s_glitch_max; }
 uint8_t SCAN_ConfirmNeed(void) { return s_confirm_need; }
 void SCAN_SetDwell(uint32_t us) {
-  if (us >= 50u && us <= 50000u)
+  if (us >= 50u && us <= 50000u) {
     s_dwell_us = us;
+    SAVE_MarkDirty();
+  }
 }
 void SCAN_SetConfirm(uint32_t ms) {
-  if (ms >= 10u && ms <= 2000u)
+  if (ms >= 10u && ms <= 2000u) {
     s_confirm_ms = ms;
+    SAVE_MarkDirty();
+  }
 }
 void SCAN_SetMargin(uint16_t m) {
-  if (m <= 128u)
+  if (m <= 128u) {
     s_margin = m;
+    SAVE_MarkDirty();
+  }
 }
 void SCAN_SetNoiseMargin(uint8_t m) {
-  if (m <= 64u)
+  if (m <= 64u) {
     s_noise_margin = m;
+    SAVE_MarkDirty();
+  }
 }
 void SCAN_SetGlitchMax(uint8_t m) {
-  if (m <= 128u)
+  if (m <= 128u) {
     s_glitch_max = m;
+    SAVE_MarkDirty();
+  }
 }
 void SCAN_SetConfirmNeed(uint8_t n) {
-  if (n >= 1u && n <= 10u)
+  if (n >= 1u && n <= 10u) {
     s_confirm_need = n;
+    SAVE_MarkDirty();
+  }
 }
 
 #define EDIT_MAX_INT 1300u
@@ -648,6 +661,10 @@ void SCAN_PrintState(void) {
     debug_u32(s_floor_rssi[i][r->band][r->bucket]);
     debug_print(" cps=");
     debug_u32(r->cps);
+    debug_print(" sql=");
+    debug_putc(gVfo[i].sql_open ? 'O' : 'C');
+    debug_print(" hw=");
+    debug_putc(RADIO_SquelchOpen(i) ? 'O' : 'C');
     debug_println(r->hold ? " HOLD" : (r->pending ? " PEND" : (r->hang ? " HANG" : " RUN")));
   }
 }
