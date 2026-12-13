@@ -10,10 +10,13 @@
 #include "loot.h"
 #include "irqs.h"
 #include "misc.h"
+#include "panorama.h"
 #include "radio.h"
 #include "scan.h"
+#include "settings.h"
 #include "test.h"
 #include "vfo.h"
+#include "vfomenu.h"
 
 /* Бутлоадер входит в режим обновления, когда на старте видит зажатый PTT.
  * Программно эмулируем: прижимаем PTT-выводы (B24 — узел делителя, A24 —
@@ -136,7 +139,7 @@ static int8_t parse_filter(const char *s) {
 static void help(void) {
   debug_println("? t m ta tb k v md f s d c g n r scan fc rda");
   debug_println("s lo hi stepkHz | d us | c ms | g n | gl max | w need");
-  debug_println("bands loot | r rpt | shot | flash | reset");
+  debug_println("bands loot | menu radio | r rpt | shot | flash | reset");
 }
 
 /* Дамп последнего отрисованного кадра (без повторной отрисовки): 64 строки
@@ -417,7 +420,11 @@ static void exec(char *line) {
   } else if (eq(c, "shot")) {
     screen_dump();
   } else if (eq(c, "esc")) {
-    if (TEST_Active())
+    if (SETTINGS_Active())
+      SETTINGS_Close();
+    else if (VFOMENU_Active())
+      VFOMENU_Close();
+    else if (TEST_Active())
       TEST_Exit();
     else if (LOOT_IsActive())
       LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
@@ -425,6 +432,32 @@ static void exec(char *line) {
       FC_Stop();
     else if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    UI_RequestRedraw();
+  } else if (eq(c, "menu") || eq(c, "settings")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (FC_IsActive())
+      FC_Stop();
+    if (LOOT_IsActive())
+      LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (SCAN_UiActive())
+      SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    PANORAMA_Stop();
+    VFOMENU_Close();
+    SETTINGS_Open();
+    UI_RequestRedraw();
+  } else if (eq(c, "radio")) {
+    if (TEST_Active())
+      TEST_Exit();
+    if (FC_IsActive())
+      FC_Stop();
+    if (LOOT_IsActive())
+      LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (SCAN_UiActive())
+      SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    PANORAMA_Stop();
+    SETTINGS_Close();
+    VFOMENU_Open();
     UI_RequestRedraw();
   } else if (eq(c, "bands")) {
     if (TEST_Active())

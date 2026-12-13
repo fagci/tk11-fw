@@ -31,6 +31,8 @@ typedef struct {
   uint8_t mod;    /* RadioMod */
   uint8_t bw;     /* BK4819_FilterBandwidth_t */
   uint8_t step;   /* индекс в таблице шагов */
+  uint8_t gain;   /* индекс усиления/ATT BK4819 */
+  uint8_t sql_value; /* порог аппаратного шумодава 0..11 */
   bool sql_open;  /* шумодав (AF mute) */
 } Vfo;
 
@@ -52,9 +54,19 @@ void RADIO_NextReceiver(void);     /* A/B */
 void RADIO_ToggleSquelch(uint8_t vfo);
 bool RADIO_TuneTo(uint32_t f10);
 
+/* Прямая установка параметров активного VFO (меню радио). */
+void RADIO_SetMod(uint8_t mod);
+void RADIO_SetBandwidth(uint8_t bw);
+void RADIO_SetStep(uint8_t step);
+uint8_t RADIO_SquelchValue(void);
+void RADIO_SetSquelchValue(uint8_t v);
+uint8_t RADIO_GainIndex(void);
+void RADIO_SetGainIndex(uint8_t idx);
+
 void RADIO_Poll(void);
 /* Отключение периодического опроса RSSI и перерисовки экрана. */
 void RADIO_ToggleRssiUpdates(void);
+void RADIO_SetRssiUpdates(bool on);
 bool RADIO_RssiUpdatesEnabled(void);
 uint16_t RADIO_RssiRawAt(uint8_t vfo);
 uint8_t RADIO_NoiseAt(uint8_t vfo);

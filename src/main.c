@@ -3,7 +3,9 @@
 #include "app/loot.h"
 #include "app/panorama.h"
 #include "app/radio.h"
+#include "app/rxled.h"
 #include "app/scan.h"
+#include "app/settings.h"
 #include "app/test.h"
 #include "app/torch.h"
 #include "app/vfo.h"
@@ -105,6 +107,12 @@ int main(void) {
   /* Фонарь (GPIOC14) по умолчанию погашен. */
   TORCH_Init();
   debug_println("[tk11] torch off");
+
+  /* Зелёный RX_LED (GPIOC13) — индикатор открытого шумодава. */
+  RXLED_Init();
+
+  /* Настройки дисплея/меню (контраст по умолчанию). */
+  SETTINGS_Init();
 
   /* AUDIO_PA_EN: GPIO_C11 (pin 48) — включает аудио-усилитель. */
   GpioClrRegBits(GPIO_C_IE, GPIOC11);

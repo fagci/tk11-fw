@@ -10,7 +10,9 @@
 #include "panorama.h"
 #include "radio.h"
 #include "scan.h"
+#include "settings.h"
 #include "torch.h"
+#include "vfomenu.h"
 
 /* Ввод частоты в стиле rt860-fw (NumVal из rt880): цифры — мегагерцы,
  * точка ставится автоматически при переполнении целой части либо вручную
@@ -24,6 +26,8 @@ static const uint32_t POW10[] = {1, 10, 100, 1000, 10000, 100000};
 static bool s_edit;
 static bool s_side2_pending;
 static bool s_band_hold;
+/* Долгое MENU открывает настройки; отпускание уже не должно ничего делать. */
+static bool s_menu_swallow;
 static char s_buf[12];
 static uint8_t s_len;
 static uint8_t s_frac;
@@ -202,6 +206,21 @@ static void handle_edit_key(KEY_Code_t key, KEY_State_t event) {
 }
 
 void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
+  /* Меню модальны: пока открыто — весь ввод идёт в них. Отпускание MENU,
+   * которым открыли настройки (долгое нажатие), глотаем. */
+  if (event == KEY_EVENT_RELEASE && key == KEY_MENU && s_menu_swallow) {
+    s_menu_swallow = false;
+    return;
+  }
+  if (SETTINGS_Active()) {
+    SETTINGS_HandleKey(key, event);
+    return;
+  }
+  if (VFOMENU_Active()) {
+    VFOMENU_HandleKey(key, event);
+    return;
+  }
+
   /* Панорама: EXIT (вне ввода частоты) или долгая BAND — выход. */
   if (!s_edit && PANORAMA_Active() && event == KEY_EVENT_RELEASE &&
       key == KEY_EXIT) {
@@ -276,14 +295,15 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
 
   if (event == KEY_EVENT_PRESS || event == KEY_EVENT_HOLD ||
       event == KEY_EVENT_REPEAT) {
-    /* Долгое MENU — multiwatch: слушаем оба тракта (по их шумодавам);
-     * выключен — слушаем только активный (неактивный глушится по AF). */
+    /* Долгое MENU — главное меню (Settings), как долгое MENU в k1-fw.
+     * Короткое MENU (ниже, по отпусканию) — меню радио активного VFO. */
     if (event == KEY_EVENT_HOLD && key == KEY_MENU) {
-      if (s_edit)
-        edit_abort();
-      bool on = !RADIO_MultiwatchOn();
-      RADIO_SetMultiwatch(on);
-      set_msg(on ? "MW ON" : "MW OFF");
+      VFOMENU_Close();
+      PANORAMA_Stop();
+      s_band_hold = false;
+      s_side2_pending = false;
+      SETTINGS_Open();
+      s_menu_swallow = true;
       UI_RequestRedraw();
       return;
     }
@@ -325,7 +345,11 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
     SCAN_OpenSelector(); /* короткое BAND — список диапазонов */
     break;
   case KEY_MENU:
-    RADIO_NextMod();
+    SETTINGS_Close();
+    PANORAMA_Stop();
+    s_band_hold = false;
+    s_side2_pending = false;
+    VFOMENU_Open();
     break;
   case KEY_AB:
     PANORAMA_Stop();
@@ -512,8 +536,17 @@ static void draw_panorama(void) {
 }
 
 void VFO_Render(void) {
+  /* Главное меню занимает весь экран. */
+  if (SETTINGS_Active()) {
+    SETTINGS_Render();
+    ST7565_Blit();
+    return;
+  }
+
   if (PANORAMA_Active()) {
     draw_panorama();
+    if (VFOMENU_Active())
+      VFOMENU_Render();
     ST7565_Blit();
     return;
   }
@@ -527,6 +560,10 @@ void VFO_Render(void) {
   DrawHLine(0, 6, LCD_WIDTH, C_FILL);
   draw_vfo_block(0, VFO_A_TOP);
   draw_vfo_block(1, VFO_B_TOP);
+
+  /* Меню радио рисуется поверх левой части экрана VFO. */
+  if (VFOMENU_Active())
+    VFOMENU_Render();
 
   ST7565_Blit();
 }

@@ -6,6 +6,7 @@
 #include "../helper/measurements.h"
 #include "delay.h"
 #include "misc.h"
+#include "rxled.h"
 #include "spi_flash.h"
 
 typedef struct {
@@ -93,6 +94,11 @@ static bool s_sql_rx[2];
  * опрос; сбрасывается в radio_apply. */
 static bool s_af_valid[2];
 static bool s_af_open[2];
+/* Монитор (как gMonitorMode в k1-fw): SIDE1/SIDE2 форсируют открытие AF
+ * тракта RX0/RX1 независимо от аппаратного флага шумодава. sql_open остаётся
+ * «шумодав включён», поэтому скан/FC/панорама (sql_open=false = mute) не
+ * затрагиваются. */
+static bool s_monitor[2];
 /* Multiwatch: false — слушаем только активный VFO (неактивный глушим по AF,
  * флаг sql_open неактивного не трогаем); true — оба тракта по своим
  * шумодавам. Долгое MENU в VFO. */
@@ -240,8 +246,9 @@ static void apply_rx(uint8_t i) {
     s_bk_off[i] = false;
   }
   BK4819_SetModulation(driver_mod(v->mod));
+  BK4819_SetAGC(driver_mod(v->mod) != MOD_AM, v->gain);
   BK4819_SetFilterBandwidth((BK4819_FilterBandwidth_t)v->bw);
-  if (!v->sql_open)
+  if (!s_monitor[i] && !v->sql_open)
     BK4819_SetAF(BK4819_AF_MUTE);
   BK4819_TuneTo(v->f10, false);
   /* Аппаратный шумодав чипа BK4819 полностью как в k1-fw: тип
@@ -249,7 +256,7 @@ static void apply_rx(uint8_t i) {
    * open/close delay 1. Флаг REG_0C bit1 читается в RADIO_Poll → открытие
    * (RADIO_SquelchOpen), по нему же открывается AF (squelch_update_af). */
   BK4819_SquelchType(SQUELCH_RSSI_NOISE_GLITCH);
-  BK4819_Squelch(4u, v->f10, 1u, 1u);
+  BK4819_Squelch(v->sql_value, v->f10, 1u, 1u);
 }
 
 static bool is_hf_active(void) {
@@ -261,10 +268,9 @@ static bool is_hf_active(void) {
  * Последовательность REG_30/36/37/47/52/7E повторяет стоковую (0xB7FE/0xBA2A). */
 static void apply_hf(uint32_t hf_f10) {
   uint32_t lo_f10 = hf_f10 + s_hf_if_f10;
-  bool open = gVfo[gActiveVfo].sql_open;
   ModulationType mod = driver_mod(gVfo[gActiveVfo].mod);
 
-  /* RX0: ПЧ. Аудио открыто при открытом шумодаве активного VFO.
+  /* RX0: ПЧ. Аудио открывается по шумодаву в squelch_update_af().
    * REG_33 = RF_5VC+5R_EN: RF_5VC питает RXV→50RXV/30RXV (ключи ANT1). */
   BK4819_SelectReceiver(0);
   /* Переход из FM-вещания (RDA) гасит активный BK целиком; без возврата
@@ -276,11 +282,13 @@ static void apply_hf(uint32_t hf_f10) {
   BK4819_TuneTo(s_hf_if_f10, false);
   BK4819_SetModulation(mod);
   /* AM-AGC (как k1-fw: SetAGC(mod!=AM, gain)) — иначе перегруз/свист. */
-  BK4819_SetAGC(mod != MOD_AM, AUTO_GAIN_INDEX);
+  BK4819_SetAGC(mod != MOD_AM, gVfo[gActiveVfo].gain);
   /* ПЧ-фильтр как в стоке: B672(chip0, index=2) → REG_43=0x205C. */
   BK4819_WriteRegister(BK4819_REG_43, 0x205C);
-  if (!open)
-    BK4819_SetAF(BK4819_AF_MUTE);
+  /* Шумодав на RX0 как на VHF/UHF: SetModulation() снова открывает AF, поэтому
+   * gate применяет squelch_update_af() после apply_hf. */
+  BK4819_SquelchType(SQUELCH_RSSI_NOISE_GLITCH);
+  BK4819_Squelch(gVfo[gActiveVfo].sql_value, hf_f10, 1u, 1u);
 
   /* RX1: LO в TX на f + ПЧ. */
   BK4819_SelectReceiver(1);
@@ -303,15 +311,19 @@ static void apply_hf(uint32_t hf_f10) {
 /* Открытие аудио по шумодаву (аналог k1-fw RADIO_UpdateSquelch): AF тракта
  * (активного, либо обоих при multiwatch) открыт, только когда UI-шумодав
  * включён (sql_open) и аппаратный флаг BK4819 открыт (s_sql_rx, REG_0C bit1).
- * В КВ/вещании RDA не вмешиваемся — там AF своим путём. */
+ * В FM-вещании RDA не вмешиваемся — там AF своим путём. В КВ аудио и
+ * шумодав — на RX0 (ПЧ), RX1 там гетеродин в TX. */
 static void squelch_update_af(void) {
-  if (s_rda_active || s_hf_active)
+  if (s_rda_active)
     return;
-  uint8_t n = s_mw ? 2u : 1u;
+  uint8_t n = s_hf_active ? 1u : (s_mw ? 2u : 1u);
   bool changed = false;
   for (uint8_t k = 0; k < n; k++) {
-    uint8_t i = s_mw ? k : gActiveVfo;
-    bool open = gVfo[i].sql_open && s_sql_rx[i];
+    uint8_t i = s_hf_active ? 0u : (s_mw ? k : gActiveVfo);
+    /* sql_open/monitor — у тракта, который слушаем; аппаратный флаг — у
+     * физического чипа i (в КВ слушаем RX0, настройки — активного VFO). */
+    uint8_t cfg = s_hf_active ? gActiveVfo : i;
+    bool open = s_monitor[cfg] || (gVfo[cfg].sql_open && s_sql_rx[i]);
     if (s_af_valid[i] && s_af_open[i] == open)
       continue;
     s_af_valid[i] = true;
@@ -381,12 +393,14 @@ static void radio_apply(void) {
   }
   squelch_update_af();
   BK4819_SelectReceiver(gActiveVfo);
+  RXLED_Set(RADIO_SquelchOpen(gActiveVfo));
 }
 
 void RADIO_Init(void) {
   s_rda_active = false;
   s_rda_band = false;
   s_bk_off[0] = s_bk_off[1] = false;
+  s_monitor[0] = s_monitor[1] = false;
   RDA5807_Init();
 
   BK4819_InitReceiver(0);
@@ -402,6 +416,8 @@ void RADIO_Init(void) {
   gVfo[0].mod = RADIO_MOD_FM;
   gVfo[0].bw = BK4819_FILTER_BW_12k;
   gVfo[0].step = 11;
+  gVfo[0].gain = AUTO_GAIN_INDEX;
+  gVfo[0].sql_value = 4;
   gVfo[0].sql_open = true;
 
   /* VFO B (RX1): 145 МГц, фильтр 150. */
@@ -410,6 +426,8 @@ void RADIO_Init(void) {
   gVfo[1].mod = RADIO_MOD_FM;
   gVfo[1].bw = BK4819_FILTER_BW_12k;
   gVfo[1].step = 11;
+  gVfo[1].gain = AUTO_GAIN_INDEX;
+  gVfo[1].sql_value = 4;
   gVfo[1].sql_open = false;
 
   gActiveVfo = 0;
@@ -424,6 +442,10 @@ void RADIO_NextStep(int8_t dir) {
   Vfo *v = &gVfo[gActiveVfo];
   int8_t old_band = band_for_freq(v->f10);
   uint32_t step = STEP_F10[v->step];
+
+  uint8_t old_filter = v->filter;
+  bool old_rda_band = s_rda_band;
+  bool old_hf = is_hf_active();
 
   if (dir > 0) {
     if (v->f10 + step > F10_MAX)
@@ -443,7 +465,30 @@ void RADIO_NextStep(int8_t dir) {
   if (new_band >= 0 && new_band != old_band)
     v->step = BANDS[new_band].step;
 
-  radio_apply();
+  /* Лёгкая перестройка как в k1-fw (PARAM_FREQUENCY): если тракт не меняется
+   * (тот же фильтр, BK/RDA/КВ), трогаем ТОЛЬКО частоту активного приёмника.
+   * Полный radio_apply() на каждый шаг заново писал AF/модуляцию/шумодав и
+   * гонял VCO-калибровку обоих чипов — отсюда щелчок на каждом нажатии. */
+  uint8_t new_filter = RADIO_ScanFilter(gActiveVfo, v->f10);
+  bool new_rda_band = v->f10 >= RDA5807_F10_MIN &&
+                      v->f10 <= RDA5807_F10_MAX && v->mod == RADIO_MOD_FM;
+  bool new_hf = is_hf_active();
+  if (new_filter != old_filter || new_rda_band != old_rda_band ||
+      new_hf != old_hf) {
+    radio_apply();
+    return;
+  }
+  if (new_hf) {
+    apply_hf(v->f10);
+    /* SetModulation(AM) снова открыл AF — возвращаем шумодавный gate. */
+    s_af_valid[0] = false;
+    squelch_update_af();
+  } else if (new_rda_band) {
+    s_rda_active = RDA5807_Play(v->f10, !v->sql_open);
+  } else {
+    BK4819_SelectReceiver(gActiveVfo);
+    BK4819_TuneTo(v->f10, false);
+  }
 }
 
 void RADIO_NextFilter(int8_t dir) {
@@ -487,6 +532,51 @@ void RADIO_NextStepSize(void) {
   v->step = (uint8_t)((v->step + 1u) % STEP_COUNT);
 }
 
+void RADIO_SetMod(uint8_t mod) {
+  if (mod >= RADIO_MOD_COUNT)
+    return;
+  Vfo *v = &gVfo[gActiveVfo];
+  v->mod = mod;
+  v->bw = (mod == RADIO_MOD_AM) ? BK4819_FILTER_BW_6k
+                                : BK4819_FILTER_BW_12k;
+  radio_apply();
+}
+
+void RADIO_SetBandwidth(uint8_t bw) {
+  if (bw >= 10u)
+    return;
+  gVfo[gActiveVfo].bw = bw;
+  radio_apply();
+}
+
+void RADIO_SetStep(uint8_t step) {
+  if (step >= STEP_COUNT)
+    return;
+  gVfo[gActiveVfo].step = step;
+}
+
+uint8_t RADIO_SquelchValue(void) { return gVfo[gActiveVfo].sql_value; }
+
+void RADIO_SetSquelchValue(uint8_t v) {
+  if (v > 11u)
+    v = 11u;
+  if (v == gVfo[gActiveVfo].sql_value)
+    return;
+  gVfo[gActiveVfo].sql_value = v;
+  radio_apply();
+}
+
+uint8_t RADIO_GainIndex(void) { return gVfo[gActiveVfo].gain; }
+
+void RADIO_SetGainIndex(uint8_t idx) {
+  if (idx >= 32u)
+    return;
+  if (idx == gVfo[gActiveVfo].gain)
+    return;
+  gVfo[gActiveVfo].gain = idx;
+  radio_apply();
+}
+
 void RADIO_NextReceiver(void) {
   gActiveVfo = (uint8_t)(1u - gActiveVfo);
   /* Смена активного VFO может включать/выключать КВ-режим. */
@@ -496,7 +586,9 @@ void RADIO_NextReceiver(void) {
 void RADIO_ToggleSquelch(uint8_t i) {
   if (i > 1u)
     return;
-  gVfo[i].sql_open = !gVfo[i].sql_open;
+  /* SIDE1/SIDE2 — монитор: форс-открытие AF тракта (как gMonitorMode в
+   * k1-fw), чтобы шумодав гарантированно открывался даже без сигнала. */
+  s_monitor[i] = !s_monitor[i];
   radio_apply();
 }
 
@@ -518,6 +610,8 @@ bool RADIO_TuneTo(uint32_t f10) {
 
 void RADIO_ToggleRssiUpdates(void) { s_rssi_updates = !s_rssi_updates; }
 
+void RADIO_SetRssiUpdates(bool on) { s_rssi_updates = on; }
+
 bool RADIO_RssiUpdatesEnabled(void) { return s_rssi_updates; }
 
 bool RADIO_MultiwatchOn(void) { return s_mw; }
@@ -536,10 +630,11 @@ void RADIO_Poll(void) {
   s_glitch_raw[0] = BK4819_GetGlitch();
   s_sql_rx[0] = BK4819_IsSquelchOpen();
   if (s_hf_active) {
-    /* RX1 в КВ-режиме передаёт (LO), своих RSSI/noise/glitch нет. */
+    /* RX1 в КВ-режиме передаёт (LO), своих RSSI/noise/glitch/шумодава нет. */
     s_rssi_raw[1] = s_rssi_raw[0];
     s_noise_raw[1] = s_noise_raw[0];
     s_glitch_raw[1] = s_glitch_raw[0];
+    s_sql_rx[1] = s_sql_rx[0];
   } else {
     BK4819_SelectReceiver(1);
     s_rssi_raw[1] = BK4819_GetRSSI();
@@ -558,6 +653,7 @@ void RADIO_Poll(void) {
   BK4819_SelectReceiver(gActiveVfo);
   /* Открытие AF по свежему флагу шумодава (k1-fw-логика). */
   squelch_update_af();
+  RXLED_Set(RADIO_SquelchOpen(gActiveVfo));
 }
 
 /* --- Сканер: быстрые операции с отдельным трактом ----------------------- */
@@ -744,7 +840,9 @@ const char *RADIO_FilterName(uint8_t filter) {
   return filter < RF_COUNT ? FILTER_NAMES[filter] : "?";
 }
 
-bool RADIO_SquelchOpen(uint8_t i) { return i <= 1u ? s_sql_rx[i] : false; }
+bool RADIO_SquelchOpen(uint8_t i) {
+  return i <= 1u ? (s_monitor[i] || s_sql_rx[i]) : false;
+}
 
 bool RADIO_IsRda(void) { return s_rda_active; }
 
