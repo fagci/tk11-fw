@@ -115,6 +115,9 @@ bool RADIO_IsRda(void);
 bool RADIO_HfActive(void);
 /* КВ-тракт: RX0 на ПЧ, RX1-гетеродин на f + ПЧ (для анализатора). */
 void RADIO_HfTune(uint32_t f10);
+/* Лёгкая перестройка КВ: только RX1-гетеродин (RX0 остаётся на ПЧ/AM).
+ * Для сканера КВ-вещания; требует уже включённого КВ-режима. */
+void RADIO_HfScanTune(uint32_t f10);
 void RADIO_HfSetAudio(bool on);
 
 /* Multiwatch: выключен — по AF слушаем только активный VFO (неактивный

@@ -4,6 +4,7 @@
 #include "../driver/debug.h"
 #include "../driver/rda5807.h"
 #include "../helper/measurements.h"
+#include "../driver/systick.h"
 #include "delay.h"
 #include "gpio.h"
 #include "misc.h"
@@ -140,6 +141,45 @@ void RADIO_RefreshAudio(void) {
     if (!s_bk_off[i] && s_af_open[i])
       on = true;
   audio_pa_set(on);
+}
+
+/* Включение/выключение аудиотракта BK в порядке s0v4 (toggleBK4819):
+ *   включение — AF DAC/AF, пауза, затем AUDIO_PA_EN;
+ *   выключение — сначала AUDIO_PA_EN, пауза, затем AF DAC/AF.
+ * Иначе включение/выключение усилителя при живом выходе DAC даёт щелчок
+ * (заметно при выходе из сканера, когда тракт переключается целиком). */
+#define AUDIO_SETTLE_MS 8u
+
+static void audio_gate_open(uint8_t i, BK4819_AF_Type_t af) {
+  bool was_open = s_af_open[i];
+  s_af_open[i] = true;
+  s_af_valid[i] = true;
+  BK4819_SelectReceiver(i);
+  if (was_open) {
+    /* Тракт уже звучит — меняем только тип AF, без паузы/перещёлкивания PA. */
+    BK4819_SetAF(af);
+    RADIO_RefreshAudio();
+    return;
+  }
+  BK4819_ToggleAFDAC(true);
+  BK4819_SetAF(af);
+  delay_ms(AUDIO_SETTLE_MS);
+  RADIO_RefreshAudio();
+}
+
+static void audio_gate_close(uint8_t i) {
+  bool was_open = s_af_open[i];
+  s_af_open[i] = false;
+  s_af_valid[i] = true;
+  if (!was_open)
+    return;
+  /* PA гасим первым (пока DAC ещё жив), затем пауза и только потом
+   * глушим AF/DAC — отключение DAC уже не усиливается. */
+  RADIO_RefreshAudio();
+  delay_ms(AUDIO_SETTLE_MS);
+  BK4819_SelectReceiver(i);
+  BK4819_SetAF(BK4819_AF_MUTE);
+  BK4819_ToggleAFDAC(false);
 }
 
 /* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
@@ -389,29 +429,29 @@ void RADIO_HfTune(uint32_t f10) {
   apply_hf(f10);
   BK4819_SelectReceiver(0);
   BK4819_SetAFC(0);
-  BK4819_ToggleAFDAC(false);
-  BK4819_SetAF(BK4819_AF_MUTE);
-  s_af_open[0] = false;
-  s_af_valid[0] = true;
-  RADIO_RefreshAudio();
+  audio_gate_close(0);
+}
+
+/* Лёгкая перестройка КВ-сканера: RX0 уже стоит на ПЧ с AM-демодулятором,
+ * поэтому меняем только частоту RX1-гетеродина (f + ПЧ). Импульс VCO-
+ * калибровки внутри TuneTo обязателен: без него PLL остаётся на старой
+ * калибровке и приём пропадает. */
+void RADIO_HfScanTune(uint32_t f10) {
+  if (!s_hf_active)
+    return;
+  BK4819_SelectReceiver(1);
+  BK4819_TuneTo(f10 + s_hf_if_f10, false);
+  BK4819_SelectReceiver(0);
 }
 
 /* Звук КВ-приёмника (RX0/ПЧ) для ручного прослушивания в анализаторе. */
 void RADIO_HfSetAudio(bool on) {
   if (!s_hf_active)
     return;
-  BK4819_SelectReceiver(0);
-  if (on) {
-    audio_pa_set(true);
-    BK4819_ToggleAFDAC(true);
-    BK4819_SetAF(BK4819_AF_FM);
-  } else {
-    BK4819_SetAF(BK4819_AF_MUTE);
-    BK4819_ToggleAFDAC(false);
-  }
-  s_af_open[0] = on;
-  s_af_valid[0] = true;
-  RADIO_RefreshAudio();
+  if (on)
+    audio_gate_open(0, BK4819_AF_FM);
+  else
+    audio_gate_close(0);
 }
 
 /* Открытие аудио по шумодаву (аналог k1-fw RADIO_UpdateSquelch): AF тракта
@@ -438,17 +478,10 @@ static void squelch_update_af(void) {
     bool open = s_monitor[cfg] || (gVfo[cfg].sql_open && s_sql_rx[i]);
     if (s_af_valid[i] && s_af_open[i] == open)
       continue;
-    s_af_valid[i] = true;
-    s_af_open[i] = open;
-    BK4819_SelectReceiver(i);
-    if (open) {
-      audio_pa_set(true); /* PA раньше AF, как в reference driver.c */
-      BK4819_ToggleAFDAC(true);
-      BK4819_SetAF(BK4819_AF_FM);
-    } else {
-      BK4819_SetAF(BK4819_AF_MUTE);
-      BK4819_ToggleAFDAC(false);
-    }
+    if (open)
+      audio_gate_open(i, BK4819_AF_FM);
+    else
+      audio_gate_close(i);
     changed = true;
   }
   if (changed)
@@ -511,12 +544,8 @@ static void radio_apply(void) {
     uint8_t other = gActiveVfo ^ 1u;
     /* SIDE-монитор неактивного тракта оставляем открытым (он же включил
      * чип в rx_required), иначе короткое нажатие SIDE не даёт звука. */
-    if (!s_monitor[other]) {
-      BK4819_SelectReceiver(other);
-      BK4819_SetAF(BK4819_AF_MUTE);
-      BK4819_ToggleAFDAC(false);
-      s_af_open[other] = false;
-    }
+    if (!s_monitor[other])
+      audio_gate_close(other);
   }
   squelch_update_af();
   RADIO_RefreshAudio();
@@ -911,18 +940,10 @@ void RADIO_VfoSetAudio(uint8_t vfo, bool on) {
   if (vfo > 1u)
     return;
   gVfo[vfo].sql_open = on;
-  BK4819_SelectReceiver(vfo);
-  if (on) {
-    audio_pa_set(true);
-    BK4819_ToggleAFDAC(true);
-    BK4819_SetAF(BK4819_AF_FM);
-  } else {
-    BK4819_SetAF(BK4819_AF_MUTE);
-    BK4819_ToggleAFDAC(false);
-  }
-  s_af_open[vfo] = on;
-  s_af_valid[vfo] = true;
-  RADIO_RefreshAudio();
+  if (on)
+    audio_gate_open(vfo, BK4819_AF_FM);
+  else
+    audio_gate_close(vfo);
 }
 
 void RADIO_VfoSetFilter(uint8_t vfo, uint8_t filter) {
@@ -988,10 +1009,7 @@ void RADIO_ScanPrepare(void) {
     BK4819_SetModulation(MOD_FM);
     BK4819_SetFilterBandwidth(BK4819_FILTER_BW_7k);
     BK4819_SetAGC(true, AUTO_GAIN_INDEX);
-    BK4819_SetAF(BK4819_AF_MUTE);
-    BK4819_ToggleAFDAC(false);
-    s_af_open[i] = false;
-    s_af_valid[i] = true;
+    audio_gate_close(i);
   }
   BK4819_SelectReceiver(0);
   /* Оба тракта разбужены — теперь фронтенд можно включать полностью. */

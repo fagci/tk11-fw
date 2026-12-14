@@ -2,6 +2,7 @@
 
 #include "../driver/debug.h"
 #include "../driver/battery.h"
+#include "../driver/bk4819.h"
 #include "../driver/keyboard.h"
 #include "../driver/power.h"
 #include "../driver/rda5807.h"
@@ -13,6 +14,7 @@
 #include "fc.h"
 #include "backlight.h"
 #include "clk.h"
+#include "hfscan.h"
 #include "loot.h"
 #include "irqs.h"
 #include "misc.h"
@@ -144,12 +146,13 @@ static int8_t parse_filter(const char *s) {
 }
 
 static void help(void) {
-  debug_println("? t m ta tb k v md f s d c g n r scan an fc rda");
+  debug_println("? t m ta tb k v md f s d c g n r scan an fc rda hf");
   debug_println("s lo hi stepkHz | d us | c ms | g n | gl max | w need");
   debug_println("bands loot | menu radio | r rpt | shot | flash | reset");
   debug_println("flinfo fltest cfg save | bl [m|n|t|q val] | mw [on|off] | mon a|b");
   debug_println("pwr - REG_30 обоих BK (0 = тракт погашен)");
   debug_println("bat [cal mV] - батарея B25 (мВ/вольты/проценты)");
+  debug_println("hfl | hfn <margin> | hfa <min> | hfd <ms> | hfp <MHz> | hfk l|r | snr");
 }
 
 /* Дамп последнего отрисованного кадра (без повторной отрисовки): 64 строки
@@ -197,6 +200,8 @@ static void t_setup(bool need_measure) {
     }
     if (SCAN_IsActive())
       SCAN_Stop();
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     if (!TEST_Enter())
       return;
   }
@@ -221,6 +226,8 @@ static void exec(char *line) {
   } else if (eq(c, "cfg")) {
     SAVE_Print();
   } else if (eq(c, "save")) {
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     SAVE_Now();
   } else if (eq(c, "mw")) {
     char *a = next_tok(&p);
@@ -465,15 +472,90 @@ static void exec(char *line) {
       TEST_Exit();
     if (SCAN_IsActive())
       SCAN_Stop();
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     if (ANALYSER_IsActive())
       ANALYSER_Stop();
     else
       ANALYSER_Start();
     debug_println(ANALYSER_IsActive() ? "[an] on" : "[an] off");
     UI_RequestRedraw();
+  } else if (eq(c, "hf") || eq(c, "hfscan")) {
+    if (HFSCAN_IsActive()) {
+      HFSCAN_Stop();
+    } else {
+      if (TEST_Active())
+        TEST_Exit();
+      if (SCAN_IsActive())
+        SCAN_Stop();
+      if (FC_IsActive())
+        FC_Stop();
+      if (ANALYSER_IsActive())
+        ANALYSER_Stop();
+      if (LOOT_IsActive())
+        LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+      HFSCAN_Start();
+    }
+    debug_println(HFSCAN_IsActive() ? "[hf] on" : "[hf] off");
+    UI_RequestRedraw();
+  } else if (eq(c, "hfs")) {
+    HFSCAN_PrintState();
+  } else if (eq(c, "hfl")) {
+    HFSCAN_PrintMarks();
+  } else if (eq(c, "hfn")) {
+    HFSCAN_SetSnrMargin((uint8_t)parse_u32(next_tok(&p)));
+    debug_print("[hf] snr margin ");
+    debug_u32(HFSCAN_SnrMargin());
+    debug_println("");
+  } else if (eq(c, "hfa")) {
+    HFSCAN_SetSnrMin((uint8_t)parse_u32(next_tok(&p)));
+    debug_print("[hf] snr min ");
+    debug_u32(HFSCAN_SnrMin());
+    debug_println("");
+  } else if (eq(c, "hfd")) {
+    HFSCAN_SetSettle((uint16_t)parse_u32(next_tok(&p)));
+    debug_print("[hf] settle ");
+    debug_u32(HFSCAN_Settle());
+    debug_println(" ms");
+  } else if (eq(c, "hfp")) {
+    uint32_t f = parse_f10(next_tok(&p));
+    if (!f) {
+      debug_println("[!] hfp <MHz>");
+      return;
+    }
+    HFSCAN_Probe(f);
+  } else if (eq(c, "hfk")) {
+    char *a = next_tok(&p);
+    KEY_Code_t k;
+    if (eq(a, "l") || eq(a, "left"))
+      k = KEY_LEFT;
+    else if (eq(a, "r") || eq(a, "right"))
+      k = KEY_RIGHT;
+    else {
+      debug_println("[!] hfk l|r");
+      return;
+    }
+    HFSCAN_HandleKey(k, KEY_EVENT_PRESS);
+    HFSCAN_HandleKey(k, KEY_EVENT_RELEASE);
+  } else if (eq(c, "snr")) {
+    for (uint8_t i = 0; i < 2u; i++) {
+      BK4819_SelectReceiver(i);
+      debug_print(i == 0u ? "A snr=" : "B snr=");
+      debug_u32(BK4819_GetSNR());
+      debug_print(" r=");
+      debug_u32(BK4819_GetRSSI());
+      debug_print(" n=");
+      debug_u32(BK4819_GetNoise());
+      debug_print(" g=");
+      debug_u32(BK4819_GetGlitch());
+      debug_println("");
+    }
+    BK4819_SelectReceiver(gActiveVfo);
   } else if (eq(c, "scan")) {
     if (TEST_Active())
       TEST_Exit();
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     if (SCAN_IsActive())
       SCAN_Stop();
     else
@@ -484,6 +566,8 @@ static void exec(char *line) {
     SCAN_PrintState();
   } else if (eq(c, "fc")) {
     char *a = next_tok(&p);
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     if (eq(a, "off"))
       FC_Stop();
     else if (FC_IsActive())
@@ -569,6 +653,8 @@ static void exec(char *line) {
       FC_Stop();
     else if (ANALYSER_IsActive())
       ANALYSER_Stop();
+    else if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     else if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
     UI_RequestRedraw();
@@ -581,6 +667,8 @@ static void exec(char *line) {
       LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
     if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     PANORAMA_Stop();
     VFOMENU_Close();
     SETTINGS_Open();
@@ -594,6 +682,8 @@ static void exec(char *line) {
       LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
     if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     PANORAMA_Stop();
     SETTINGS_Close();
     VFOMENU_Open();
@@ -605,6 +695,8 @@ static void exec(char *line) {
       FC_Stop();
     if (LOOT_IsActive())
       LOOT_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     SCAN_OpenSelector();
     UI_RequestRedraw();
   } else if (eq(c, "loot")) {
@@ -614,6 +706,8 @@ static void exec(char *line) {
       FC_Stop();
     if (SCAN_UiActive())
       SCAN_HandleKey(KEY_EXIT, KEY_EVENT_RELEASE);
+    if (HFSCAN_IsActive())
+      HFSCAN_Stop();
     LOOT_Open();
     UI_RequestRedraw();
   } else if (eq(c, "r")) {

@@ -126,6 +126,17 @@ static inline void scan_lines_all_low(void) {
     BB_OUT(scan_bit[i]) = 0;
 }
 
+/* В покое B9/B8 (SCL/SDA RDA5807) держим высокими: внешние 10К подтяжки
+ * иначе тянут ~0.66 мА. Остальные столбцы низкие. Клавиши столбцов B9/B8
+ * не будят по negedge — их ловит короткий импульс keyboard_idle_poll(). */
+static inline void scan_lines_idle(void) {
+  BB_OUT(scan_bit[1]) = 1; /* SDA high, пока SCL low — без START/STOP */
+  BB_OUT(scan_bit[0]) = 1;
+  BB_OUT(scan_bit[2]) = 0;
+  BB_OUT(scan_bit[3]) = 0;
+  BB_OUT(scan_bit[4]) = 0;
+}
+
 static KEY_Code_t scan_matrix(void) {
   /* Сначала side-keys: ни одна строка не тянется вниз. */
   scan_lines_all_high();
@@ -346,10 +357,10 @@ void keyboard_idle_disarm(void) {
   }
 }
 
-/* Прижать все KEY_OUT к земле и включить negedge-прерывания на KEY_IN.
- * Возвращает false, если клавиша уже нажата (тогда нужен обычный скан). */
+/* В покое B9/B8 высокие, остальные KEY_OUT низкие; negedge на KEY_IN будит
+ * ядро. Возвращает false, если клавиша уже нажата (тогда нужен обычный скан). */
 bool keyboard_idle_arm(void) {
-  scan_lines_all_low();
+  scan_lines_idle();
   scan_settle();
   keyboard_idle_disarm();
 
@@ -361,6 +372,23 @@ bool keyboard_idle_arm(void) {
     return false;
   }
   return true;
+}
+
+/* Коротко опустить SCL/SDA (сначала SCL, затем SDA — без START), проверить
+ * строки и вернуть линии высокими. Так клавиши столбцов B9/B8 ловятся без
+ * постоянных 0.66 мА через подтяжки. */
+bool keyboard_idle_poll(void) {
+  BB_OUT(scan_bit[0]) = 0;
+  scan_settle();
+  BB_OUT(scan_bit[1]) = 0;
+  scan_settle();
+
+  bool pressed = read_pressed() != 0u;
+
+  BB_OUT(scan_bit[1]) = 1;
+  scan_settle();
+  BB_OUT(scan_bit[0]) = 1;
+  return pressed;
 }
 
 /* Есть ли активная матричная клавиша/дребезг. PTT сюда не входит: его ADC

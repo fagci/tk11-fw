@@ -62,6 +62,7 @@ uint16_t keyboard_ptt_raw(void);
 /* WFI: в покое все KEY_OUT низкие, KEY_IN на negedge будят ядро. */
 void keyboard_idle_disarm(void);
 bool keyboard_idle_arm(void);
+bool keyboard_idle_poll(void);
 bool keyboard_take_wake(void);
 bool keyboard_matrix_busy(void);
 

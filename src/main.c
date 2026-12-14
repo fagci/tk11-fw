@@ -2,6 +2,7 @@
 #include "app/console.h"
 #include "app/backlight.h"
 #include "app/fc.h"
+#include "app/hfscan.h"
 #include "app/loot.h"
 #include "app/panorama.h"
 #include "app/radio.h"
@@ -37,10 +38,14 @@
 /* Матрица сканируется только пока клавиша нажата; 40 мкс = ~25 кГц,
  * гармоники выше звука. В покое скана нет вообще — ядро спит в WFI. */
 #define SCAN_PERIOD_US 40u
+/* B9/B8 (I2C RDA) в покое высокие; раз в 10 мс коротко опускаем их, чтобы
+ * поймать клавиши этих столбцов (MENU/LEFT/1/2/...). */
+#define IDLE_POLL_MS 10u
 
 static bool g_ui_dirty;
 static uint32_t g_last_keyboard_ms;
 static uint32_t g_last_idle_ms;
+static uint32_t g_last_idle_poll_ms;
 static volatile bool g_scan_due;
 static bool g_scan_timer_on;
 
@@ -74,6 +79,8 @@ static void on_key(KEY_Code_t key, KEY_State_t event) {
     BL_Activity();
   if (TEST_Active())
     TEST_HandleKey(key, event);
+  else if (HFSCAN_IsActive())
+    HFSCAN_HandleKey(key, event);
   else if (LOOT_IsActive())
     LOOT_HandleKey(key, event);
   else if (FC_IsActive())
@@ -210,6 +217,7 @@ int main(void) {
    * по (int32_t) разности при большом значении даёт «ещё не время». */
   uint32_t next_scan_draw = systick_ms();
   g_last_keyboard_ms = systick_ms();
+  g_last_idle_poll_ms = systick_ms();
   g_scan_due = true;
 
   for (;;) {
@@ -258,6 +266,10 @@ int main(void) {
       TEST_Update();
       if (TEST_TakeDirty())
         g_ui_dirty = true;
+    } else if (HFSCAN_IsActive()) {
+      HFSCAN_Update();
+      if (HFSCAN_TakeDirty())
+        g_ui_dirty = true;
     } else if (LOOT_IsActive()) {
       if (RADIO_RssiUpdatesEnabled() && (int32_t)(now - next_rssi) >= 0) {
         next_rssi = now + RSSI_PERIOD_MS;
@@ -298,6 +310,8 @@ int main(void) {
       g_ui_dirty = false;
       if (TEST_Active())
         TEST_Render();
+      else if (HFSCAN_IsActive())
+        HFSCAN_Render();
       else if (LOOT_IsActive())
         LOOT_Render();
       else if (FC_IsActive())
@@ -310,13 +324,21 @@ int main(void) {
         VFO_Render();
     }
 
-    /* В покое все KEY_OUT низкие, KEY_IN на negedge будят из WFI. Повторяем
-     * раз в 1 мс: RDA/SPI могли поднять линии B9/B8/B5/B4. */
+    /* В покое B9/B8 (I2C RDA) высокие, остальные KEY_OUT низкие; KEY_IN на
+     * negedge будят из WFI. Раз в 1 мс перевзводим idle (RDA/SPI могли
+     * поднять B5/B4), раз в 10 мс коротко опускаем B9/B8 для клавиш этих
+     * столбцов. */
     if (!keyboard_matrix_busy() && now != g_last_idle_ms) {
       g_last_idle_ms = now;
       if (!keyboard_idle_arm()) {
         g_scan_due = true;
         scan_timer_start();
+      } else if ((uint32_t)(now - g_last_idle_poll_ms) >= IDLE_POLL_MS) {
+        g_last_idle_poll_ms = now;
+        if (keyboard_idle_poll()) {
+          g_scan_due = true;
+          scan_timer_start();
+        }
       }
     }
     __WFI();

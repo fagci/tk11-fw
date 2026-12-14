@@ -5,6 +5,7 @@
 #include "analyser.h"
 #include "backlight.h"
 #include "fc.h"
+#include "hfscan.h"
 #include "loot.h"
 #include "panorama.h"
 #include "scan.h"
@@ -265,7 +266,7 @@ void SAVE_MarkDirty(void) {
 static bool mode_busy(void) {
   return TEST_Active() || SCAN_IsActive() || SCAN_UiActive() ||
          LOOT_IsActive() || FC_IsActive() || PANORAMA_Active() ||
-         ANALYSER_IsActive();
+         ANALYSER_IsActive() || HFSCAN_IsActive();
 }
 
 static void snapshot(SaveData *d) {

@@ -8,6 +8,7 @@
 #include "../ui/graphics.h"
 #include "analyser.h"
 #include "fc.h"
+#include "hfscan.h"
 #include "loot.h"
 #include "panorama.h"
 #include "radio.h"
@@ -255,6 +256,16 @@ void VFO_HandleKey(KEY_Code_t key, KEY_State_t event) {
       edit_abort();
     PANORAMA_Stop();
     SCAN_Start();
+    return;
+  }
+
+  /* Долгая 0 — сканер КВ-вещания (120м..16м) через апконвертер. */
+  if (event == KEY_EVENT_HOLD && key == KEY_0) {
+    if (s_edit)
+      edit_abort();
+    PANORAMA_Stop();
+    if (!HFSCAN_Start())
+      set_msg("HF FAIL");
     return;
   }
 
