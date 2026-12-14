@@ -2,6 +2,8 @@
 
 #include "../driver/debug.h"
 #include "../driver/battery.h"
+#include "../driver/keyboard.h"
+#include "../driver/power.h"
 #include "../driver/rda5807.h"
 #include "../driver/st7565.h"
 #include "../driver/systick.h"
@@ -10,6 +12,7 @@
 #include "analyser.h"
 #include "fc.h"
 #include "backlight.h"
+#include "clk.h"
 #include "loot.h"
 #include "irqs.h"
 #include "misc.h"
@@ -232,6 +235,33 @@ static void exec(char *line) {
               RADIO_ReceiverReg30(0));
     debug_hex(RADIO_ReceiverOn(1) ? "[pwr] B ON" : "[pwr] B OFF",
               RADIO_ReceiverReg30(1));
+    debug_hex("[pwr] A r33", RADIO_ReceiverReg(0, 0x33));
+    debug_hex("[pwr] B r33", RADIO_ReceiverReg(1, 0x33));
+    debug_hex("[pwr] A r37", RADIO_ReceiverReg(0, 0x37));
+    debug_hex("[pwr] B r37", RADIO_ReceiverReg(1, 0x37));
+    debug_println(RADIO_PaOn() ? "[pwr] pa on" : "[pwr] pa off");
+  } else if (eq(c, "keys")) {
+    debug_print("[keys] busy=");
+    debug_u32(keyboard_matrix_busy());
+    debug_print(" wake=");
+    debug_u32(keyboard_take_wake());
+    debug_print(" in=");
+    debug_hex("", GpioGetReg(GPIO_B_IN) &
+                     (GPIOB20 | GPIOB21 | GPIOB22 | GPIOB26));
+    debug_print(" ptt=");
+    debug_u32(keyboard_ptt_raw());
+  } else if (eq(c, "clk")) {
+    char *a = next_tok(&p);
+    if (eq(a, "rc")) {
+      bool ok = POWER_DpllOff();
+      debug_println(ok ? "[clk] rc 48M, dpll closed" : "[clk] dpll switch failed");
+    } else {
+      debug_hex("[clk] div", ClkModuleDivGet());
+      debug_hex("[clk] mode", ClkCurrentClkModeGet());
+      debug_hex("[clk] hz", ClkGetCurrentSysClkFreq());
+      debug_hex("[clk] sel", ClkModuleClkSelGet());
+      debug_hex("[clk] fshc", ClkFshcClkSelGet());
+    }
   } else if (eq(c, "mon")) {
     char *a = next_tok(&p);
     if (!a) {
@@ -505,6 +535,7 @@ static void exec(char *line) {
       }
     } else if (eq(a, "off")) {
       RDA5807_Sleep();
+      RADIO_RefreshAudio();
       debug_println("[rda] off");
     } else {
       uint32_t f = parse_f10(a);
@@ -512,6 +543,7 @@ static void exec(char *line) {
         debug_println("[!] rda 87..108 MHz");
       } else {
         debug_println(RDA5807_Play(f, false) ? "[rda] ok" : "[rda] no answer");
+        RADIO_RefreshAudio();
       }
     }
   } else if (eq(c, "rdaw")) {

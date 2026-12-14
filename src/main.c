@@ -17,12 +17,15 @@
 #include "driver/battery.h"
 #include "driver/debug.h"
 #include "driver/keyboard.h"
+#include "driver/power.h"
 #include "driver/spi.h"
 #include "driver/st7565.h"
 #include "driver/systick.h"
 #include "gpio.h"
+#include "irqs.h"
 #include "misc.h"
 #include "spi_flash.h"
+#include "timer.h"
 #include "type.h"
 #include "uart.h"
 #include "ui/graphics.h"
@@ -31,9 +34,15 @@
 #define RSSI_PERIOD_MS 500
 #define CAL_ADDR 0x090000u
 #define CAL_LEN 0x11000u
+/* Матрица сканируется только пока клавиша нажата; 40 мкс = ~25 кГц,
+ * гармоники выше звука. В покое скана нет вообще — ядро спит в WFI. */
+#define SCAN_PERIOD_US 40u
 
 static bool g_ui_dirty;
 static uint32_t g_last_keyboard_ms;
+static uint32_t g_last_idle_ms;
+static volatile bool g_scan_due;
+static bool g_scan_timer_on;
 
 void UI_RequestRedraw(void) { g_ui_dirty = true; }
 
@@ -78,16 +87,31 @@ static void on_key(KEY_Code_t key, KEY_State_t event) {
   g_ui_dirty = true;
 }
 
-static void keyboard_poll(void) {
-  uint32_t now = systick_ms();
-  /* Матрицу сканируем каждый цикл: частота скана уходит в десятки кГц,
-   * комбинационные составляющие — выше звука (на 100 Гц был слышен «жжж»).
-   * PTT-ADC (SAR) — раз в 1 мс, он тяжёлый. */
-  keyboard_scan(now);
-  if (now == g_last_keyboard_ms)
+void TIMER0_Handler(void) {
+  Timer0IntClr();
+  g_scan_due = true;
+}
+
+static void scan_timer_start(void) {
+  if (!g_scan_timer_on) {
+    ClkModuleEn(TIMER0_CLK_EN);
+    NVIC_SetPriority(TMR0_IRQn, IRQ_PRIO_LOWEST);
+    NVIC_ClearPendingIRQ(TMR0_IRQn);
+    NVIC_EnableIRQ(TMR0_IRQn);
+    g_scan_timer_on = true;
+  }
+  Timer0IntClr();
+  Timer0Set(SCAN_PERIOD_US);
+}
+
+static void scan_timer_stop(void) {
+  if (!g_scan_timer_on)
     return;
-  g_last_keyboard_ms = now;
-  keyboard_ptt(now);
+  NVIC_DisableIRQ(TMR0_IRQn);
+  Timer0Close();
+  Timer0IntClr();
+  g_scan_timer_on = false;
+  g_scan_due = false;
 }
 
 void BUART_Handler(void) {
@@ -96,8 +120,20 @@ void BUART_Handler(void) {
   BuartIOctl(UART_IOCTL_RX_ERR_INT_CLR, 0);
 }
 
+/* SDK __udelay() считает итерации по loops_per_tick, откалиброванному под
+ * 96 МГц. При переходе на 48 МГц его нужно уменьшить вдвое, иначе все
+ * __udelay (VCO-калибровка, dwell сканера) станут вдвое длиннее. */
+extern uint32_t loops_per_tick;
+
 int main(void) {
   WdgDis();
+  /* Ядро/периферия 96 -> 48 МГц: аппаратный делитель системного клока.
+   * Делать до systick/UART/SPI/Timer1, чтобы их тайминги считались уже от
+   * 48 МГц (BuartInit/Timer1Set/SpiMasterInit берут частоту из Clk-API). */
+  if (ClkModuleDivGet() == 1u) {
+    ClkModuleDivSet(2u);
+    loops_per_tick /= 2u;
+  }
   ClkModuleGateEn(GPIO_CLK_GATE_EN);
   systick_init();
   CacheInit();
@@ -105,6 +141,9 @@ int main(void) {
   debug_init();
   debug_println("");
   debug_println("[tk11] boot: uart up");
+  debug_hex("[clk] div", ClkModuleDivGet());
+  debug_hex("[clk] mode", ClkCurrentClkModeGet());
+  debug_hex("[clk] hz", ClkGetCurrentSysClkFreq());
 
   ST7565_Init();
   debug_println("[tk11] lcd init ok");
@@ -120,12 +159,13 @@ int main(void) {
   /* Зелёный RX_LED (GPIOC13) — индикатор открытого шумодава. */
   RXLED_Init();
 
-  /* AUDIO_PA_EN: GPIO_C11 (pin 48) — включает аудио-усилитель. */
+  /* AUDIO_PA_EN: GPIO_C11 (pin 48) — включает аудио-усилитель. Стартуем с
+   * выключенным PA: radio.c поднимет его, когда реально есть звук. */
   GpioClrRegBits(GPIO_C_IE, GPIOC11);
   GpioSetRegBits(GPIO_C_OE, GPIOC11);
   GpioClrRegBits(GPIO_C_OUTDS, GPIOC11);
-  GpioSetRegBits(GPIO_C_OUT, GPIOC11);
-  debug_println("[tk11] audio pa on");
+  GpioClrRegBits(GPIO_C_OUT, GPIOC11);
+  debug_println("[tk11] audio pa off");
 
   /* A10/A11 — GPIO outputs для CS0/CS1 BK-чипов */
   GpioClrRegBits(GPIO_A_IE, GPIOA10 | GPIOA11);
@@ -145,6 +185,13 @@ int main(void) {
   /* UART RX: после keyboard_init(), иначе A24 останется GPIO. */
   CONSOLE_Init();
 
+  /* DPLL -> RC48: экономия на PLL. UART пересчитывается внутри (см.
+   * POWER_DpllOff), дальше все модули инициализируются уже на 48 МГц RC. */
+  if (POWER_DpllOff())
+    debug_println("[clk] dpll off, rc48");
+  else
+    debug_println("[clk] dpll off failed");
+
   RADIO_Init();
   /* Настройки и VFO из SPI NOR (A/B-сектора в конце flash). */
   SAVE_Init();
@@ -162,12 +209,41 @@ int main(void) {
   /* Не 0: абсолютный ноль не гарантирован (ms_ticks — uint32), а сравнение
    * по (int32_t) разности при большом значении даёт «ещё не время». */
   uint32_t next_scan_draw = systick_ms();
+  g_last_keyboard_ms = systick_ms();
+  g_scan_due = true;
 
   for (;;) {
-    keyboard_poll();
-    CONSOLE_Poll();
-
     uint32_t now = systick_ms();
+    if (keyboard_take_wake()) {
+      keyboard_idle_disarm();
+      g_scan_due = true;
+    }
+    if (g_scan_due) {
+      g_scan_due = false;
+      /* Период 40 мкс считается от момента перезапуска, а не от конца
+       * скана: иначе скан растягивается и гармоники уходят в звук. */
+      if (g_scan_timer_on) {
+        Timer0IntClr();
+        Timer0Set(SCAN_PERIOD_US);
+      }
+      keyboard_idle_disarm();
+      keyboard_scan(now);
+      if (keyboard_matrix_busy()) {
+        if (!g_scan_timer_on)
+          scan_timer_start();
+      } else {
+        scan_timer_stop();
+        if (!keyboard_idle_arm()) {
+          g_scan_due = true;
+          scan_timer_start();
+        }
+      }
+    }
+    if (now != g_last_keyboard_ms) {
+      g_last_keyboard_ms = now;
+      keyboard_ptt(now);
+    }
+    CONSOLE_Poll();
     SAVE_Poll(now);
     BL_Poll(now);
     /* Батарея (B25): раз в 1 с, перерисовка только при изменении. */
@@ -215,7 +291,6 @@ int main(void) {
         next_rssi = now + RSSI_PERIOD_MS;
         RADIO_Poll();
         g_ui_dirty = true;
-        ST7565_ForceFullRedraw();
       }
     }
 
@@ -234,5 +309,16 @@ int main(void) {
       else
         VFO_Render();
     }
+
+    /* В покое все KEY_OUT низкие, KEY_IN на negedge будят из WFI. Повторяем
+     * раз в 1 мс: RDA/SPI могли поднять линии B9/B8/B5/B4. */
+    if (!keyboard_matrix_busy() && now != g_last_idle_ms) {
+      g_last_idle_ms = now;
+      if (!keyboard_idle_arm()) {
+        g_scan_due = true;
+        scan_timer_start();
+      }
+    }
+    __WFI();
   }
 }

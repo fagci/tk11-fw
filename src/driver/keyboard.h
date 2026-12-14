@@ -59,6 +59,12 @@ void keyboard_ptt(uint32_t now_ms);
 bool keyboard_is_pressed(KEY_Code_t key);
 uint16_t keyboard_ptt_raw(void);
 
+/* WFI: в покое все KEY_OUT низкие, KEY_IN на negedge будят ядро. */
+void keyboard_idle_disarm(void);
+bool keyboard_idle_arm(void);
+bool keyboard_take_wake(void);
+bool keyboard_matrix_busy(void);
+
 extern const char *KEY_NAMES[];
 
 #endif /* __KEYBOARD_H__ */

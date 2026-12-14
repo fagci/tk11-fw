@@ -110,6 +110,7 @@ void PANORAMA_Stop(void) {
 
 static void panorama_tune(uint8_t vfo, uint32_t f10) {
   gVfo[vfo].f10 = f10;
+  RADIO_VfoAutoFilter(vfo, f10);
   BK4819_SelectReceiver(vfo);
   BK4819_SetFrequency(f10);
   BK4819_WriteRegister(BK4819_REG_30, 0x0000);
@@ -125,7 +126,6 @@ static void panorama_recenter(uint32_t center, uint32_t step) {
   s_cursor = PANORAMA_CENTER;
   s_idx = 0;
   clear_points();
-  RADIO_VfoSetFilter(s_inactive, RADIO_ScanFilter(s_inactive, s_center));
 }
 
 void PANORAMA_ToggleArrow(void) {
@@ -163,7 +163,6 @@ bool PANORAMA_MoveArrow(int8_t dir) {
   gVfo[gActiveVfo].f10 = (uint32_t)f;
   RADIO_Apply();
   SAVE_MarkDirty();
-  RADIO_VfoSetFilter(s_inactive, RADIO_ScanFilter(s_inactive, s_center));
   UI_RequestRedraw();
   return true;
 }

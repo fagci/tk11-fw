@@ -81,7 +81,11 @@ bool RADIO_SquelchOpen(uint8_t i);
 
 /* Сканер: управление отдельным трактом без полного RADIO_Apply(). */
 void RADIO_VfoTune(uint8_t vfo, uint32_t f10);
+/* Автофильтр переднего плана для частоты (пишет REG_33 только при смене). */
+void RADIO_VfoAutoFilter(uint8_t vfo, uint32_t f10);
 void RADIO_VfoSetAudio(uint8_t vfo, bool on);
+/* Пересчитать AUDIO_PA_EN по текущим источникам звука (BK/RDA). */
+void RADIO_RefreshAudio(void);
 void RADIO_VfoSetFilter(uint8_t vfo, uint8_t filter);
 uint16_t RADIO_VfoRssi(uint8_t vfo);
 void RADIO_VfoMeasure(uint8_t vfo, uint16_t *rssi, uint8_t *noise,
@@ -90,7 +94,7 @@ void RADIO_VfoMeasure(uint8_t vfo, uint16_t *rssi, uint8_t *noise,
 /* Мультидиапазонный скан: подготовить оба тракта (выход из КВ-режима,
  * FM/12k, mute) и применить выбранный в VFO диапазон. */
 void RADIO_ScanPrepare(void);
-void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx, uint8_t filter);
+void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx);
 /* Лучший RF-фильтр для частоты на конкретном приёмнике. */
 uint8_t RADIO_ScanFilter(uint8_t vfo, uint32_t f10);
 
@@ -109,6 +113,9 @@ const char *RADIO_FilterName(uint8_t filter);
 bool RADIO_IsRda(void);
 /* Активный VFO в КВ-режиме: RX1 занят гетеродином (TX), сканировать нельзя. */
 bool RADIO_HfActive(void);
+/* КВ-тракт: RX0 на ПЧ, RX1-гетеродин на f + ПЧ (для анализатора). */
+void RADIO_HfTune(uint32_t f10);
+void RADIO_HfSetAudio(bool on);
 
 /* Multiwatch: выключен — по AF слушаем только активный VFO (неактивный
  * глушится, его sql_open не трогается); включён — оба тракта по своим
@@ -123,5 +130,7 @@ void RADIO_SetMultiwatch(bool on);
 void RADIO_ForceReceiver(uint8_t i, bool on);
 bool RADIO_ReceiverOn(uint8_t i);
 uint16_t RADIO_ReceiverReg30(uint8_t i);
+uint16_t RADIO_ReceiverReg(uint8_t i, uint8_t reg);
+bool RADIO_PaOn(void);
 
 #endif /* APP_RADIO_H */

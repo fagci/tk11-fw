@@ -89,11 +89,9 @@ void BL_Init(void) {
   ClkModuleEn(TIMER1_CLK_EN);
   NVIC_SetPriority(TMR1_IRQn, IRQ_PRIO_LOWEST);
 
-  /* systick_ms() на этой плате идёт ВДВОЕ быстрее реального времени (ядро
-   * 96 МГц, reload задан под 48 МГц; замерено 2.000). Поэтому 500 мс
-   * реального времени = 1000 тиков systick_ms. ClkGetCurrentSysClkFreq()
-   * на раннем этапе ненадёжен, поэтому константа. */
-  s_poll_ticks = 1000u;
+  /* Ядро теперь 48 МГц (см. ClkModuleDivSet в main), SysTick = 1 мс
+   * реального времени. 500 мс = 500 тиков. */
+  s_poll_ticks = 500u;
   s_next_poll = systick_ms() + s_poll_ticks;
 
   s_on = true;

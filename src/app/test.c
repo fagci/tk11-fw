@@ -46,8 +46,6 @@ bool TEST_Enter(void) {
     gVfo[i].mod = RADIO_MOD_FM;
     gVfo[i].bw = BK4819_FILTER_BW_12k;
     gVfo[i].sql_open = false;
-    gVfo[i].filter = RADIO_ScanFilter(i, gVfo[i].f10);
-    s_filter[i] = gVfo[i].filter;
     s_rssi[i] = 0;
     s_noise[i] = 0;
     s_glitch[i] = 0;
@@ -56,6 +54,8 @@ bool TEST_Enter(void) {
   RADIO_ScanPrepare();
   RADIO_VfoTune(0, gVfo[0].f10);
   RADIO_VfoTune(1, gVfo[1].f10);
+  s_filter[0] = gVfo[0].filter;
+  s_filter[1] = gVfo[1].filter;
 
   s_dwell = SCAN_Dwell();
   s_margin = SCAN_Margin();
@@ -85,9 +85,8 @@ void TEST_Tune(uint8_t vfo, uint32_t f10) {
   if (vfo > 1u)
     return;
   s_vfo = vfo;
-  gVfo[vfo].f10 = f10;
-  TEST_SetFilter(vfo, (int8_t)RADIO_ScanFilter(vfo, f10));
   RADIO_VfoTune(vfo, f10);
+  s_filter[vfo] = gVfo[vfo].filter;
   s_dirty = true;
 }
 

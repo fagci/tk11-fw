@@ -58,11 +58,11 @@ static uint32_t s_scanF;
 static Measurement s_msm;
 static uint32_t s_cursorRangeTimeout;
 
-/* Приёмники: 0 = A/RX0 (свип), 1 = B/RX1 (прослушивание). */
+/* Приёмники: 0 = A/RX0 (свип), 1 = B/RX1 (прослушивание).
+ * В КВ-режиме оба индекса — 0: RX0 принимает ПЧ, RX1 гетеродин в TX. */
 static uint8_t s_scan_rx;
 static uint8_t s_listen_rx;
-static uint8_t s_scan_filter;
-static uint8_t s_listen_filter = 0xFF;
+static bool s_hfMode;
 static bool s_listening;   /* есть цель прослушивания (авто или курсор) */
 static bool s_audioOpen;   /* AF-тракт второго приёмника реально открыт */
 static uint32_t s_listenF;
@@ -319,6 +319,26 @@ static void set_range(uint32_t fs, uint32_t fe) {
   mark_dirty(true);
 }
 
+/* Центрировать обзор на частоте активного VFO (при старте с другого
+ * диапазона/режима, чтобы не остался старый обзор). */
+static void range_center_on_vfo(void) {
+  s_range.step = gVfo[gActiveVfo].step;
+  uint32_t w = RADIO_StepF10At(s_range.step);
+  if (!w)
+    w = 1250u;
+  uint32_t center = gVfo[gActiveVfo].f10;
+  if (!center)
+    center = DEFAULT_RANGE_START;
+  uint32_t half = (w * LCD_WIDTH) / 2u;
+  uint32_t fs = center > half ? center - half : 0;
+  uint32_t fe = fs + w * LCD_WIDTH;
+  if (fe > ANALYSER_F10_MAX) {
+    fe = ANALYSER_F10_MAX;
+    fs = fe - w * LCD_WIDTH;
+  }
+  set_range(fs, fe);
+}
+
 static void apply_range_from_peek(void) {
   s_range = *range_peek();
   gVfo[gActiveVfo].step = s_range.step;
@@ -467,15 +487,18 @@ static void apply_dbm_bounds(int16_t newMin, int16_t newMax, bool maxChanged) {
 /* ── Приёмники ───────────────────────────────────────────────────────────── */
 
 static void tune_listener(uint32_t f) {
-  RADIO_VfoTune(s_listen_rx, f);
-  uint8_t lf = RADIO_ScanFilter(s_listen_rx, f);
-  if (lf != s_listen_filter) {
-    s_listen_filter = lf;
-    RADIO_VfoSetFilter(s_listen_rx, lf);
-  }
+  if (s_hfMode)
+    RADIO_HfTune(f);
+  else
+    RADIO_VfoTune(s_listen_rx, f);
 }
 
 static void audio_hw_off(void) {
+  if (s_hfMode) {
+    RADIO_HfSetAudio(false);
+    s_audioOpen = false;
+    return;
+  }
   RADIO_VfoSetAudio(s_listen_rx, false);
   BK4819_SelectReceiver(s_listen_rx);
   BK4819_ToggleAFDAC(false);
@@ -485,12 +508,21 @@ static void audio_hw_off(void) {
 static void audio_on(void) {
   if (s_audioOpen)
     return;
+  if (s_hfMode) {
+    RADIO_HfSetAudio(true);
+    s_audioOpen = true;
+    return;
+  }
   RADIO_VfoSetAudio(s_listen_rx, true);
   s_audioOpen = true;
 }
 
-/* Гасим AF второго приёмника на время перестройки/проверки. */
+/* Гасим AF свипующего тракта на время перестройки. В КВ это RX0/ПЧ. */
 static void scan_audio_off(void) {
+  if (s_hfMode) {
+    RADIO_HfSetAudio(false);
+    return;
+  }
   BK4819_SelectReceiver(s_scan_rx);
   BK4819_SetAF(BK4819_AF_MUTE);
   BK4819_ToggleAFDAC(false);
@@ -609,6 +641,18 @@ static void listener_gate(void) {
     return;
   }
 
+  /* КВ: второго тракта нет, поэтому удержанную точку просто слушаем. */
+  if (s_hfMode) {
+    if ((int32_t)(now - s_gatePollAt) >= 0) {
+      s_gatePollAt = now + GATE_POLL_MS;
+      if (!s_audioOpen)
+        audio_on();
+      s_listenRssi = RADIO_VfoRssi(s_listen_rx);
+      mark_dirty(false);
+    }
+    return;
+  }
+
   /* Авто-режим: звук держим только на подтверждённой чистой частоте. */
   if ((int32_t)(now - s_gatePollAt) < 0)
     return;
@@ -716,22 +760,65 @@ static void measure(void) {
   s_specValue = (s_specParam == SPAR_RSSI) ? s_msm.rssi : read_spec_param();
 }
 
-static void apply_scan_filter(void) {
-  uint8_t f = RADIO_ScanFilter(s_scan_rx, s_scanF);
-  if (f != s_scan_filter) {
-    s_scan_filter = f;
-    RADIO_VfoSetFilter(s_scan_rx, f);
+static void add_scan_point(void) {
+  if (s_specParam == SPAR_RSSI) {
+    SP_AddPoint(&s_msm);
+  } else {
+    Measurement disp = s_msm;
+    disp.rssi = s_specValue;
+    SP_AddPoint(&disp);
+  }
+
+  s_scanF += RADIO_StepF10At(s_range.step);
+  if (s_scanF > s_range.end) {
+    if (s_mode == MODE_PEAKS) {
+      update_peaks();
+      update_markers_from_peaks();
+    }
+    s_scanF = s_range.start;
+    SP_Begin();
+    mark_dirty(true);
+  } else {
+    mark_dirty(false);
   }
 }
 
-static void update_scan(void) {
+/* КВ: свип и прослушивание — один тракт (RX0/ПЧ), поэтому на время
+ * прослушивания или ручного курсора свип стоит. */
+static void update_scan_hf(void) {
+  if (s_listening || s_cursorListen)
+    return;
+
   if (s_delay <= DELAY_BLOCKING_MAX_US) {
-    apply_scan_filter();
+    RADIO_HfTune(s_scanF);
+    __udelay(s_delay);
+  } else {
+    if (!s_scanAwaitingSettle) {
+      RADIO_HfTune(s_scanF);
+      s_scanWaitUntil = systick_ms() + (s_delay / 1000u);
+      s_scanAwaitingSettle = true;
+      return;
+    }
+    if ((int32_t)(systick_ms() - s_scanWaitUntil) < 0)
+      return;
+    s_scanAwaitingSettle = false;
+  }
+
+  measure();
+  add_scan_point();
+}
+
+static void update_scan(void) {
+  if (s_hfMode) {
+    update_scan_hf();
+    return;
+  }
+
+  if (s_delay <= DELAY_BLOCKING_MAX_US) {
     RADIO_VfoTune(s_scan_rx, s_scanF);
     __udelay(s_delay);
   } else {
     if (!s_scanAwaitingSettle) {
-      apply_scan_filter();
       RADIO_VfoTune(s_scan_rx, s_scanF);
       s_scanWaitUntil = systick_ms() + (s_delay / 1000u);
       s_scanAwaitingSettle = true;
@@ -755,26 +842,7 @@ static void update_scan(void) {
       !LOOT_IsSkipped(measuredF, tol ? tol : 1u, false))
     start_verify(measuredF);
 
-  if (s_specParam == SPAR_RSSI) {
-    SP_AddPoint(&s_msm);
-  } else {
-    Measurement disp = s_msm;
-    disp.rssi = s_specValue;
-    SP_AddPoint(&disp);
-  }
-
-  s_scanF += RADIO_StepF10At(s_range.step);
-  if (s_scanF > s_range.end) {
-    if (s_mode == MODE_PEAKS) {
-      update_peaks();
-      update_markers_from_peaks();
-    }
-    s_scanF = s_range.start;
-    SP_Begin();
-    mark_dirty(true);
-  } else {
-    mark_dirty(false);
-  }
+  add_scan_point();
 }
 
 /* ── Ввод частоты ────────────────────────────────────────────────────────── */
@@ -1183,20 +1251,33 @@ static void init_once(void) {
 bool ANALYSER_Start(void) {
   if (s_active)
     return true;
-  /* В КВ RX1 — гетеродин в TX, второго приёмника для прослушивания нет. */
-  if (RADIO_HfActive())
-    return false;
+
+  bool hf = RADIO_HfActive();
 
   init_once();
+
+  /* Старт с другой частоты/диапазона — центруемся на активном VFO, чтобы
+   * не остался старый обзор. */
+  if (gVfo[gActiveVfo].f10 < s_range.start ||
+      gVfo[gActiveVfo].f10 >= s_range.end)
+    range_center_on_vfo();
 
   s_saved[0] = gVfo[0];
   s_saved[1] = gVfo[1];
   s_saved_active = gActiveVfo;
 
-  s_scan_rx = 0;
-  s_listen_rx = 1;
-  s_scan_filter = 0xFF;
-  s_listen_filter = 0xFF;
+  s_hfMode = hf;
+  if (hf) {
+    /* RX0 — приёмник ПЧ, RX1 — гетеродин в TX; слушаем тем же RX0. */
+    s_scan_rx = 0;
+    s_listen_rx = 0;
+  } else {
+    /* Свип — тем же трактом, что активный VFO: автофильтр переднего плана
+     * выбирается по тем же правилам, что в VFO. Второй тракт слушает. */
+    s_scan_rx = gActiveVfo ? 1u : 0u;
+    s_listen_rx = (uint8_t)(1u - s_scan_rx);
+  }
+
   s_listening = false;
   s_listenF = 0;
   s_listenRssi = 0;
@@ -1209,46 +1290,54 @@ bool ANALYSER_Start(void) {
   s_audioOpen = false;
   s_specValue = 0;
 
-  /* Оба тракта — в приём, FM/7k, без звука; выходим из RDA/КВ. */
-  RADIO_ScanPrepare();
-  RADIO_ForceReceiver(s_scan_rx, true);
-  RADIO_ForceReceiver(s_listen_rx, true);
-
-  gVfo[s_scan_rx].f10 = s_range.start;
-  gVfo[s_scan_rx].mod = RADIO_MOD_FM;
-  gVfo[s_scan_rx].bw = BK4819_FILTER_BW_7k;
-  gVfo[s_scan_rx].sql_open = false;
-  gVfo[s_listen_rx].f10 = s_range.start;
-  gVfo[s_listen_rx].mod = RADIO_MOD_FM;
-  gVfo[s_listen_rx].bw = BK4819_FILTER_BW_12k;
-  gVfo[s_listen_rx].sql_open = false;
-
   s_scanF = s_range.start;
   s_msm.f = s_range.start;
 
-  apply_scan_filter();
-  RADIO_VfoTune(s_scan_rx, s_scanF);
+  if (hf) {
+    /* Апконвертер уже включён активным VFO: только перестраиваем LO на
+     * начало обзора и глушим звук. */
+    RADIO_ForceReceiver(0, true);
+    RADIO_ForceReceiver(1, true);
+    RADIO_HfTune(s_scanF);
+    scan_audio_off();
+  } else {
+    /* Оба тракта — в приём, FM/7k, без звука; выходим из RDA/КВ. */
+    RADIO_ScanPrepare();
+    RADIO_ForceReceiver(s_scan_rx, true);
+    RADIO_ForceReceiver(s_listen_rx, true);
 
-  /* AFC выключаем на время анализа: иначе петля подтягивает PLL к соседней
-   * сильной несущей и «смазывает» спектр. RADIO_Apply при выходе вернёт
-   * состояние (apply_rx заново вызывает SetModulation). */
-  BK4819_SelectReceiver(s_scan_rx);
-  BK4819_SetAFC(0);
+    gVfo[s_scan_rx].f10 = s_range.start;
+    gVfo[s_scan_rx].mod = RADIO_MOD_FM;
+    gVfo[s_scan_rx].bw = BK4819_FILTER_BW_7k;
+    gVfo[s_scan_rx].sql_open = false;
+    gVfo[s_listen_rx].f10 = s_range.start;
+    gVfo[s_listen_rx].mod = RADIO_MOD_FM;
+    gVfo[s_listen_rx].bw = BK4819_FILTER_BW_12k;
+    gVfo[s_listen_rx].sql_open = false;
 
-  /* Второй приёмник: FM/12k, пока беззвучно; включим AF при находке. */
-  BK4819_SelectReceiver(s_listen_rx);
-  BK4819_SetAFC(0);
-  BK4819_SetModulation(MOD_FM);
-  BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
-  BK4819_SetAGC(true, AUTO_GAIN_INDEX);
-  BK4819_SetAF(BK4819_AF_MUTE);
-  RADIO_VfoTune(s_listen_rx, s_range.start);
+    RADIO_VfoTune(s_scan_rx, s_scanF);
 
-  /* Жёстко гасим AF обоих трактов: у свипующего чипа DAC выключаем совсем,
-   * чтобы не слышать «ш-ш» от перестройки; у второго DAC включится только
-   * когда гейт подтвердит частоту. */
-  scan_audio_off();
-  audio_hw_off();
+    /* AFC выключаем на время анализа: иначе петля подтягивает PLL к соседней
+     * сильной несущей и «смазывает» спектр. RADIO_Apply при выходе вернёт
+     * состояние (apply_rx заново вызывает SetModulation). */
+    BK4819_SelectReceiver(s_scan_rx);
+    BK4819_SetAFC(0);
+
+    /* Второй приёмник: FM/12k, пока беззвучно; включим AF при находке. */
+    BK4819_SelectReceiver(s_listen_rx);
+    BK4819_SetAFC(0);
+    BK4819_SetModulation(MOD_FM);
+    BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
+    BK4819_SetAGC(true, AUTO_GAIN_INDEX);
+    BK4819_SetAF(BK4819_AF_MUTE);
+    RADIO_VfoTune(s_listen_rx, s_range.start);
+
+    /* Жёстко гасим AF обоих трактов: у свипующего чипа DAC выключаем совсем,
+     * чтобы не слышать «ш-ш» от перестройки; у второго DAC включится только
+     * когда гейт подтвердит частоту. */
+    scan_audio_off();
+    audio_hw_off();
+  }
 
   SPECTRUM_Y = 8;
   SPECTRUM_H = need_split() ? SPECTRUM_H_SPLIT : SPECTRUM_H_FULL;
@@ -1256,7 +1345,8 @@ bool ANALYSER_Start(void) {
   CUR_Reset();
   cursor_center_range();
 
-  apply_squelch_preset();
+  if (!hf)
+    apply_squelch_preset();
   ANALYSERMENU_SetReceiver(s_scan_rx);
 
   s_active = true;
@@ -1292,6 +1382,7 @@ void ANALYSER_Stop(void) {
   gVfo[1] = s_saved[1];
   gActiveVfo = s_saved_active;
   RADIO_Apply();
+  s_hfMode = false;
 
   UI_RequestRedraw();
 }
@@ -1332,6 +1423,20 @@ void ANALYSER_HandleKey(KEY_Code_t key, KEY_State_t event) {
     return;
   if (s_showSqTuner && cont && sq_tuner_key(key))
     return;
+
+  /* Короткая * в анализаторе — loot. Открываем по нажатию, чтобы отпускание
+   * долгой *, которой сюда вошли из VFO, не открывало loot поверх спектра. */
+  if (event == KEY_EVENT_PRESS && key == KEY_STAR) {
+    if (s_verifying) {
+      s_verifying = false;
+      if (s_verifyPrevListen)
+        tune_listener(s_verifyPrevF);
+    }
+    s_resume_audio = s_listening;
+    s_audioOpen = false;
+    LOOT_Open();
+    return;
+  }
 
   if (event == KEY_EVENT_RELEASE) {
     if (key == KEY_EXIT) {
@@ -1397,18 +1502,6 @@ void ANALYSER_HandleKey(KEY_Code_t key, KEY_State_t event) {
 
     if (key == KEY_4) { /* вкл/выкл ручное прослушивание курсором */
       toggle_cursor_listen();
-      return;
-    }
-
-    if (key == KEY_STAR) {
-      if (s_verifying) {
-        s_verifying = false;
-        if (s_verifyPrevListen)
-          tune_listener(s_verifyPrevF);
-      }
-      s_resume_audio = s_listening;
-      s_audioOpen = false;
-      LOOT_Open();
       return;
     }
 
@@ -1512,7 +1605,8 @@ void ANALYSER_Update(void) {
   if (!s_active)
     return;
 
-  apply_squelch_preset();
+  if (!s_hfMode)
+    apply_squelch_preset();
   TOAST_Update();
 
   if (s_resume_audio) {

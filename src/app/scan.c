@@ -244,7 +244,7 @@ static void rx_load(RxScan *r, uint8_t vfo, uint32_t k) {
   r->step = st;
   r->step_idx = step_idx;
   r->f = f;
-  r->filter = RADIO_ScanFilter(vfo, f);
+  r->filter = gVfo[vfo].filter;
   r->noise = 0;
   r->glitch = 0;
   r->cf_hits = 0;
@@ -261,14 +261,6 @@ static void rx_advance(RxScan *r, uint8_t vfo) {
   if (r->k >= s_total)
     r->k = (vfo < s_total) ? vfo : 0u;
   rx_load(r, vfo, r->k);
-}
-
-static void rx_apply_filter(RxScan *r, uint8_t vfo) {
-  uint8_t f = RADIO_ScanFilter(vfo, r->f);
-  if (f != r->filter) {
-    r->filter = f;
-    RADIO_VfoSetFilter(vfo, f);
-  }
 }
 
 /* Подтверждение сигнала по шуму и «дрожанию» (glitch). Оба регистра
@@ -401,8 +393,8 @@ static void rx_scan_tick(RxScan *r, uint8_t vfo) {
     rx_advance(r, vfo);
     return;
   }
-  rx_apply_filter(r, vfo);
   RADIO_VfoTune(vfo, r->f);
+  r->filter = gVfo[vfo].filter;
   __udelay(s_dwell_us);
 
   uint16_t rssi = 0;
@@ -550,14 +542,17 @@ static bool scan_start_impl(int8_t only) {
     s_rx[i].rssi = 0;
     gVfo[i].f10 = s_rx[i].f;
     gVfo[i].step = s_rx[i].step_idx;
-    gVfo[i].filter = RADIO_ScanFilter(i, s_rx[i].f);
     gVfo[i].mod = RADIO_MOD_FM;
     gVfo[i].bw = BK4819_FILTER_BW_12k;
     gVfo[i].sql_open = false;
-    s_rx[i].filter = gVfo[i].filter;
   }
   gActiveVfo = 0;
   RADIO_ScanPrepare();
+  /* Автофильтр выставит сама перестройка (RADIO_VfoTune). */
+  for (uint8_t i = 0; i < 2u; i++) {
+    RADIO_VfoTune(i, s_rx[i].f);
+    s_rx[i].filter = gVfo[i].filter;
+  }
 
   s_hits = 0;
   s_active = true;
@@ -836,7 +831,7 @@ static void sel_apply(void) {
     return;
   }
   ScanBand *b = BANDS_Get(s_sel_idx);
-  RADIO_ApplyBand(b->start, b->step, RADIO_ScanFilter(gActiveVfo, b->start));
+  RADIO_ApplyBand(b->start, b->step);
   s_sel = false;
 }
 

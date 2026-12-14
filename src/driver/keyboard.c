@@ -1,6 +1,7 @@
 #include "keyboard.h"
 #include "adc.h"
 #include "gpio.h"
+#include "irqs.h"
 
 /* Матрица клавиатуры TK11 (см. tk11-v3sch.pdf), проверено на железе:
  *
@@ -89,6 +90,7 @@ static key_context_t g_keys[KEY_COUNT];
 static key_event_callback_t g_callback;
 static uint16_t g_ptt_raw;
 static key_timing_config_t g_timing;
+static volatile bool s_key_wake;
 
 static inline void scan_settle(void) {
   /* ~2 мкс: подтяжка 70 мкА поднимает линию за ~1 мкс. Раньше был цикл
@@ -117,6 +119,11 @@ static uint32_t read_stable(void) {
 static inline void scan_lines_all_high(void) {
   for (uint8_t i = 0; i < 5; i++)
     BB_OUT(scan_bit[i]) = 1;
+}
+
+static inline void scan_lines_all_low(void) {
+  for (uint8_t i = 0; i < 5; i++)
+    BB_OUT(scan_bit[i]) = 0;
 }
 
 static KEY_Code_t scan_matrix(void) {
@@ -256,6 +263,12 @@ void keyboard_init(key_event_callback_t callback) {
   GpioClrRegBits(GPIO_B_OUTDS, PIN_SCAN_MASK);
   scan_lines_all_high();
 
+  /* KEY_IN может будить ядро из WFI: в покое все KEY_OUT прижаты к земле,
+   * нажатие любой клавиши тянет соответствующий вход вниз (neg edge). */
+  NVIC_SetPriority(GPIO_IRQn, IRQ_PRIO_LOWEST);
+  NVIC_ClearPendingIRQ(GPIO_IRQn);
+  NVIC_EnableIRQ(GPIO_IRQn);
+
   for (uint8_t i = 0; i < KEY_COUNT; i++) {
     g_keys[i].state = STATE_IDLE;
     g_keys[i].timestamp = 0;
@@ -308,6 +321,58 @@ void keyboard_ptt(uint32_t now_ms) {
 void keyboard_tick(uint32_t now_ms) {
   keyboard_scan(now_ms);
   keyboard_ptt(now_ms);
+}
+
+/* --- WFI: сон до нажатия клавиши --- */
+
+void GPIO_Handler(void) {
+  for (uint8_t i = 0; i < 4; i++) {
+    GpioIntDis(GPIO_B_INT, read_pin[i]);
+    GpioIntClr(GPIO_B_INT, read_pin[i]);
+  }
+  s_key_wake = true;
+}
+
+bool keyboard_take_wake(void) {
+  bool wake = s_key_wake;
+  s_key_wake = false;
+  return wake;
+}
+
+void keyboard_idle_disarm(void) {
+  for (uint8_t i = 0; i < 4; i++) {
+    GpioIntDis(GPIO_B_INT, read_pin[i]);
+    GpioIntClr(GPIO_B_INT, read_pin[i]);
+  }
+}
+
+/* Прижать все KEY_OUT к земле и включить negedge-прерывания на KEY_IN.
+ * Возвращает false, если клавиша уже нажата (тогда нужен обычный скан). */
+bool keyboard_idle_arm(void) {
+  scan_lines_all_low();
+  scan_settle();
+  keyboard_idle_disarm();
+
+  for (uint8_t i = 0; i < 4; i++)
+    GpioIntEn(GPIO_B_INT, read_pin[i], GPIO_NEG_EDGE_TRIGGER);
+
+  if (read_pressed() != 0u) {
+    keyboard_idle_disarm();
+    return false;
+  }
+  return true;
+}
+
+/* Есть ли активная матричная клавиша/дребезг. PTT сюда не входит: его ADC
+ * опрашивается раз в 1 мс и не требует частого скана матрицы. */
+bool keyboard_matrix_busy(void) {
+  for (uint8_t i = 0; i < KEY_COUNT; i++) {
+    if (i == KEY_PTT || i == KEY_PTT2)
+      continue;
+    if (g_keys[i].state != STATE_IDLE || g_keys[i].physical_state)
+      return true;
+  }
+  return false;
 }
 
 uint16_t keyboard_ptt_raw(void) { return g_ptt_raw; }

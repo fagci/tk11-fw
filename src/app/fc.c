@@ -148,7 +148,6 @@ static bool confirm_on_rx1(uint32_t f) {
   uint32_t off = f + 200u * KHZ;
   if (off > FC_FMAX)
     off = f > 200u * KHZ ? f - 200u * KHZ : f;
-  RADIO_VfoSetFilter(RX_LIS, RADIO_ScanFilter(RX_LIS, f));
   RADIO_VfoTune(RX_LIS, f);
   __udelay(8000);
   uint16_t on = 0;
@@ -170,7 +169,6 @@ static bool confirm_on_rx1(uint32_t f) {
 
 static void stop_on_hit(uint32_t f, uint32_t now) {
   stop_counter();
-  RADIO_VfoSetFilter(RX_LIS, RADIO_ScanFilter(RX_LIS, f));
   RADIO_VfoTune(RX_LIS, f);
   BK4819_SelectReceiver(RX_LIS);
   BK4819_SetFilterBandwidth(BK4819_FILTER_BW_12k);
@@ -289,7 +287,7 @@ bool FC_Start(void) {
 
   for (uint8_t v = 0; v < 2u; v++) {
     gVfo[v].f10 = 145u * MHZ;
-    gVfo[v].filter = RADIO_ScanFilter(v, 145u * MHZ);
+    RADIO_VfoAutoFilter(v, gVfo[v].f10);
     gVfo[v].mod = RADIO_MOD_FM;
     gVfo[v].bw = BK4819_FILTER_BW_7k;
     gVfo[v].sql_open = false;

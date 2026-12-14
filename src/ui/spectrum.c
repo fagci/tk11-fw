@@ -287,12 +287,10 @@ static uint8_t curX = MAX_POINTS / 2;
 static uint8_t curSbWidth = 16;
 
 void CUR_Render(void) {
-  /* Стрелка: остриё у верхней границы спектра и тонкая вертикаль вниз. */
-  DrawVLine(curX, SPECTRUM_Y + 4, S_BOTTOM - (SPECTRUM_Y + 4), C_INVERT);
-  FillRect(curX, SPECTRUM_Y, 1, 1, C_INVERT);
-  FillRect(curX - 1, SPECTRUM_Y + 1, 3, 1, C_INVERT);
-  FillRect(curX - 2, SPECTRUM_Y + 2, 5, 1, C_INVERT);
-  FillRect(curX - 3, SPECTRUM_Y + 3, 7, 1, C_INVERT);
+  /* Курсор: стрелка вверх под шкалой, без вертикали через спектр. */
+  FillRect(curX, S_BOTTOM + 1, 1, 1, C_FILL);
+  FillRect(curX - 1, S_BOTTOM + 2, 3, 1, C_FILL);
+  FillRect(curX - 2, S_BOTTOM + 3, 5, 1, C_FILL);
 }
 
 bool CUR_Move(bool up) {

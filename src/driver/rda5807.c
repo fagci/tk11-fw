@@ -52,6 +52,8 @@ static const uint16_t rda_init_n[] = {
 };
 
 static bool s_powered;
+/* Текущее состояние mute (DMUTE): нужно для гейта AUDIO_PA_EN. */
+static bool s_muted = true;
 /* Последний выставленный канал: TUNE (REG_03) шлём только при смене канала.
  * Иначе каждый radio_apply() (шумодав/фильтр/смена VFO) заново лочит PLL —
  * слышно приглушение и AGC-рампу на той же частоте. */
@@ -175,6 +177,7 @@ bool RDA5807_Init(void) {
   bus_release();
 
   s_powered = false;
+  s_muted = true;
   s_last_ch = 0xFFFFu;
   /* После сброса МК чип мог остаться включённым — гасим. */
   return rda_write(RDA_REG_CTRL, 0x0000u);
@@ -185,6 +188,7 @@ void RDA5807_Sleep(void) {
    * теста из UART-консоли. */
   rda_write(RDA_REG_CTRL, 0x0000u);
   s_powered = false;
+  s_muted = true;
   s_last_ch = 0xFFFFu;
   bus_release();
 }
@@ -225,8 +229,11 @@ bool RDA5807_Play(uint32_t f10, bool mute) {
   rda_write(RDA_REG_VOL, RDA_VOL_ON);
   rda_write(RDA_REG_CTRL,
             (uint16_t)((mute ? RDA_CTRL_MUTE : RDA_CTRL_ON) | RDA_CTRL_MONO));
+  s_muted = mute;
   return true;
 }
+
+bool RDA5807_AudioActive(void) { return s_powered && !s_muted; }
 
 static bool rda_read_reg(uint8_t reg, uint16_t *value) {
   i2c_start();

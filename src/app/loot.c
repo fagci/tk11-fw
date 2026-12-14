@@ -262,8 +262,7 @@ static void tune_sel(void) {
   Loot *it = LOOT_Item(s_sel);
   if (!it)
     return;
-  RADIO_ApplyBand(it->f, gVfo[gActiveVfo].step,
-                  RADIO_ScanFilter(gActiveVfo, it->f));
+  RADIO_ApplyBand(it->f, gVfo[gActiveVfo].step);
   RADIO_Poll();
 }
 

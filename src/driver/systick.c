@@ -33,7 +33,7 @@ void systick_init(void) {
    * периодическая перерисовка сканера не срабатывает. Счётчик — наш, его
    * можно и нужно начинать с нуля. */
   ms_ticks = 0;
-  SYST_RVR = 48000 - 1; /* 48MHz RC clock */
+  SYST_RVR = 48000 - 1; /* 48MHz system clock (96M / 2) */
   SYST_CVR = 0;
   SYST_CSR = 0x7;
 }

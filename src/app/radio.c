@@ -5,6 +5,7 @@
 #include "../driver/rda5807.h"
 #include "../helper/measurements.h"
 #include "delay.h"
+#include "gpio.h"
 #include "misc.h"
 #include "backlight.h"
 #include "rxled.h"
@@ -119,6 +120,28 @@ static bool s_bk_off[2];
  * включённым, даже если multiwatch выключен. */
 static uint8_t s_rx_force;
 
+/* AUDIO_PA_EN = GPIOC11 (LN4898): держим включённым только когда есть
+ * реальный звук — открыт AF хотя бы одного BK или играет RDA5807. */
+static bool s_pa_on;
+
+static void audio_pa_set(bool on) {
+  if (on == s_pa_on)
+    return;
+  s_pa_on = on;
+  if (on)
+    GpioSetRegBits(GPIO_C_OUT, GPIOC11);
+  else
+    GpioClrRegBits(GPIO_C_OUT, GPIOC11);
+}
+
+void RADIO_RefreshAudio(void) {
+  bool on = RDA5807_AudioActive();
+  for (uint8_t i = 0; i < 2u; i++)
+    if (!s_bk_off[i] && s_af_open[i])
+      on = true;
+  audio_pa_set(on);
+}
+
 /* HF/КВ апконвертер. ПЧ = u32MwSwLoFreq из калибровки (flash 0x0A0340),
  * в единицах 10 Гц; сток инициализирует её значением 0x20A760 (21.4 МГц).
  * RX1/BK4819N в TX генерирует LO = f_КВ + ПЧ (PAOUT, пин 17),
@@ -150,27 +173,33 @@ static void hf_cal_init(void) {
 #define RX1_BASE (0x8000u)
 
 static uint16_t rx0_bits(void) {
-  uint16_t v = RX0_BASE;
-  uint8_t fa = gVfo[0].filter;
-  uint8_t fb = gVfo[1].filter;
+  /* RF_5VC (bit4) и 5R_EN (bit2) питают общий антенный тракт RXV, поэтому
+   * держим их всегда. Собственные PIN-диоды/5UC и ключи RX1 — только у
+   * реально включённого чипа (REG_30 != 0), иначе погашенный тракт продолжал
+   * бы жечь PIN-диоды и варикапы. */
+  uint16_t v = (uint16_t)(RX0_BASE | B(4));
+  bool on0 = !s_bk_off[0];
+  bool on1 = !s_bk_off[1];
 
-  /* Собственные ключи RX0 (VFO A). */
-  if (fa == RF_150)
-    v |= B(4) | B(5); /* RF_5VC + 150_RF1 */
-  if (fa == RF_430)
-    v |= B(3) | B(4) | B(0); /* RF_5UC + RF_5VC + 430_RF1 */
+  if (on0) {
+    if (gVfo[0].filter == RF_150)
+      v |= B(5); /* 150_RF1 */
+    if (gVfo[0].filter == RF_430)
+      v |= B(3) | B(0); /* RF_5UC + 430_RF1 */
+  }
 
   /* Питание варикапных фильтров RX1 (VFO B) идёт с RX0. */
-  if (fb == RF_150)
-    v |= B(4); /* RF_5VC */
-  if (fb == RF_430)
-    v |= B(3) | B(4); /* RF_5UC + RF_5VC */
+  if (on1 && gVfo[1].filter == RF_430)
+    v |= B(3); /* RF_5UC; RF_5VC уже есть */
 
   return v;
 }
 
 static uint16_t rx1_bits(void) {
   uint16_t v = RX1_BASE;
+  if (s_bk_off[1])
+    return v; /* тракт погашен — его PIN-диоды не нужны */
+
   switch (gVfo[1].filter) {
   case RF_SW_MW:
     v |= B(4);
@@ -209,14 +238,25 @@ static int8_t band_for_freq(uint32_t f10) {
   return -1;
 }
 
-static void apply_frontend(void) {
-  uint16_t rx0 = rx0_bits();
-  uint16_t rx1 = rx1_bits();
+/* Последнее записанное состояние REG_33 по чипам: ключи диапазонов меняются
+ * редко, поэтому писать их на каждую перестройку незачем. */
+static uint16_t s_fe_bits[2];
+static bool s_fe_valid;
 
-  BK4819_SelectReceiver(0);
-  BK4819_WriteRegister(BK4819_REG_33, rx0);
-  BK4819_SelectReceiver(1);
-  BK4819_WriteRegister(BK4819_REG_33, rx1);
+static void apply_frontend(void) {
+  uint16_t bits[2] = {rx0_bits(), rx1_bits()};
+
+  if (!s_fe_valid || s_fe_bits[0] != bits[0]) {
+    BK4819_SelectReceiver(0);
+    BK4819_WriteRegister(BK4819_REG_33, bits[0]);
+  }
+  if (!s_fe_valid || s_fe_bits[1] != bits[1]) {
+    BK4819_SelectReceiver(1);
+    BK4819_WriteRegister(BK4819_REG_33, bits[1]);
+  }
+  s_fe_bits[0] = bits[0];
+  s_fe_bits[1] = bits[1];
+  s_fe_valid = true;
   BK4819_SelectReceiver(gActiveVfo);
 }
 
@@ -252,19 +292,22 @@ static bool rx_required(uint8_t i) {
 static void apply_rx(uint8_t i) {
   Vfo *v = &gVfo[i];
   BK4819_SelectReceiver(i);
-  /* Неактивный тракт гасим целиком (REG_30=0), а не только AF: иначе он
-   * продолжает потреблять и его LO шумит в общий тракт. Включаем обратно
-   * при multiwatch/мониторе/панораме. */
+  /* Неактивный тракт гасим в сон (REG_30=0 + REG_37, ~200 мкА по reference
+   * driver.c), а не только AF: иначе он продолжает потреблять и его LO
+   * шумит в общий тракт. Включаем обратно при multiwatch/мониторе/панораме. */
   if (!rx_required(i)) {
     if (!s_bk_off[i]) {
-      BK4819_Idle();
+      BK4819_Sleep();
       s_bk_off[i] = true;
     }
+    s_af_open[i] = false;
+    s_af_valid[i] = false;
     return;
   }
   if (s_bk_off[i]) {
     BK4819_RX_TurnOn();
     s_bk_off[i] = false;
+    s_af_valid[i] = false;
   }
   BK4819_SetModulation(driver_mod(v->mod));
   BK4819_SetAGC(driver_mod(v->mod) != MOD_AM, v->gain);
@@ -298,7 +341,11 @@ static void apply_hf(uint32_t hf_f10) {
    * в RX (REG_30=0) КВ-тракт остаётся немым. */
   if (s_bk_off[0])
     BK4819_RX_TurnOn();
-  BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(0x8000u | HF_RX0_BITS));
+  uint16_t hf_rx0 = (uint16_t)(0x8000u | HF_RX0_BITS);
+  if (!s_fe_valid || s_fe_bits[0] != hf_rx0) {
+    BK4819_WriteRegister(BK4819_REG_33, hf_rx0);
+    s_fe_bits[0] = hf_rx0;
+  }
   /* Порядок как в стоке: tune → фильтр ПЧ → модуляция (C6C6). */
   BK4819_TuneTo(s_hf_if_f10, false);
   BK4819_SetModulation(mod);
@@ -313,7 +360,11 @@ static void apply_hf(uint32_t hf_f10) {
 
   /* RX1: LO в TX на f + ПЧ. */
   BK4819_SelectReceiver(1);
-  BK4819_WriteRegister(BK4819_REG_33, (uint16_t)(RX1_BASE | HF_RX1_BITS));
+  uint16_t hf_rx1 = (uint16_t)(RX1_BASE | HF_RX1_BITS);
+  if (!s_fe_valid || s_fe_bits[1] != hf_rx1) {
+    BK4819_WriteRegister(BK4819_REG_33, hf_rx1);
+    s_fe_bits[1] = hf_rx1;
+  }
   BK4819_SetFrequency(lo_f10);
   BK4819_WriteRegister(BK4819_REG_47, 0x6042); /* AF mute */
   BK4819_WriteRegister(BK4819_REG_36, 0x0000);
@@ -325,8 +376,42 @@ static void apply_hf(uint32_t hf_f10) {
   BK4819_WriteRegister(BK4819_REG_36, 0xFFBF); /* PA bias/gain max */
 
   /* Оба тракта уже перенастроены: признак «BK погашен под RDA» больше не
-   * соответствует железу. */
+   * соответствует железу. В кэше REG_33 теперь КВ-ключи. */
   s_bk_off[0] = s_bk_off[1] = false;
+  s_fe_valid = true;
+}
+
+/* Перестройка КВ-тракта для анализатора/панорамы: RX0 остаётся на ПЧ,
+ * RX1-гетеродин уходит на f + ПЧ. Звук глушим: свип не должен «шуршать». */
+void RADIO_HfTune(uint32_t f10) {
+  if (!s_hf_active)
+    return;
+  apply_hf(f10);
+  BK4819_SelectReceiver(0);
+  BK4819_SetAFC(0);
+  BK4819_ToggleAFDAC(false);
+  BK4819_SetAF(BK4819_AF_MUTE);
+  s_af_open[0] = false;
+  s_af_valid[0] = true;
+  RADIO_RefreshAudio();
+}
+
+/* Звук КВ-приёмника (RX0/ПЧ) для ручного прослушивания в анализаторе. */
+void RADIO_HfSetAudio(bool on) {
+  if (!s_hf_active)
+    return;
+  BK4819_SelectReceiver(0);
+  if (on) {
+    audio_pa_set(true);
+    BK4819_ToggleAFDAC(true);
+    BK4819_SetAF(BK4819_AF_FM);
+  } else {
+    BK4819_SetAF(BK4819_AF_MUTE);
+    BK4819_ToggleAFDAC(false);
+  }
+  s_af_open[0] = on;
+  s_af_valid[0] = true;
+  RADIO_RefreshAudio();
 }
 
 /* Открытие аудио по шумодаву (аналог k1-fw RADIO_UpdateSquelch): AF тракта
@@ -357,15 +442,18 @@ static void squelch_update_af(void) {
     s_af_open[i] = open;
     BK4819_SelectReceiver(i);
     if (open) {
+      audio_pa_set(true); /* PA раньше AF, как в reference driver.c */
       BK4819_ToggleAFDAC(true);
       BK4819_SetAF(BK4819_AF_FM);
     } else {
       BK4819_SetAF(BK4819_AF_MUTE);
+      BK4819_ToggleAFDAC(false);
     }
     changed = true;
   }
   if (changed)
     BK4819_SelectReceiver(gActiveVfo);
+  RADIO_RefreshAudio();
 }
 
 /* Полная настройка обоих трактов с учётом КВ-режима. */
@@ -389,6 +477,9 @@ static void radio_apply(void) {
       debug_hex("[hf] lo_f10", act->f10 + s_hf_if_f10);
     apply_hf(act->f10);
     s_hf_active = true;
+    /* RX1 — гетеродин в TX, своего аудио у него нет. */
+    s_af_open[1] = false;
+    s_af_valid[1] = false;
   } else {
     if (s_hf_active) {
       /* Выход из КВ: вернуть RX1 из TX в приём. */
@@ -403,9 +494,11 @@ static void radio_apply(void) {
       RDA5807_Sleep();
       s_rda_active = false;
     }
-    apply_frontend();
     apply_rx(0);
     apply_rx(1);
+    /* REG_33 — после apply_rx: только что погашенные тракты уже в s_bk_off,
+     * и их PIN-диоды/питания не включаются зря. */
+    apply_frontend();
   }
   BK4819_SelectReceiver(gActiveVfo);
 
@@ -421,9 +514,12 @@ static void radio_apply(void) {
     if (!s_monitor[other]) {
       BK4819_SelectReceiver(other);
       BK4819_SetAF(BK4819_AF_MUTE);
+      BK4819_ToggleAFDAC(false);
+      s_af_open[other] = false;
     }
   }
   squelch_update_af();
+  RADIO_RefreshAudio();
   BK4819_SelectReceiver(gActiveVfo);
   bool sq_open = RADIO_SquelchOpen(gActiveVfo);
   RXLED_Set(sq_open);
@@ -506,7 +602,6 @@ void RADIO_NextStep(int8_t dir) {
   int8_t old_band = band_for_freq(v->f10);
   uint32_t step = STEP_F10[v->step];
 
-  uint8_t old_filter = v->filter;
   bool old_rda_band = s_rda_band;
   bool old_hf = is_hf_active();
 
@@ -528,16 +623,14 @@ void RADIO_NextStep(int8_t dir) {
   if (new_band >= 0 && new_band != old_band)
     v->step = BANDS[new_band].step;
 
-  /* Лёгкая перестройка как в k1-fw (PARAM_FREQUENCY): если тракт не меняется
-   * (тот же фильтр, BK/RDA/КВ), трогаем ТОЛЬКО частоту активного приёмника.
-   * Полный radio_apply() на каждый шаг заново писал AF/модуляцию/шумодав и
-   * гонял VCO-калибровку обоих чипов — отсюда щелчок на каждом нажатии. */
-  uint8_t new_filter = RADIO_ScanFilter(gActiveVfo, v->f10);
+  /* Лёгкая перестройка: полный radio_apply() нужен только при смене тракта
+   * (BK/RDA/КВ). Фильтр переднего плана переключает сам RADIO_VfoTune и
+   * только когда он реально меняется — без перезаписи AF/модуляции и
+   * лишних щелчков. */
   bool new_rda_band = v->f10 >= RDA5807_F10_MIN &&
                       v->f10 <= RDA5807_F10_MAX && v->mod == RADIO_MOD_FM;
   bool new_hf = is_hf_active();
-  if (new_filter != old_filter || new_rda_band != old_rda_band ||
-      new_hf != old_hf) {
+  if (new_rda_band != old_rda_band || new_hf != old_hf) {
     radio_apply();
     SAVE_MarkDirty();
     return;
@@ -549,9 +642,9 @@ void RADIO_NextStep(int8_t dir) {
     squelch_update_af();
   } else if (new_rda_band) {
     s_rda_active = RDA5807_Play(v->f10, !v->sql_open);
+    RADIO_RefreshAudio();
   } else {
-    BK4819_SelectReceiver(gActiveVfo);
-    BK4819_TuneTo(v->f10, false);
+    RADIO_VfoTune(gActiveVfo, v->f10);
   }
   SAVE_MarkDirty();
 }
@@ -729,6 +822,17 @@ uint16_t RADIO_ReceiverReg30(uint8_t i) {
   return r;
 }
 
+uint16_t RADIO_ReceiverReg(uint8_t i, uint8_t reg) {
+  if (i > 1u)
+    return 0;
+  BK4819_SelectReceiver(i);
+  uint16_t r = BK4819_ReadRegister((BK4819_REGISTER_t)reg);
+  BK4819_SelectReceiver(gActiveVfo);
+  return r;
+}
+
+bool RADIO_PaOn(void) { return s_pa_on; }
+
 void RADIO_Poll(void) {
   BK4819_SelectReceiver(0);
   if (rx_required(0)) {
@@ -775,14 +879,25 @@ void RADIO_Poll(void) {
   bool sq_open = RADIO_SquelchOpen(gActiveVfo);
   RXLED_Set(sq_open);
   BL_OnSquelch(sq_open);
+  RADIO_RefreshAudio();
 }
 
 /* --- Сканер: быстрые операции с отдельным трактом ----------------------- */
+
+void RADIO_VfoAutoFilter(uint8_t vfo, uint32_t f10) {
+  if (vfo > 1u)
+    return;
+  RADIO_VfoSetFilter(vfo, RADIO_ScanFilter(vfo, f10));
+}
 
 void RADIO_VfoTune(uint8_t vfo, uint32_t f10) {
   if (vfo > 1u)
     return;
   gVfo[vfo].f10 = f10;
+  /* Автофильтр переднего плана — здесь, на самой глубокой перестройке:
+   * сканер/анализатор/панорама больше не считают его сами. Запись REG_33
+   * внутри RADIO_VfoSetFilter происходит только при смене фильтра. */
+  RADIO_VfoAutoFilter(vfo, f10);
   BK4819_SelectReceiver(vfo);
   /* BK4819 требует импульс VCO-калибровки (REG_30) на КАЖДОЙ перестройке:
    * после SetFrequency без него PLL остаётся на старой калибровке и тракт
@@ -798,11 +913,16 @@ void RADIO_VfoSetAudio(uint8_t vfo, bool on) {
   gVfo[vfo].sql_open = on;
   BK4819_SelectReceiver(vfo);
   if (on) {
+    audio_pa_set(true);
     BK4819_ToggleAFDAC(true);
     BK4819_SetAF(BK4819_AF_FM);
   } else {
     BK4819_SetAF(BK4819_AF_MUTE);
+    BK4819_ToggleAFDAC(false);
   }
+  s_af_open[vfo] = on;
+  s_af_valid[vfo] = true;
+  RADIO_RefreshAudio();
 }
 
 void RADIO_VfoSetFilter(uint8_t vfo, uint8_t filter) {
@@ -858,7 +978,6 @@ void RADIO_ScanPrepare(void) {
     BK4819_RX_TurnOn();
     s_hf_active = false;
   }
-  apply_frontend();
   for (uint8_t i = 0; i < 2u; i++) {
     BK4819_SelectReceiver(i);
     /* Активный BK мог быть погашен в FM-вещании — вернуть в RX. */
@@ -870,18 +989,23 @@ void RADIO_ScanPrepare(void) {
     BK4819_SetFilterBandwidth(BK4819_FILTER_BW_7k);
     BK4819_SetAGC(true, AUTO_GAIN_INDEX);
     BK4819_SetAF(BK4819_AF_MUTE);
+    BK4819_ToggleAFDAC(false);
+    s_af_open[i] = false;
+    s_af_valid[i] = true;
   }
   BK4819_SelectReceiver(0);
+  /* Оба тракта разбужены — теперь фронтенд можно включать полностью. */
+  apply_frontend();
+  RADIO_RefreshAudio();
 }
 
-void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx, uint8_t filter) {
+void RADIO_ApplyBand(uint32_t f10, uint8_t step_idx) {
   if (f10 > F10_MAX)
     return;
   int8_t b = band_for_freq(f10);
   Vfo *v = &gVfo[gActiveVfo];
   v->f10 = f10;
   v->step = step_idx < STEP_COUNT ? step_idx : BANDS[b >= 0 ? b : 0].step;
-  v->filter = filter < RF_COUNT ? filter : RF_430;
   v->mod = b >= 0 ? BANDS[b].mod : RADIO_MOD_FM;
   v->bw = b >= 0 ? BANDS[b].bw : BK4819_FILTER_BW_12k;
   v->sql_open = true;

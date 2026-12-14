@@ -15,6 +15,8 @@ bool RDA5807_Init(void);
 bool RDA5807_Play(uint32_t f10, bool mute);
 /* Питание выключить, выходы в high-Z. */
 void RDA5807_Sleep(void);
+/* Идёт ли звук: чип включён и не в DMUTE (для гейта AUDIO_PA_EN). */
+bool RDA5807_AudioActive(void);
 /* Прочитать статус (reg0A/reg0B): ST/STC и RSSI/FM_TRUE. */
 bool RDA5807_ReadStatus(uint16_t *reg0a, uint16_t *reg0b);
 /* Диагностика: прочитать произвольный регистр (для UART-консоли). */
